@@ -651,6 +651,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .dz .dz-recent { margin-left: auto; }
         .dz .dz-recent + .dz-state { margin-left: 8px; }
         .fs-off .dz-recent, .fs-off .fs-only { display: none !important; }
+        /* Okunan Excel'i açma düğmesi: yalnızca dosya başarıyla okununca görünür */
+        .dz .dz-open { display: none; margin-left: auto; }
+        .dz.is-ok .dz-open { display: inline-flex; }
+        .dz.is-ok .dz-open + .dz-recent { margin-left: 6px; }
         @media print { #toastStack, #busyBar, #confirmModal, .mod-header { display: none !important; } }
     </style>
     <style id="dynamic-print-page-style"></style>
@@ -2494,8 +2498,50 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             });
         }
 
+        // ---------- Okunan Excel'i aç ----------
+        // Her kutuya en son okunan dosya (File nesnesi) burada tutulur
+        const DZ_FILES = {};
+        function dzOf(idOrEl) {
+            let el = typeof idOrEl === 'string' ? document.getElementById(idOrEl) : idOrEl;
+            if (el && !el.classList.contains('dz')) el = el.closest('.dz');
+            return el || null;
+        }
+        function rememberDzFile(idOrEl, file) {
+            const dz = dzOf(idOrEl);
+            if (!dz || !file) return;
+            DZ_FILES[dz.id] = file;
+            const b = dz.querySelector('.dz-open');
+            if (b) b.title = `"${file.name}" dosyasını Excel'de aç`;
+        }
+        // Tarayıcı Excel'i doğrudan başlatamaz: dosyanın bir kopyası orijinal adıyla indirilir,
+        // indirme çubuğundan tıklanınca Excel'de açılır.
+        function openDzFile(id) {
+            const file = DZ_FILES[id];
+            if (!file) { notify('Bu kutuda açılacak bir dosya yok.', 'warning'); return; }
+            const url = URL.createObjectURL(file);
+            const a = document.createElement('a');
+            a.href = url; a.download = file.name || 'dosya.xlsx';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            notify(`${file.name}\nİndirme çubuğundan tıklayarak Excel'de açabilirsiniz.`, 'success', 'Excel açılıyor');
+        }
+        function injectOpenButtons() {
+            ['dropZone1', 'dropZone2', 'drop-1', 'drop-2', 'drop-3', 'sade-dropZone', 'app3-dropZone1', 'app3-dropZone2', 'app4-dropZone'].forEach(id => {
+                const dz = document.getElementById(id);
+                if (!dz || dz.querySelector('.dz-open')) return;
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'dz-recent dz-open';
+                b.title = 'Okunan Excel dosyasını aç';
+                b.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i> Excel\'i aç';
+                b.addEventListener('click', e => { e.stopPropagation(); openDzFile(id); });
+                const anchor = dz.querySelector('.dz-recent') || dz.querySelector('.dz-state');
+                anchor ? anchor.before(b) : dz.appendChild(b);
+            });
+        }
+
         (async function initWorkFolder() {
             injectRecentButtons();
+            injectOpenButtons();
             if (FS.supported) {
                 FS.dir = (await fsDbGet('work')) || null;
                 if (FS.dir) await fsEnsure(false);
@@ -2873,6 +2919,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function readExcelVisibleRows(file, labelId, onDone) {
             const label = document.getElementById(labelId);
             label.innerText = file.name;
+            rememberDzFile(label, file);
             setDz(label, 'loading', 'Okunuyor…');
             showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
@@ -2980,7 +3027,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
         function processFileBySlot(idx, file) {
             return new Promise((resolve) => {
-                document.getElementById(`name-${idx}`).innerText = file.name; setDz(`drop-${idx}`, 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name); const reader = new FileReader();
+                document.getElementById(`name-${idx}`).innerText = file.name; rememberDzFile(`drop-${idx}`, file); setDz(`drop-${idx}`, 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name); const reader = new FileReader();
                 reader.onloadend = () => hideBusy();
                 reader.onload = function(e) {
                     try {
@@ -3145,6 +3192,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const infoEl = document.getElementById('sade-fileInfo');
             nameEl.innerText = file.name;
             infoEl.innerText = 'Lütfen bekleyin, büyük dosyalarda birkaç saniye sürebilir.';
+            rememberDzFile('sade-dropZone', file);
             setDz('sade-dropZone', 'loading', 'Okunuyor…');
             showBusy('Okunuyor: ' + file.name);
             try {
@@ -3403,7 +3451,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function handleFileInput3_2(e) { if(e.target.files.length) processFile3_2(e.target.files[0]); }
 
         function processFile3_1(file) {
-            document.getElementById('app3-file1Name').innerText = file.name; setDz('app3-dropZone1', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
+            document.getElementById('app3-file1Name').innerText = file.name; rememberDzFile('app3-dropZone1', file); setDz('app3-dropZone1', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
             reader.onloadend = () => hideBusy();
             reader.onload = function(evt) {
@@ -3449,7 +3497,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         function processFile3_2(file) {
-            document.getElementById('app3-file2Name').innerText = file.name; setDz('app3-dropZone2', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
+            document.getElementById('app3-file2Name').innerText = file.name; rememberDzFile('app3-dropZone2', file); setDz('app3-dropZone2', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
             reader.onloadend = () => hideBusy();
             reader.onload = function(evt) {
@@ -4450,6 +4498,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // ---------- EXCEL OKUMA ----------
         function processFile4(file) {
             document.getElementById('app4-fileName').innerText = file.name;
+            rememberDzFile('app4-dropZone', file);
             setDz('app4-dropZone', 'loading', 'Okunuyor…');
             showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
