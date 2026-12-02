@@ -652,9 +652,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .dz .dz-recent + .dz-state { margin-left: 8px; }
         .fs-off .dz-recent, .fs-off .fs-only { display: none !important; }
         /* Okunan Excel'i açma düğmesi: yalnızca dosya başarıyla okununca görünür */
-        .dz .dz-open { display: none; margin-left: auto; }
-        .dz.is-ok .dz-open { display: inline-flex; }
-        .dz.is-ok .dz-open + .dz-recent { margin-left: 6px; }
+        .dz .dz-open { margin-left: auto; }
+        .dz .dz-open + .dz-recent { margin-left: 6px; }
+        .dz .dz-open:disabled { opacity: .45; cursor: not-allowed; }
+        .fs-off .dz .dz-recent.dz-open { display: inline-flex !important; }
         @media print { #toastStack, #busyBar, #confirmModal, .mod-header { display: none !important; } }
     </style>
     <style id="dynamic-print-page-style"></style>
@@ -2511,19 +2512,70 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!dz || !file) return;
             DZ_FILES[dz.id] = file;
             const b = dz.querySelector('.dz-open');
-            if (b) b.title = `"${file.name}" dosyasını Excel'de aç`;
+            if (b) { b.disabled = false; b.title = `"${file.name}" dosyasını Excel'de aç`; }
         }
-        // Tarayıcı Excel'i doğrudan başlatamaz: dosyanın bir kopyası orijinal adıyla indirilir,
-        // indirme çubuğundan tıklanınca Excel'de açılır.
-        function openDzFile(id) {
-            const file = DZ_FILES[id];
-            if (!file) { notify('Bu kutuda açılacak bir dosya yok.', 'warning'); return; }
+        // Dosyayı kayıtlı olduğu yerden Excel'de açar (indirmeden).
+        // Tarayıcı dosyanın tam yolunu bilemez; bu yüzden dosya çalışma klasöründe ("ZF Dosyaları") aranır
+        // ve klasörün Windows yolu (bir kez sorulup hatırlanır) ile birleştirilip Excel'e verilir.
+        const OPEN_BASE_KEY = 'zfOptiDockFolderPath';
+        function getExcelBasePath(forceAsk) {
+            let base = '';
+            try { base = localStorage.getItem(OPEN_BASE_KEY) || ''; } catch (e) {}
+            if (base && !forceAsk) return base;
+            const ans = prompt(
+                `"${WORK_FOLDER_NAME}" klasörünün tam yolunu yapıştırın.\n` +
+                `(Klasörü Gezgin'de açın, üstteki adres çubuğuna tıklayıp kopyalayın)\n` +
+                `Örnek: C:\\Users\\Adiniz\\Desktop\\${WORK_FOLDER_NAME}`, base);
+            if (ans === null) return '';
+            base = ans.trim().replace(/^"+|"+$/g, '').replace(/[\\/]+$/, '');
+            if (!/^([a-zA-Z]:|\\\\)/.test(base)) { notify('Geçerli bir klasör yolu girilmedi (C:\\... ile başlamalı).', 'warning'); return ''; }
+            try { localStorage.setItem(OPEN_BASE_KEY, base); } catch (e) {}
+            return base;
+        }
+        // Çalışma klasöründe (3 seviyeye kadar alt klasörlerle) aynı dosyayı bulur → ['01 - AN Eşleştirme', 'dosya.xlsx']
+        async function findInWorkFolder(file) {
+            if (!FS.dir || !(await fsEnsure(true))) return null;
+            async function walk(dir, parts, depth) {
+                for await (const [name, h] of dir.entries()) {
+                    if (h.kind === 'file' && name === file.name) {
+                        try { const f = await h.getFile(); if (f.size === file.size && f.lastModified === file.lastModified) return [...parts, name]; } catch (e) {}
+                    }
+                }
+                if (depth >= 3) return null;
+                for await (const [name, h] of dir.entries()) {
+                    if (h.kind === 'directory') { const r = await walk(h, [...parts, name], depth + 1); if (r) return r; }
+                }
+                return null;
+            }
+            try { return await walk(FS.dir, [], 0); } catch (e) { return null; }
+        }
+        function downloadCopy(file) {
             const url = URL.createObjectURL(file);
             const a = document.createElement('a');
             a.href = url; a.download = file.name || 'dosya.xlsx';
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
-            notify(`${file.name}\nİndirme çubuğundan tıklayarak Excel'de açabilirsiniz.`, 'success', 'Excel açılıyor');
+        }
+        async function openDzFile(id, resetPath) {
+            const file = DZ_FILES[id];
+            if (!file) { notify('Bu kutuda açılacak bir dosya yok.', 'warning'); return; }
+            const rel = await findInWorkFolder(file);
+            if (!rel) {
+                const msg = FS.dir
+                    ? `"${file.name}" çalışma klasöründe (${FS.dir.name}) bulunamadı.`
+                    : 'Çalışma klasörü seçilmemiş.';
+                if (confirm(`${msg}\nTarayıcı dosyanın kayıtlı yerini bilemediği için yalnızca "${WORK_FOLDER_NAME}" içindeki dosyalar yerinde açılabilir.\n\nBunun yerine bir kopyasını indirmek ister misiniz?`)) downloadCopy(file);
+                return;
+            }
+            const base = getExcelBasePath(resetPath);
+            if (!base) return;
+            const full = base.replace(/\\/g, '/') + '/' + rel.join('/');
+            const enc = encodeURI(full).replace(/#/g, '%23').replace(/\?/g, '%3F');
+            const href = full.startsWith('//') ? 'file:' + enc : 'file:///' + enc;
+            const a = document.createElement('a');
+            a.href = 'ms-excel:ofe|u|' + href;
+            document.body.appendChild(a); a.click(); a.remove();
+            notify(`${base}\\${rel.join('\\')}\nTarayıcı izin isterse "Excel'i aç"a basın. Yol yanlışsa düğmeye Ctrl ile tıklayıp yeniden girin.`, 'success', 'Excel\'de açılıyor');
         }
         function injectOpenButtons() {
             ['dropZone1', 'dropZone2', 'drop-1', 'drop-2', 'drop-3', 'sade-dropZone', 'app3-dropZone1', 'app3-dropZone2', 'app4-dropZone'].forEach(id => {
@@ -2531,9 +2583,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 if (!dz || dz.querySelector('.dz-open')) return;
                 const b = document.createElement('button');
                 b.type = 'button'; b.className = 'dz-recent dz-open';
-                b.title = 'Okunan Excel dosyasını aç';
+                b.title = 'Önce bir Excel dosyası yükleyin'; b.disabled = !DZ_FILES[id];
                 b.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i> Excel\'i aç';
-                b.addEventListener('click', e => { e.stopPropagation(); openDzFile(id); });
+                b.addEventListener('click', e => { e.stopPropagation(); openDzFile(id, e.ctrlKey); });
                 const anchor = dz.querySelector('.dz-recent') || dz.querySelector('.dz-state');
                 anchor ? anchor.before(b) : dz.appendChild(b);
             });
