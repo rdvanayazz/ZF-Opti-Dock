@@ -1764,6 +1764,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <button id="app2-copyBtn" disabled onclick="copyApp2List()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed" title="Tüm listeyi Excel'e yapıştırılacak şekilde kopyalar"><i data-lucide="copy" class="w-4 h-4"></i> Listeyi Kopyala</button>
                     <button id="app2-printBtn" disabled onclick="toggleApp2CityPanel()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="printer" class="w-4 h-4"></i> İl İl Yazdır</button>
                     <button id="downloadExcelBtn" disabled class="btn-mod"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
+                    <button id="app2-toSgBtn" disabled onclick="app2ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Listeyi doğrudan Sevk Güncel'in Hazır sayfasına ekler (Modül 06 ile ortak dosya)"><i data-lucide="list-plus" class="w-4 h-4"></i> Sevk Güncel'e ekle</button>
                 </div>
             </div>
 
@@ -1959,6 +1960,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="flex flex-wrap gap-2.5">
                         <button onclick="resetApp3Filters()" class="btn-soft"><i data-lucide="filter-x" class="w-4 h-4"></i> Filtreleri Sıfırla</button>
                         <button onclick="downloadApp3Excel()" class="btn-soft"><i data-lucide="download" class="w-4 h-4"></i> Revize Excel'i İndir</button>
+                        <button onclick="app3ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Plaka ve taşıma irsaliye no'yu doğrudan ortak Sevk Güncel'e (Modül 06) işler"><i data-lucide="save" class="w-4 h-4"></i> Sevk Güncel'e işle</button>
                         <button onclick="sendApp3ToApp4()" class="btn-mod" title="İndirmeden, revize dosyayı Modül 05'e kaynak Excel olarak yükler">Modül 05'e Aktar <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                     </div>
                 </div>
@@ -2642,7 +2644,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             'app3-dropZone1': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel',           re: /guncel/, not: /revize/, load: f => processFile3_1(f) },
             'app3-dropZone2': { dirs: ['appSadeScreen', 'app3Screen'], label: 'Takip / Sade liste',    re: /takip|siparis|sade/, prefer: /sade/, load: f => processFile3_2(f) },
             'app6-dropZone':  { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => m6LoadFile(f) },
-            'app4-dropZone':  { dirs: ['app3Screen', 'app4Screen'], label: 'Revize Sevk Güncel',    re: /revize|guncel/, prefer: /revize/, load: f => processFile4(f) }
+            'app4-dropZone':  { dirs: ['app6Screen', 'app3Screen', 'app4Screen'], label: 'Revize Sevk Güncel',    re: /revize|guncel/, prefer: /^$/, load: f => processFile4(f) }
         };
         const LAST_KEY = 'zfOptiDockLast:';
         function rememberSlotFile(slotId, name) { try { localStorage.setItem(LAST_KEY + slotId, name); } catch (e) {} }
@@ -2921,7 +2923,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // Yazdırmada her sayfanın altına "Sayfa 1 / 3" (Chrome/Edge)
-        const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 700 10pt Arial, sans-serif; color: #000; }';
+        const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 400 7.5pt Arial, sans-serif; color: #475569; }';
         function runPrint(bodyClass, pageCss, areaId, onDone) {
             const dynStyle = document.getElementById('dynamic-print-page-style');
             dynStyle.textContent = `@media print { @page { ${pageCss} } }`;
@@ -3522,7 +3524,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 finalResult.push({ id: 'r_' + Math.random().toString(36).substring(2, 9), AN: fAN, LOK: fLOK, Delivery: delivery, '# packages': pkg, 'Ship-To': String(getColValue(row, ['Ship-To', 'Alıcı Kod']) ?? '').trim(), 'Ship to Name': String(getColValue(row, ['Ship to Name', 'Alıcı Adı', 'Müşteri']) ?? '').trim(), City: String(getColValue(row, ['City', 'Şehir', 'İl']) ?? '').trim(), 'Gross Weight': Number(gw.toFixed(3)), IM: fIM, IM_TARIHI: fImTarihi, KAP_FARK: fKapFark });
             });
             finalResult.sort((a,b) => a.City.localeCompare(b.City, 'tr-TR') || a['Ship to Name'].localeCompare(b['Ship to Name'], 'tr-TR') || String(a.Delivery).localeCompare(String(b.Delivery)));
-            updateKPIs(); document.getElementById('downloadExcelBtn').disabled = false; document.getElementById('app2-copyBtn').disabled = false; document.getElementById('app2-printBtn').disabled = false; document.getElementById('app2-cityPanel').classList.add('hidden'); renderTable(getApp2SearchFiltered());
+            updateKPIs(); document.getElementById('downloadExcelBtn').disabled = false; document.getElementById('app2-copyBtn').disabled = false; document.getElementById('app2-printBtn').disabled = false; document.getElementById('app2-toSgBtn').disabled = false; document.getElementById('app2-cityPanel').classList.add('hidden'); renderTable(getApp2SearchFiltered());
             { const noAn = finalResult.filter(r => !r.AN).length, kf = finalResult.filter(r => r.KAP_FARK).length;
               if (noAn || kf) notify(`${mCount} / ${finalResult.length} satırda AN bulundu.${noAn ? `\n${noAn} satırda AN yok (kırmızı).` : ''}${kf ? `\n${kf} satırda kap farkı var (turuncu).` : ''}`, 'warning', 'Eşleştirme tamamlandı');
               else notify(`${finalResult.length} satırın tamamı eşleşti.`, 'success', 'Eşleştirme tamamlandı'); }
@@ -4007,7 +4009,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const p = M6.pending; if (!p || !p.rows.length) return;
             const name = document.getElementById('m6-listName').value.trim();
             if (!name) { notify('Liste adını yazın.', 'warning'); return; }
-            m6Mutate(`"${name}" listesi Hazır'a eklendi`, () => {
+            return m6Mutate(`"${name}" listesi Hazır'a eklendi`, () => {
                 const { hazir } = m6Ws();
                 const lists = m6ParseHazir();
                 const have = new Set(lists.flatMap(l => l.rows.map(r => r.deliv)));
@@ -4028,6 +4030,48 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 m6FixFilter();
                 M6.pending = null; document.getElementById('m6-addPanel').classList.add('hidden'); document.getElementById('m6-addSrc').textContent = 'Kaynak seçilmedi.'; document.getElementById('m6-addBtn').disabled = true;
                 return `${rows.reduce((s, r) => s + (Number(r.kap) || 0), 0)} kap` + (skipped ? ` · ${skipped} delivery zaten Hazır'da olduğu için atlandı` : '');
+            });
+        }
+
+        // ---------- Ortak Sevk Güncel: diğer modüllerden doğrudan yazma ----------
+        // Açık değilse çalışma klasöründeki en yeni Sevk Güncel'i yükler
+        async function sgEnsure() {
+            if (M6.wb) return true;
+            if (FS.supported && (await ensureWorkFolder())) {
+                const f = await findRecentForSlot('app6-dropZone');
+                if (f) { await m6LoadFile(f); if (M6.wb) return true; }
+            }
+            notify('Ortak Sevk Güncel açık değil. Modül 06\'da dosyayı bir kez yükleyin.', 'warning', 'Sevk Güncel', { label: 'Modül 06\'ya git', fn: () => switchApp('app6Screen') });
+            return false;
+        }
+        function m6RowsFromApp2() {
+            return finalResult.map(r => ({ an: r.AN, lok: r.LOK, deliv: r.Delivery, kap: r['# packages'], shipTo: r['Ship-To'], name: r['Ship to Name'], city: r.City, kg: r['Gross Weight'], im: r.KAP_FARK ? `${r.IM || ''}\n${r.KAP_FARK}` : (r.IM || ''), imT: r.IM_TARIHI || '' }));
+        }
+        // Modül 02: listeyi doğrudan Hazır'a ekler (ad otomatik: "02.12.2026" / "02.12.2026 / 2")
+        async function app2ToSevkGuncel() {
+            if (!finalResult.length) return;
+            if (!(await sgEnsure())) return;
+            M6.pending = { rows: m6RowsFromApp2(), src: 'Modül 02' };
+            document.getElementById('m6-listName').value = m6SuggestName(app2ListDateTr());
+            await m6AddPending();
+        }
+        // Modül 04: plaka (I) ve taşıma irsaliye no (N) Hazır'daki aynı delivery'ye yazılır; boş değer mevcut bilgiyi silmez
+        async function app3ToSevkGuncel() {
+            if (!matchedData3.length) { notify('Önce Modül 04\'te eşleştirmeyi yapın.', 'warning'); return; }
+            if (!(await sgEnsure())) return;
+            await m6Mutate('Plakalar Sevk Güncel\'e işlendi', () => {
+                const { hazir } = m6Ws(), idx = new Map();
+                m6ParseHazir().forEach(l => l.rows.forEach(r => idx.set(String(r.deliv).trim(), r.r)));
+                let changed = 0, missing = 0;
+                matchedData3.forEach(i => {
+                    const d = String(i.delivery ?? '').trim(); if (!d) return;
+                    const r = idx.get(d); if (!r) { missing++; return; }
+                    const row = hazir.getRow(r); let ch = false;
+                    if (i.plaka && m6Text(row.getCell(9).value).trim() !== i.plaka) { row.getCell(9).value = i.plaka; ch = true; }
+                    if (i.tasimaIrs && m6Text(row.getCell(14).value).trim() !== i.tasimaIrs) { row.getCell(14).value = i.tasimaIrs; ch = true; }
+                    if (ch) changed++;
+                });
+                return `${changed} delivery güncellendi` + (missing ? ` · ${missing} delivery Hazır'da bulunamadı` : '');
             });
         }
 
@@ -4132,6 +4176,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         </button>
                         <div class="ml-auto flex flex-wrap items-center gap-2">
                             <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Çıkan plaka" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" onkeydown="if(event.key==='Enter') m6ShipGroup(${gi})">
+                            <button type="button" class="btn-soft" style="padding:9px 11px" onclick="m6DownloadGroup('g',${gi})" title="Bu ${t === 'plate' ? 'aracın' : 'müşterinin'} listesini Excel olarak indir"><i data-lucide="download" class="w-4 h-4"></i></button>
                             <button type="button" class="btn-mod" onclick="m6ShipGroup(${gi})"><i data-lucide="truck" class="w-4 h-4"></i> Sevk edildi</button>
                         </div>
                     </div>
@@ -4171,6 +4216,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         </div>
                         <div class="flex items-center gap-1.5">
                             <button type="button" class="btn-soft" style="padding:7px 10px" onclick="m6ToggleOpen('s:${si}')" title="Satırlar"><i data-lucide="${open ? 'chevron-up' : 'list'}" class="w-4 h-4"></i></button>
+                            <button type="button" class="btn-soft" style="padding:7px 10px" onclick="m6DownloadGroup('s',${si})" title="Bu aracın listesini Excel olarak indir"><i data-lucide="download" class="w-4 h-4"></i></button>
                             <button type="button" class="btn-soft" style="padding:7px 10px" onclick="m6RevertGroup(${si})" title="Bu aracın satırlarını Hazır'daki listesine geri koyar"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Hazır'a geri al</button>
                         </div>
                     </div>
@@ -4187,6 +4233,54 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const last = m6LastRow(ws);
             for (let r = last; r >= Math.max(2, last - 4000); r--) { const row = ws.getRow(r), k = m6Text(row.getCell(11).value).trim(); if (k) m.set(k, (m.get(k) || 0) + parseNumberLoose(m6Text(row.getCell(4).value))); }
             return m;
+        }
+        // Kartın listesini Excel olarak indirir (plaka bazlı ya da müşteri bazlı); A4 yatay, sayfa numaralı
+        async function m6DownloadGroup(kind, idx) {
+            let rows, title, sheet;
+            if (kind === 'g') {
+                const k = M6.view.keys[idx]; rows = M6.view.groups.get(k) || []; sheet = m6Ws().hazir;
+                title = k.includes('¦') ? (k.split('¦')[0] ? `${k.split('¦')[0]} - ${k.split('¦')[1]}` : k.split('¦')[1]) : k;
+            } else {
+                rows = M6.view.sg[idx] || []; sheet = m6Ws().sevk;
+                title = `${rows[0] ? rows[0].arac : ''} - sevk ${rows[0] ? rows[0].tarih : ''}`;
+            }
+            if (!rows.length) return;
+            showBusy('Excel hazırlanıyor…');
+            try {
+                await afterPaint();
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet('Liste', { pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                    margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
+                ws.pageSetup.printTitlesRow = '1:2';
+                ws.headerFooter = { oddFooter: '&C&"Calibri"&9Sayfa &P / &N', evenFooter: '&C&"Calibri"&9Sayfa &P / &N' };
+                const cols = [[1, 'AN', 22], [2, 'LOK', 11], [3, 'Delivery', 13], [4, '# packages', 11], [5, 'Ship-To', 13], [6, 'Ship to Name', 38], [7, 'City', 13], [8, 'Gross Weight', 13],
+                              [9, kind === 'g' ? 'Araç Bilgisi' : 'Plaka', 16], [11, 'Liste', 16], [12, 'IM', 24], [13, 'IM Tarihi', 12], [14, 'Taşıma İrsaliye', 22]];
+                if (kind === 's') cols.splice(9, 0, [10, 'Sevk Tarihi', 12]);
+                const kap = rows.reduce((a, r) => a + r.kap, 0), kg = rows.reduce((a, r) => a + r.kg, 0);
+                const t = ws.addRow([`${title}   ·   ${kap} kap   ·   ${kg.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} kg`]);
+                ws.mergeCells(1, 1, 1, cols.length); t.height = 30;
+                t.getCell(1).font = { name: 'Calibri', size: 16, bold: true }; t.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
+                const h = ws.addRow(cols.map(c => c[1])); h.height = 22;
+                const border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+                h.eachCell(c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border;
+                    c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
+                rows.forEach(r => {
+                    const src = sheet.getRow(r.r);
+                    const row = ws.addRow(cols.map(c => { const v = src.getCell(c[0]).value; return (v && typeof v === 'object' && !(v instanceof Date)) ? m6Text(v) : v; }));
+                    row.eachCell({ includeEmpty: true }, (c, i) => {
+                        c.font = { name: 'Calibri', size: 11 }; c.border = border;
+                        c.alignment = { vertical: 'middle', horizontal: cols[i - 1][1] === 'Ship to Name' ? 'left' : 'center', wrapText: true };
+                        if (c.value instanceof Date) c.numFmt = 'dd.mm.yyyy';
+                    });
+                });
+                const tot = ws.addRow(cols.map(c => c[1] === '# packages' ? kap : c[1] === 'Gross Weight' ? Math.round(kg * 1000) / 1000 : c[1] === 'Ship to Name' ? 'TOPLAM' : null));
+                tot.eachCell({ includeEmpty: true }, c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.border = border; c.alignment = { vertical: 'middle', horizontal: 'center' }; });
+                cols.forEach((c, i) => ws.getColumn(i + 1).width = c[2]);
+                const safe = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+                const buf = await wb.xlsx.writeBuffer();
+                await saveOutput(new Blob([buf]), kind === 's' ? `${safe}.xlsx` : `${safe} ${m6IsoToTr(m6TodayIso())}.xlsx`);
+            } catch (e) { notify('Excel hazırlanamadı: ' + (e.message || e), 'error'); }
+            finally { hideBusy(); }
         }
         function m6ToggleOpen(id) {
             // g:<indeks> → plaka anahtarı ile hatırla (yeniden çizimde indeks değişebilir)
