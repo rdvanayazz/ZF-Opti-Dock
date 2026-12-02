@@ -3107,8 +3107,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 reader.onload = function(e) {
                     try {
                         const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                        const h = (XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })[0] || []).map(x => String(x).toLowerCase().trim());
-                        if (h.includes('shipment') || h.includes('bill.doc.')) resolve(1);
+                        // Veri sayfasının başlıklarına bak (SAP dökümünde ilk sayfa özet olabilir)
+                        const heads = new Set(); app1BestSheetRows(wb).slice(0, 5).forEach(r => Object.keys(r).forEach(k => heads.add(normalizeHeaderName(k))));
+                        if (heads.has('anno') || heads.has('faturano') || heads.has('plaka')) resolve(2);
+                        else if (heads.has('shipment') || heads.has('billdoc')) resolve(1);
                         else resolve(2);
                     } catch(err) { resolve(1); }
                 };
@@ -3124,6 +3126,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function handleFileInput1(e) { if(e.target.files.length) processFile1(e.target.files[0]); }
         function handleFileInput2(e) { if(e.target.files.length) processFile2(e.target.files[0]); }
 
+        // Modül 1: veri hangi sayfadaysa onu seç (ör. SAP dökümünde ilk sayfa "Summary" özet, asıl veri "Details")
+        const APP1_KNOWN_HEADS = new Set(['delivery', 'shipment', 'billdoc', 'packages', 'grossweight', 'shipto', 'faturano', 'anno', 'transport', 'plaka', 'kap', 'kg', 'referansno', 'antarih']);
+        function app1BestSheetRows(wb) {
+            let best = null, bestScore = -1;
+            wb.SheetNames.forEach(n => {
+                const ws = wb.Sheets[n]; if (!ws || !ws['!ref']) return;
+                const rows = getVisibleRows(ws);
+                const heads = new Set(); rows.slice(0, 5).forEach(r => Object.keys(r).forEach(k => heads.add(normalizeHeaderName(k))));
+                const score = [...heads].filter(h => APP1_KNOWN_HEADS.has(h)).length;
+                if (score > bestScore) { best = rows; bestScore = score; }
+            });
+            return best || [];
+        }
         function readExcelVisibleRows(file, labelId, onDone) {
             const label = document.getElementById(labelId);
             label.innerText = file.name;
@@ -3133,7 +3148,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             reader.onload = function(evt) {
                 try {
                     const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                    const rows = getVisibleRows(wb.Sheets[wb.SheetNames[0]]);
+                    const rows = app1BestSheetRows(wb);
                     label.innerText = file.name;
                     setDz(label, 'ok', `✓ ${rows.length} satır`);
                     onDone(rows);
@@ -3188,7 +3203,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const key = file.name + '|' + file.size + '|' + file.lastModified;
             if (APP1_CACHE.has(key)) return APP1_CACHE.get(key);
             const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
-            const rows = getVisibleRows(wb.Sheets[wb.SheetNames[0]]);
+            const rows = app1BestSheetRows(wb);
             const heads = new Set(); rows.slice(0, 20).forEach(r => Object.keys(r).forEach(k => heads.add(normalizeHeaderName(k))));
             const n = normFileName(file.name);
             let kind;
