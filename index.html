@@ -442,6 +442,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
+            /* Modül 1 / Modül 2 doğrudan yazdırma */
+            body.printing-app3 .lp-table td { font-size: 12pt; font-weight: 700; text-align: center; padding: 5px 6px; }
+            body.printing-app3 .lp-table th { font-size: 11pt; }
+            body.printing-app3 .lp-table td.lp-left { text-align: left; }
+            body.printing-app3 .lp-table tbody.lp-cust { page-break-inside: avoid !important; break-inside: avoid !important; }
+            body.printing-app3 .lp-table tbody.lp-cust tr:first-child td { border-top: 2.5px solid #000; }
+            body.printing-app3 .lp-table tr.lp-warn td { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body.printing-app3 .lp-plate { font-size: 22pt; font-weight: 900; }
             body.printing-app3 .app3-subtotal-row td {
                 font-weight: 800;
                 background-color: #f1f5f9 !important;
@@ -622,6 +630,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .toast-ic { width: 26px; height: 26px; border-radius: 999px; background: var(--t); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; flex-shrink: 0; }
         .toast-title { font-weight: 800; margin-bottom: 1px; }
         .toast-msg { white-space: pre-line; color: #334155; line-height: 1.4; }
+        .toast-action { margin-top: 8px; display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--t); border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+        .toast-action:hover { filter: brightness(1.08); }
+        .city-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+        .city-pick label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+        .city-pick label:has(input:checked) { border-color: var(--mod); background: var(--mod-soft); color: #065f46; }
+        .city-pick .cnt { font-weight: 600; color: #64748b; }
         .toast.is-leaving { opacity: 0; transform: translateY(6px); transition: all .2s; }
         @keyframes toastIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
@@ -1448,8 +1462,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         <div class="kpi flex-1"><div class="kpi-label">Toplam</div><div id="statTotal" class="kpi-value">0</div></div>
                         <div class="kpi flex-1" style="background:#ecfdf5;border-color:#a7f3d0"><div class="kpi-label" style="color:#047857">Eşleşen</div><div id="statMatched" class="kpi-value" style="color:#047857">0</div></div>
                     </div>
-                    <div class="lg:col-span-3">
-                        <button onclick="downloadFinalExcel()" class="btn-mod w-full"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
+                    <div class="lg:col-span-3 flex gap-2">
+                        <button onclick="printApp1List()" class="btn-soft flex-1" title="A4 yatay yazdırır"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
+                        <button onclick="downloadFinalExcel()" class="btn-mod flex-1"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
                     </div>
                 </div>
             </div>
@@ -1545,9 +1560,26 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="kpi" style="background:#fff7ed;border-color:#fed7aa"><div class="kpi-label" style="color:#c2410c">Kap Farkı</div><div id="kpiKapFark" class="kpi-value" style="color:#c2410c">0</div></div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-600" title="Çıktılarda ve Excel adında bu tarih kullanılır">Liste tarihi
+                        <input type="date" id="app2-listDate" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 bg-white">
+                    </label>
                     <button id="processBtn" disabled class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="git-merge" class="w-4 h-4"></i> Eşleştir</button>
+                    <button id="app2-copyBtn" disabled onclick="copyApp2List()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed" title="Tüm listeyi Excel'e yapıştırılacak şekilde kopyalar"><i data-lucide="copy" class="w-4 h-4"></i> Listeyi Kopyala</button>
+                    <button id="app2-printBtn" disabled onclick="toggleApp2CityPanel()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="printer" class="w-4 h-4"></i> İl İl Yazdır</button>
                     <button id="downloadExcelBtn" disabled class="btn-mod"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
                 </div>
+            </div>
+
+            <div id="app2-cityPanel" class="hidden panel p-4 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-sm font-bold text-slate-800">Yazdırılacak iller <span class="text-xs font-semibold text-slate-500">— her il yeni sayfadan başlar, bir müşterinin satırları sayfalara bölünmez</span></div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" class="btn-soft" onclick="setAllApp2Cities(true)">Tümü</button>
+                        <button type="button" class="btn-soft" onclick="setAllApp2Cities(false)">Hiçbiri</button>
+                        <button type="button" class="btn-mod" onclick="printApp2ByCity()"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
+                    </div>
+                </div>
+                <div id="app2-cityList" class="city-pick"></div>
             </div>
 
             <div class="panel overflow-hidden">
@@ -2074,7 +2106,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (/okunamad|hata|oluşturulamad|hazırlanamad|yüklenemedi|bulunamad|açılamad/.test(s)) return 'error';
             return 'info';
         }
-        function notify(msg, type, title) {
+        function notify(msg, type, title, action) {
             type = TOAST_TYPES[type] ? type : guessToastType(msg);
             const tt = TOAST_TYPES[type];
             const stack = document.getElementById('toastStack');
@@ -2089,10 +2121,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const m = document.createElement('div'); m.className = 'toast-msg'; m.textContent = String(msg ?? '');
             body.append(h, m); el.append(ic, body);
             const close = () => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 220); };
+            // İsteğe bağlı düğme (ör. "Excel'de aç")
+            if (action && action.label && typeof action.fn === 'function') {
+                const ab = document.createElement('button');
+                ab.type = 'button'; ab.className = 'toast-action'; ab.textContent = action.label;
+                ab.addEventListener('click', e => { e.stopPropagation(); action.fn(); close(); });
+                body.appendChild(ab);
+            }
             el.addEventListener('click', close);
             stack.appendChild(el);
             while (stack.children.length > 4) stack.firstElementChild.remove();
-            setTimeout(close, type === 'error' ? 9000 : (type === 'warning' ? 7000 : 4500));
+            setTimeout(close, action ? 15000 : (type === 'error' ? 9000 : (type === 'warning' ? 7000 : 4500)));
         }
 
         // ---------- Onay penceresi (confirm yerine) ----------
@@ -2360,7 +2399,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     const w = await fh.createWritable();
                     await w.write(blob); await w.close();
                     const where = target === FS.dir ? FS.dir.name : `${FS.dir.name}\\${target.name}`;
-                    notify(`${where}\\${n}${extra}`, 'success', 'Kaydedildi');
+                    // Klasöre yazılan dosyayı tarayıcı açamaz; "Excel'de aç" bir kopyasını indirir,
+                    // indirme penceresinden tıklanınca (eskisi gibi) Excel'de açılır.
+                    notify(`${where}\\${n}${extra}`, 'success', 'Kaydedildi',
+                        { label: "Excel'de aç", fn: () => saveAs(blob, n) });
                     return;
                 } catch (e) {
                     notify('Klasöre yazılamadı, İndirilenler\'e kaydediliyor.\n' + (e.message || e), 'warning');
@@ -2671,6 +2713,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return !!(m && (m.hidden === true || m.hpx === 0 || m.hpt === 0));
         }
 
+        // Yazdırmada her sayfanın altına "Sayfa 1 / 3" (Chrome/Edge)
+        const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 700 10pt Arial, sans-serif; color: #000; }';
         function runPrint(bodyClass, pageCss, areaId, onDone) {
             const dynStyle = document.getElementById('dynamic-print-page-style');
             dynStyle.textContent = `@media print { @page { ${pageCss} } }`;
@@ -2955,6 +2999,29 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${finalTransport}-${finalPlaka} HAZIR.xlsx`);
         }
 
+        // Modül 1: doğrudan yazdırma (A4 yatay, başlık her sayfada tekrar eder)
+        function printApp1List() {
+            if (!matchedData.length) { notify('Önce iki dosyayı yükleyin.', 'warning'); return; }
+            if (!consumeUse()) return;
+            const plaka = document.getElementById('inputPlaka').value.trim() || 'PLAKA';
+            const transport = document.getElementById('inputTransport').value.trim();
+            const d = new Date(); const dateStr = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
+            const totKap = matchedData.reduce((s, i) => s + parseNumberLoose(i.packages), 0);
+            const totKg = matchedData.reduce((s, i) => s + parseNumberLoose(i.grossWeight), 0);
+            const anCount = new Set(matchedData.map(i => String(i.an || '').trim()).filter(Boolean)).size; // farklı AN sayısı
+            const fmtKg = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
+            const rows = matchedData.map(i => `<tr class="${i.an ? '' : 'lp-warn'}"><td>${escapeHtml(i.delivery)}</td><td>${escapeHtml(i.shipment)}</td><td>${escapeHtml(i.billDoc)}</td><td>${escapeHtml(i.shipTo)}</td><td>${escapeHtml(i.packages)}</td><td>${fmtKg(parseNumberLoose(i.grossWeight))}</td><td>${escapeHtml(i.an || '')}</td><td>${escapeHtml(i.lokasyon || '')}</td></tr>`).join('');
+            document.getElementById('app3-print-area').innerHTML = `
+                <div class="app3-print-page">
+                    <div class="app3-print-header"><span class="lp-plate">${escapeHtml(plaka)}</span><span>${transport ? 'Transport: ' + escapeHtml(transport) + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}</span></div>
+                    <table class="app3-print-table lp-table">
+                        <thead><tr><th>Delivery</th><th>Shipment</th><th>Bill.Doc.</th><th>Ship-To</th><th># packages</th><th>Gross Weight</th><th>AN</th><th>Lokasyon</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+            runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
+        }
+
         // ==========================================
         // MODÜL 2 KODLARI
         // ==========================================
@@ -3033,7 +3100,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 finalResult.push({ id: 'r_' + Math.random().toString(36).substring(2, 9), AN: fAN, LOK: fLOK, Delivery: delivery, '# packages': pkg, 'Ship-To': String(getColValue(row, ['Ship-To', 'Alıcı Kod']) ?? '').trim(), 'Ship to Name': String(getColValue(row, ['Ship to Name', 'Alıcı Adı', 'Müşteri']) ?? '').trim(), City: String(getColValue(row, ['City', 'Şehir', 'İl']) ?? '').trim(), 'Gross Weight': Number(gw.toFixed(3)), IM: fIM, IM_TARIHI: fImTarihi, KAP_FARK: fKapFark });
             });
             finalResult.sort((a,b) => a.City.localeCompare(b.City, 'tr-TR') || a['Ship to Name'].localeCompare(b['Ship to Name'], 'tr-TR') || String(a.Delivery).localeCompare(String(b.Delivery)));
-            updateKPIs(); document.getElementById('downloadExcelBtn').disabled = false; renderTable(getApp2SearchFiltered());
+            updateKPIs(); document.getElementById('downloadExcelBtn').disabled = false; document.getElementById('app2-copyBtn').disabled = false; document.getElementById('app2-printBtn').disabled = false; document.getElementById('app2-cityPanel').classList.add('hidden'); renderTable(getApp2SearchFiltered());
             { const noAn = finalResult.filter(r => !r.AN).length, kf = finalResult.filter(r => r.KAP_FARK).length;
               if (noAn || kf) notify(`${mCount} / ${finalResult.length} satırda AN bulundu.${noAn ? `\n${noAn} satırda AN yok (kırmızı).` : ''}${kf ? `\n${kf} satırda kap farkı var (turuncu).` : ''}`, 'warning', 'Eşleştirme tamamlandı');
               else notify(`${finalResult.length} satırın tamamı eşleşti.`, 'success', 'Eşleştirme tamamlandı'); }
@@ -3081,9 +3148,96 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     [12, 13].forEach(col => { r.getCell(col).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFED7AA' } }; });
                 }
             });
-            const d = new Date(); const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}. CD KESİLECEKLER.xlsx`);
+            // Yazdırma: A4 yatay, yalnız A-H sütunları (IM bilgileri kopyalama/ekran içindir), başlık her sayfada
+            ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+                margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
+                printArea: `A1:H${ws.rowCount}`, printTitlesRow: '1:1' };
+            const d = app2ListDate(); const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}. CD KESİLECEKLER.xlsx`);
             } catch (err) { notify('Excel oluşturulamadı: ' + (err.message || err), 'error'); } finally { hideBusy(); }
         });
+        // Modül 2: tüm listeyi Excel'e yapıştırılacak biçimde (sekmeyle ayrılmış) kopyalar.
+        // Sütunlar indirilen Excel ile aynı sıradadır (IM'den önce 3 boş sütun dahil).
+        async function copyApp2List() {
+            if (!finalResult.length) return;
+            const cell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+            const multi = (a, b) => b ? `"${(cell(a) + '\n' + cell(b)).replace(/"/g, '""')}"` : cell(a); // hücre içi alt satır
+            const num = n => String(Number(n) || 0).replace('.', ','); // Türkçe Excel ondalık virgülü
+            const lines = [['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', '', '', '', 'IM', 'IM TARİHİ'].join('\t')];
+            finalResult.forEach(r => lines.push([cell(r.AN), cell(r.LOK), cell(r.Delivery), r['# packages'], cell(r['Ship-To']), cell(r['Ship to Name']), cell(r.City), num(r['Gross Weight']), '', '', '', multi(r.IM, r.KAP_FARK), cell(r.IM_TARIHI)].join('\t')));
+            const text = lines.join('\r\n');
+            let ok = false;
+            try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+                const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                document.body.appendChild(ta); ta.select();
+                try { ok = document.execCommand('copy'); } catch (e2) {}
+                ta.remove();
+            }
+            if (ok) notify(`${finalResult.length} satır başlıklarıyla kopyalandı.\nExcel'de A1 hücresine tıklayıp Ctrl+V yapın.`, 'success', 'Liste kopyalandı');
+            else notify('Kopyalanamadı. Tarayıcı panoya erişime izin vermedi.', 'error');
+        }
+
+        // Listenin ait olduğu gün (Modül 2 üstündeki "Liste tarihi"; boşsa bugün)
+        function app2ListDate() {
+            const v = (document.getElementById('app2-listDate') || {}).value;
+            if (v) { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d); }
+            return new Date();
+        }
+        function app2ListDateTr() { const d = app2ListDate(); return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`; }
+        (function initApp2ListDate() {
+            const el = document.getElementById('app2-listDate'); if (!el || el.value) return;
+            const d = new Date(); el.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        })();
+
+        function app2Cities() {
+            const m = new Map();
+            finalResult.forEach(r => { const c = r.City || '(İl yok)'; m.set(c, (m.get(c) || 0) + 1); });
+            return [...m.entries()];
+        }
+        function toggleApp2CityPanel() {
+            const panel = document.getElementById('app2-cityPanel');
+            if (!panel.classList.contains('hidden')) { panel.classList.add('hidden'); return; }
+            document.getElementById('app2-cityList').innerHTML = app2Cities().map(([c, n]) =>
+                `<label><input type="checkbox" value="${escapeHtml(c)}" checked> ${escapeHtml(c)} <span class="cnt">${n}</span></label>`).join('');
+            panel.classList.remove('hidden');
+        }
+        function setAllApp2Cities(on) { document.querySelectorAll('#app2-cityList input').forEach(cb => cb.checked = on); }
+
+        // Her il ayrı sayfadan başlar; aynı müşterinin satırları tek blok (sayfa arasında bölünmez)
+        function printApp2ByCity() {
+            const chosen = new Set(Array.from(document.querySelectorAll('#app2-cityList input:checked')).map(cb => cb.value));
+            if (!chosen.size) { notify('En az bir il seçin.', 'warning'); return; }
+            const dateStr = app2ListDateTr();
+            const fmtKg = n => (Number(n) || 0).toLocaleString('tr-TR', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+            const byCity = new Map();
+            finalResult.forEach(r => {
+                const c = r.City || '(İl yok)'; if (!chosen.has(c)) return;
+                if (!byCity.has(c)) byCity.set(c, new Map());
+                const cust = byCity.get(c); const k = r['Ship to Name'] || r['Ship-To'] || '-';
+                if (!cust.has(k)) cust.set(k, []); cust.get(k).push(r);
+            });
+            let pages = '';
+            byCity.forEach((custs, city) => {
+                const all = [...custs.values()].flat();
+                const kap = all.reduce((s, r) => s + (Number(r['# packages']) || 0), 0);
+                const kg = all.reduce((s, r) => s + (Number(r['Gross Weight']) || 0), 0);
+                let blocks = '';
+                custs.forEach(rows => {
+                    blocks += `<tbody class="lp-cust">${rows.map(r => `<tr class="${!r.AN ? 'lp-warn' : ''}"><td>${escapeHtml(r.AN || '')}</td><td>${escapeHtml(r.LOK || '')}</td><td>${escapeHtml(r.Delivery)}</td><td>${r['# packages']}</td><td>${escapeHtml(r['Ship-To'])}</td><td class="lp-left">${escapeHtml(r['Ship to Name'])}</td><td>${escapeHtml(r.City)}</td><td>${fmtKg(r['Gross Weight'])}</td></tr>`).join('')}</tbody>`;
+                });
+                pages += `
+                <div class="app3-print-page">
+                    <div class="app3-print-header"><span class="lp-plate">${escapeHtml(city)}</span><span>${dateStr} listesi · ${custs.size} müşteri · ${all.length} satır · ${kap} kap · ${fmtKg(kg)} kg</span></div>
+                    <table class="app3-print-table lp-table">
+                        <thead><tr><th>AN</th><th>LOK</th><th>Delivery</th><th># packages</th><th>Ship-To</th><th>Ship to Name</th><th>City</th><th>Gross Weight</th></tr></thead>
+                        ${blocks}
+                    </table>
+                </div>`;
+            });
+            if (!consumeUse()) return;
+            document.getElementById('app3-print-area').innerHTML = pages;
+            runPrint('printing-app3', `size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ${PAGE_NO_CSS} @bottom-left { content: "Liste tarihi: ${dateStr}"; font: 700 10pt Arial, sans-serif; color: #000; }`, 'app3-print-area');
+        }
+
         document.getElementById('resetAllBtn').addEventListener('click', async () => { if (await appConfirm('Sayfa yenilenecek; tüm modüllerde yüklenmiş veriler temizlenecek.', 'Temizle')) location.reload(); });
 
 
@@ -3276,9 +3430,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     if (sadeDateCol !== -1 && r.dateKey) row[sadeDateCol] = sadeKeyToTr(r.dateKey);
                     aoa.push(row);
                 });
-                const outWb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(outWb, XLSX.utils.aoa_to_sheet(aoa), (sadeSheetName || 'Sayfa1').slice(0, 31));
-                return { buffer: XLSX.write(outWb, { bookType: 'xlsx', type: 'array' }), fileName };
+                // Eski .xls: biçimsiz ama yazdırırken sayfa numaralı
+                const outWb = new ExcelJS.Workbook();
+                const ows = outWb.addWorksheet((sadeSheetName || 'Sayfa1').replace(/[\\\/?*\[\]:]/g, ' ').slice(0, 31));
+                aoa.forEach(r => ows.addRow(r));
+                ows.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 };
+                ows.headerFooter = { oddFooter: '&C&"Calibri,Bold"&12Sayfa &P / &N', evenFooter: '&C&"Calibri,Bold"&12Sayfa &P / &N' };
+                return { buffer: await outWb.xlsx.writeBuffer(), fileName };
             }
 
             const outWb = new ExcelJS.Workbook();
@@ -3648,6 +3806,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!ws) { notify('Excel içinde sayfa bulunamadı!', 'error'); return null; }
             if (!ws.headerFooter) ws.headerFooter = {};
             if (!ws.headerFooter.oddFooter) { ws.headerFooter.oddFooter = '&C&"Calibri,Bold"&12Sayfa &P / &N'; ws.headerFooter.evenFooter = '&C&"Calibri,Bold"&12Sayfa &P / &N'; }
+            // Tüm çıktılar yatay
+            ws.pageSetup = Object.assign({}, ws.pageSetup || {}, { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0 });
             let plakaColIdx = 9;
             let tasimaIrsColIdx = 14;
             let headerRow = ws.getRow(app3HeaderRowIndex + 1);
@@ -4754,7 +4914,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!consumeUse()) return;
 
             document.getElementById('app3-print-area').innerHTML = pagesHtml;
-            runPrint('printing-app3', 'size: A4 landscape; margin: 6mm;', 'app3-print-area');
+            runPrint('printing-app3', 'size: A4 landscape; margin: 6mm 6mm 11mm 6mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
 
         function switchApp4Tab(tabName) {
