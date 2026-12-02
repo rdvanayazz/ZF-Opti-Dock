@@ -943,7 +943,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
         <!-- ÜST BAR -->
         <header class="bg-slate-900 text-white shadow-md">
-            <div class="max-w-[1440px] mx-auto px-6 py-3.5 flex items-center justify-between gap-4">
+            <div class="max-w-[1440px] mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
                 <div class="flex items-center gap-3">
                     <!-- Kurum logoları: önce TLS, sonra ZF (build.py dosyanın içine gömer) -->
                     <div class="flex items-center gap-3 bg-white rounded-xl px-3 py-1.5 shadow-sm" aria-label="TLS ve ZF">
@@ -957,7 +957,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <div class="text-xs text-slate-300 font-medium">Lojistik &amp; Operasyon Merkezi</div>
                     </div>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="flex flex-wrap items-center justify-end gap-2 sm:gap-4">
                     <div class="hidden sm:flex items-center gap-2 text-sm font-semibold text-slate-200">
                         <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400"></i>
                         <span id="home-today">-</span>
@@ -1185,7 +1185,7 @@ p { margin: 0 0 2mm; }
 .tabs span.on { color: #ea580c; border-bottom: 2px solid #ea580c; }
 .label80 { width: 26mm; height: 32mm; background: #fff; border: 1.5px solid #94a3b8; border-radius: 1.5mm; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; line-height: 1.05; margin: 0 auto; }
 
-.home-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6mm; }
+.home-cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.6mm; }
 .home-cards div { background: #fff; border: 1px solid #e2e8f0; border-top: 1mm solid var(--k); border-radius: 1.5mm; padding: 1.6mm; height: 19mm; font-weight: 800; font-size: 5.6pt; line-height: 1.2; position: relative; }
 .home-cards div b { position: absolute; right: 1.5mm; top: 1mm; color: #cbd5e1; font-size: 9pt; }
 .home-cards div i { display: block; width: 4mm; height: 4mm; border-radius: 1mm; background: var(--k); opacity: .25; margin-bottom: 1.5mm; }
@@ -1204,7 +1204,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <h1>ZF <span>OptiDock</span></h1>
     <div class="sub">Lojistik &amp; Operasyon Merkezi — Kullanım Kılavuzu</div>
     <p style="margin-top:10mm; color:#94a3b8; max-width:150mm; font-size:11pt;">
-      Bu kılavuz, programın 5 modülünü günlük iş sırasıyla, adım adım ve ekran örnekleriyle anlatır.
+      Bu kılavuz, programın 6 modülünü günlük iş sırasıyla, adım adım ve ekran örnekleriyle anlatır.
       Her modülde hangi dosyanın yükleneceği, hangi butona basılacağı ve sonunda ne elde edileceği tek sayfada özetlenmiştir.
     </p>
     <div class="flow">
@@ -1213,6 +1213,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <div class="st"><i style="background:#14b8a6"></i><b>03</b><span>Sevkiyat Liste Sadeleştirme</span></div>
       <div class="st"><i style="background:#8b5cf6"></i><b>04</b><span>Sevkiyat Plaka Eşleştirme</span></div>
       <div class="st"><i style="background:#f97316"></i><b>05</b><span>Sevkiyat Evrak &amp; Etiket Merkezi</span></div>
+      <div class="st"><i style="background:#0891b2"></i><b>06</b><span>Sevk Takip</span></div>
     </div>
   </div>
   <div style="font-size:9pt; color:#64748b;">Created by Rıdvan Ayaz</div>
@@ -1250,10 +1251,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             <div style="--k:#14b8a6"><i></i><b>03</b>SADELEŞTİRME</div>
             <div style="--k:#8b5cf6"><i></i><b>04</b>PLAKA EŞLEŞTİRME</div>
             <div style="--k:#f97316"><i></i><b>05</b>EVRAK &amp; ETİKET</div>
+            <div style="--k:#0891b2"><i></i><b>06</b>SEVK TAKİP</div>
           </div>
         </div>
       </div>
-      <p class="small muted" style="margin-top:2mm">Ana ekran: modüller iş sırasına göre 01–05 numaralıdır. Karta tıklayarak modüle girilir, modül içindeki <b>ev simgesi</b> ile ana ekrana dönülür.</p>
+      <p class="small muted" style="margin-top:2mm">Ana ekran: modüller iş sırasına göre 01–06 numaralıdır. Karta tıklayarak modüle girilir, modül içindeki <b>ev simgesi</b> ile ana ekrana dönülür.</p>
 
       <h3>Dosya yükleme</h3>
       <div class="mock" style="--c:#2563eb">
@@ -1279,13 +1281,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <h3>Adımlar</h3>
       <ul class="steps">
         <li><b>SAP Sevkiyat listesi</b> ile <b>Antrepo / Beyanname listesini</b> yükleyin. İkisini birlikte üstteki büyük alana bırakabilirsiniz.</li>
+        <li><b>Kısa yol:</b> <b>Shipment / Transport No</b> kutusuna numarayı yazıp <b>Numarayla bul</b>'a basın; SAP listesi shipment, beyan listesi transport numarasıyla çalışma klasöründe bulunup yüklenir. <b>Klasörden araç seç</b> klasördeki araçları listeler; birden fazla araç varsa <b>plakayı sorar</b>.</li>
         <li>Program her satırı <b>Fatura No (Bill.Doc.)</b> veya <b>Delivery</b> ile eşleştirip <b>AN</b> numarasını bulur.</li>
         <li><b>Araç Plakası</b> ve <b>Transport No</b> kutuları dosyadan otomatik dolar; gerekirse düzeltin.</li>
-        <li>Önizlemeyi kontrol edin: AN bulunamayan satırlarda <b>"Eşleşmedi"</b> yazar.</li>
-        <li><b>Excel İndir</b>'e basın.</li>
+        <li>Önizlemeyi kontrol edin: AN bulunamayan satırlarda <b>"Eşleşmedi"</b> yazar. Dosyalar aranan numarayı ya da birbirini tutmuyorsa kırmızı <b>"Dosyaları kontrol edin"</b> uyarısı çıkar.</li>
+        <li><b>Yazdır</b> ile doğrudan basın ya da <b>Excel İndir</b>'e basın.</li>
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
-      <div class="note">İndirilen Excel A4 yatay yazdırılacak şekilde ayarlıdır; plaka ve başlık her sayfada tekrar eder, altta sayfa numarası vardır.</div>
+      <div class="note">Yazdır çıktısı ve Excel aynı görünümdedir: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası.</div>
     </div>
     <div>
       <div class="mock">
@@ -1327,9 +1330,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         <li><b>Eşleştir</b>'e basın. AN, LOK (lokasyon), IM ve IM tarihi doldurulur. Liste şehir ve alıcıya göre sıralanır.</li>
         <li>AN hücresine tıklayıp <b>elle düzeltebilirsiniz</b>; LOK otomatik güncellenir.</li>
         <li>Üstteki <b>Ara</b> kutusuyla şehir, alıcı, delivery veya AN arayabilirsiniz.</li>
-        <li><b>Excel İndir</b>'e basın.</li>
+        <li><b>Liste tarihi</b>ni kontrol edin; çıktılarda ve Excel adında bu tarih kullanılır.</li>
+        <li><b>Excel İndir</b> · <b>Listeyi Kopyala</b> (A–M, Excel'de A1'e Ctrl+V) · <b>İl İl Yazdır</b> · <b>Sevk Güncel'e ekle</b> (listeyi doğrudan Hazır sayfasına ekler).</li>
       </ul>
       <div class="out">Çıktı: <code>GG.AA. CD KESİLECEKLER.xlsx</code></div>
+      <div class="note"><b>İl İl Yazdır:</b> yalnızca A–H sütunları basılır. İstanbul ve tek sayfaya sığmayan iller ayrı sayfadan başlar, küçük iller sığdıkça aynı sayfaya harf sırasıyla basılır; bir müşterinin satırları bölünmez.</div>
       <div class="note"><b>Kap Farkı:</b> Listedeki paket sayısı ile Çıkış dosyasındaki kap tutmazsa IM hücresi <b style="color:#c2410c">turuncu</b> işaretlenir ve altına "Liste: X / Çıkış: Y" yazılır. Bu satırları kontrol edin.</div>
     </div>
     <div>
@@ -1429,13 +1434,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <div>
       <h3>Adımlar</h3>
       <ul class="steps">
-        <li><b>1. Dosya:</b> Sevk Güncel dosyası (revize edilecek). <b>2. Dosya:</b> ZF Alım-Sipariş-Takip listesi (Modül 03'ün sade çıktısı da olur).</li>
+        <li><b>1. Dosya:</b> Sevk Güncel dosyası ("Son dosya" ortak Sevk Güncel'i getirir). <b>2. Dosya:</b> ZF Alım-Sipariş-Takip listesi (Modül 03'ün sade çıktısı da olur).</li>
         <li>Program <b>Delivery</b> ile <b>İrsaliye Referans</b>'ı eşleştirir; plakayı <b>I sütununa</b>, taşıma irsaliye numarasını <b>N sütununa</b> yazar.</li>
         <li>Tabloda <b>Durum</b> sütununa bakın: <span style="color:#059669;font-weight:700">Eşleşti</span>, <span style="color:#64748b;font-weight:700">Eski Bilgi Korundu</span> veya <span style="color:#dc2626;font-weight:700">Bulunamadı</span>.</li>
         <li>Plaka, irsaliye no, bayi, şehir ve delivery hücreleri <b>elle düzeltilebilir</b>. Başlıklara tıklayarak sıralayın, alttaki kutularla filtreleyin.</li>
-        <li><b>Revize Excel'i İndir</b>'e basın.</li>
+        <li><b>Sevk Güncel'e işle</b>: plaka ve irsaliye no doğrudan ortak Sevk Güncel'e (Modül 06) yazılır. Ayrı dosya isterseniz <b>Revize Excel'i İndir</b>.</li>
       </ul>
-      <div class="out">Çıktı: <code>GG.AA.YYYY_REVIZE_SEVK_GUNCEL.xlsx</code></div>
+      <div class="out">Çıktı: ortak <code>SEVK GÜNCEL.xlsx</code> ya da <code>GG.AA.YYYY_REVIZE_SEVK_GUNCEL.xlsx</code></div>
       <div class="note">Sevk Güncel dosyası <b>.xlsx</b> olmalıdır. Eski <b>.xls</b> ise Excel'de "Farklı Kaydet → .xlsx" yapıp tekrar yükleyin. Orijinal dosyanın biçimi korunur, sadece ilgili hücreler güncellenir.</div>
     </div>
     <div>
@@ -1538,6 +1543,27 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>7</span></div>
 </section>
 
+<!-- ===================== 06 ===================== -->
+<section class="page" style="--c:#0891b2; --soft:#cffafe">
+  <div class="band">
+    <div class="num" style="background:#0891b2">06</div>
+    <div><h2>Sevk Takip</h2><div class="muted small">Ortak Sevk Güncel: listeyi ekle, aracı sevk et, günü kapat</div></div>
+  </div>
+  <p><span class="tag" style="background:#cffafe;color:#0e7490">Giriş: Sevk Güncel</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: 06 - Sevk Takip\SEVK GÜNCEL.xlsx</span></p>
+  <h3>Adımlar</h3>
+  <ul class="steps">
+    <li><b>Sevk Güncel</b>'i yükleyin ya da <b>Son dosya</b>'ya basın (klasördeki en yeni Sevk Güncel gelir).</li>
+    <li><b>Günün listesini ekle</b> (veya Modül 02'de <b>Sevk Güncel'e ekle</b>): liste yeşil başlığıyla Hazır'ın sonuna eklenir. Ad otomatik: "02.12.2026", aynı gün ikinci liste "02.12.2026 / 2".</li>
+    <li>Araçlar kartlar halinde görünür: plakalılar plakaya, <b>RANDEVU</b> ve plaka bekleyenler müşteriye göre. Sekmelerle süzün, arama kutusuyla Hazır'da ve <b>sevk edilenlerin tüm geçmişinde</b> arayın.</li>
+    <li>Şoför gelince plakayı kontrol edip <b>Sevk edildi</b>'ye basın. Satırlar SEVK EDİLEN'e taşınır (I: plaka, J: sevk tarihi). Kartı açıp işaret kaldırarak yükün bir kısmını gönderebilirsiniz.</li>
+    <li>Bir liste tamamen gidince başlığı kendiliğinden <b>sıfırlanan tarihler</b>'e taşınır.</li>
+    <li>Gün sonunda <b>Mail hazırla</b>: Outlook'ta alıcıları, özeti ve Sevk Güncel eki hazır taslak açılır; <b>Gönder</b>'e basın.</li>
+  </ul>
+  <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
+  <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
+  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
+</section>
+
 <!-- ===================== İPUÇLARI ===================== -->
 <section class="page" style="--c:#0f172a">
   <div class="band">
@@ -1551,12 +1577,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <div class="box" style="border-top:1mm solid #10b981">02<br><span class="small muted">CD listesi</span></div><b>→</b>
     <div class="box" style="border-top:1mm solid #14b8a6">03<br><span class="small muted">Takip listesini sadeleştir</span></div><b>→</b>
     <div class="box" style="border-top:1mm solid #8b5cf6">04<br><span class="small muted">Plaka + irsaliye işle</span></div><b>→</b>
-    <div class="box" style="border-top:1mm solid #f97316">05<br><span class="small muted">Etiket, A4, PDF bas</span></div>
+    <div class="box" style="border-top:1mm solid #f97316">05<br><span class="small muted">Etiket, A4, PDF bas</span></div><b>→</b>
+    <div class="box" style="border-top:1mm solid #0891b2">06<br><span class="small muted">Sevk et, mail at</span></div>
   </div>
 
   <h3>Sık karşılaşılan durumlar</h3>
   <table class="faq">
-    <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>İnternet bağlantısını kontrol edip sayfayı yenileyin (F5). Kütüphaneler internetten yüklenir.</td></tr>
+    <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
+    <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
+    <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
     <tr><td>Dosya yanlış kutuya yüklendi</td><td>Doğru kutunun üzerine dosyayı tekrar sürükleyin veya kutuya tıklayıp seçin. İsimde "güncel", "sevk", "takip", "stok" gibi kelimeler olması otomatik tanımayı kolaylaştırır.</td></tr>
     <tr><td>"Revize dosyası oluşturulamadı" (Modül 04)</td><td>Dosya eski .xls formatındadır. Excel'de Farklı Kaydet → .xlsx yapıp tekrar yükleyin.</td></tr>
@@ -1568,7 +1597,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
   <div class="note" style="margin-top:6mm">Gizli (filtrelenmiş) satırlar Excel'de gizliyse Modül 01, 02, 04 ve 05 bu satırları dikkate almaz. Tüm satırların işlenmesi için yüklemeden önce filtreleri kaldırın.</div>
 
-  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu · Created by Rıdvan Ayaz</span><span>8</span></div>
+  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu · Created by Rıdvan Ayaz</span><span>9</span></div>
 </section>
 
 </body>
@@ -2476,8 +2505,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         footer.firstElementChild.after(chip);
                     }
                     const t = getDoneTime(m[1]);
-                    chip.textContent = t ? `✓ Son çıktı: ${t}` : '✓ Bugün yapıldı';
-                    chip.title = 'Bu modülden bugün en son çıktı alınan saat';
+                    chip.textContent = t ? `✓ ${t}` : '✓ Bugün';
+                    chip.title = t ? `Bu modülden bugün en son ${t}'de çıktı alındı` : 'Bu modülden bugün çıktı alındı';
                 } else if (chip) chip.remove();
             });
         }
@@ -3491,9 +3520,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!consumeUse()) return;
             const plaka = document.getElementById('inputPlaka').value.trim() || 'PLAKA';
             const transport = document.getElementById('inputTransport').value.trim();
-            const d = new Date(); const dateStr = `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
             const totKap = matchedData.reduce((s, i) => s + parseNumberLoose(i.packages), 0);
-            const totKg = matchedData.reduce((s, i) => s + parseNumberLoose(i.grossWeight), 0);
             const anCount = new Set(matchedData.map(i => String(i.an || '').trim()).filter(Boolean)).size; // farklı AN sayısı
             const fmtKg = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
             // Aynı AN'in satırları tek blok: sayfaya sığmazsa blok bütün olarak sonraki sayfaya geçer
@@ -3712,9 +3739,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             });
             const cities = [...byCity.keys()].sort((x, y) => x.localeCompare(y, 'tr-TR'));
             const blockHtml = city => {
-                const custs = byCity.get(city); const all = [...custs.values()].flat();
-                const kap = all.reduce((s, r) => s + (Number(r['# packages']) || 0), 0);
-                const kg = all.reduce((s, r) => s + (Number(r['Gross Weight']) || 0), 0);
+                const custs = byCity.get(city);
                 let body = '';
                 custs.forEach(rows => {
                     body += `<tbody class="lp-cust">${rows.map(r => `<tr class="${!r.AN ? 'lp-warn' : ''}"><td>${escapeHtml(r.AN || '')}</td><td>${escapeHtml(r.LOK || '')}</td><td>${escapeHtml(r.Delivery)}</td><td>${r['# packages']}</td><td>${escapeHtml(r['Ship-To'])}</td><td class="lp-left">${escapeHtml(r['Ship to Name'])}</td><td>${escapeHtml(r.City)}</td><td>${fmtKg(r['Gross Weight'])}</td></tr>`).join('')}</tbody>`;
@@ -4075,6 +4100,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const p = M6.pending; if (!p || !p.rows.length) return;
             const name = document.getElementById('m6-listName').value.trim();
             if (!name) { notify('Liste adını yazın.', 'warning'); return; }
+            // Hepsi zaten Hazır'daysa (ör. düğmeye ikinci kez basıldı) dosyaya dokunmadan bildir
+            const already = new Set(m6ParseHazir().flatMap(l => l.rows.map(r => r.deliv)));
+            if (p.rows.every(r => already.has(String(r.deliv).trim()))) { notify('Bu listedeki tüm delivery\'ler zaten Hazır\'da; tekrar eklenmedi.', 'info', 'Zaten ekli'); return; }
             return m6Mutate(`"${name}" listesi Hazır'a eklendi`, () => {
                 const { hazir } = m6Ws();
                 const lists = m6ParseHazir();
@@ -4292,7 +4320,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const cities = [...new Set(all.map(r => r.city).filter(Boolean))];
                 const lnames = [...new Set(all.map(r => r.liste))].join(', ');
                 const open = M6.open.has('g:' + k) || !!term;
-                const [kp, kc] = t === 'plate' ? [k, ''] : k.split('¦');
+                const kc = t === 'plate' ? '' : k.split('¦')[1];
                 const head = t === 'plate'
                     ? `<span class="m6-plate">${escapeHtml(k)}</span>`
                     : `<span class="text-[15px] font-extrabold text-slate-900">${escapeHtml(kc)}</span>`;
