@@ -654,6 +654,34 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .lp-doc tr { break-inside: avoid; page-break-inside: avoid; }
         .lp-doc tr.lp-warn td { background: #fef3c7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-measure { position: absolute; left: -10000px; top: 0; width: 281mm; visibility: hidden; }
+        /* Modül 06 görseller */
+        .m6-ring { width: 108px; height: 108px; flex-shrink: 0; }
+        .m6-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }
+        .m6-stat .ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .m6-stat .v { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.05; font-variant-numeric: tabular-nums; }
+        .m6-stat .l { font-size: 11.5px; font-weight: 700; color: #64748b; }
+        .m6-list { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #fff; }
+        .m6-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
+        .m6-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #0891b2); }
+        .m6-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #334155; background: #f1f5f9; border: 1px solid transparent; }
+        .m6-tab.is-on { background: #0f172a; color: #fff; }
+        .m6-tab .n { font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: rgba(15,23,42,.08); }
+        .m6-tab.is-on .n { background: rgba(255,255,255,.2); }
+        .m6-car { border: 1px solid #e2e8f0; border-left-width: 5px; border-radius: 14px; background: #fff; transition: box-shadow .15s; }
+        .m6-car:hover { box-shadow: 0 6px 18px -10px rgba(15,23,42,.35); }
+        .m6-car.t-plate { border-left-color: #0891b2; }
+        .m6-car.t-randevu { border-left-color: #f59e0b; background: #fffdf5; }
+        .m6-car.t-wait { border-left-color: #94a3b8; background: #fbfcfd; }
+        .m6-car .tile { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .m6-car.t-plate .tile { background: #ecfeff; color: #0891b2; }
+        .m6-car.t-randevu .tile { background: #fef3c7; color: #b45309; }
+        .m6-car.t-wait .tile { background: #f1f5f9; color: #64748b; }
+        .m6-plate { display: inline-block; font-size: 17px; font-weight: 900; letter-spacing: .06em; color: #0f172a; background: #fff; border: 2px solid #0f172a; border-radius: 6px; padding: 1px 10px; box-shadow: inset 6px 0 0 #1d4ed8; padding-left: 14px; }
+        .m6-badge { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; }
+        .m6-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; border-radius: 8px; padding: 3px 8px; }
+        .m6-pill b { color: #0f172a; font-weight: 900; }
+        .m6-city { font-size: 11px; font-weight: 700; color: #0e7490; background: #ecfeff; border: 1px solid #cffafe; border-radius: 999px; padding: 2px 8px; }
+        .m6-done { border: 1px solid #bbf7d0; background: linear-gradient(180deg, #f0fdf4, #fff); border-radius: 14px; }
         .city-pick { display: flex; flex-wrap: wrap; gap: 6px; }
         .city-pick label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 999px; padding: 4px 10px; cursor: pointer; }
         .city-pick label:has(input:checked) { border-color: var(--mod); background: var(--mod-soft); color: #065f46; }
@@ -748,6 +776,115 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <!-- BİLDİRİMLER / MEŞGUL / ONAY -->
     <div id="toastStack" class="no-print" aria-live="polite"></div>
     <div id="busyBar" class="no-print" role="status"><span class="spinner"></span><span id="busyText">İşleniyor…</span></div>
+    <!-- ========================================== -->
+    <!-- MODÜL 06: SEVK TAKİP                       -->
+    <!-- ========================================== -->
+    <div id="app6Screen" class="hidden min-h-screen bg-slate-100" style="--mod:#0891b2; --mod-soft:#ecfeff; --mod-ring:#a5f3fc;">
+        <header class="mod-header no-print">
+            <div class="mod-header-inner">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
+                    <div class="mod-icon"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div>
+                    <div class="min-w-0">
+                        <div class="mod-kicker">Modül <b>06</b></div>
+                        <h1 class="mod-title">Sevk Takip</h1>
+                        <p class="mod-sub">Evrakını alan aracı "Sevk edildi" yapın: satırlar Hazır'dan SEVK EDİLEN'e taşınır, biten listenin başlığı sıfırlanan tarihlere gider. Her işlem anında kaydedilir, geri alınabilir.</p>
+                    </div>
+                </div>
+                <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
+            </div>
+            <nav class="mod-stepper" data-stepper></nav>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-5">
+            <div id="app6-dropZone" class="dz" ondragover="handleDragOver1(event, this)" ondragleave="handleDragLeave1(event, this)" ondrop="m6Drop(event, this)" onclick="document.getElementById('app6-fileInput').click()">
+                <div class="dz-icon"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                    <div class="dz-tag">Takip dosyası</div>
+                    <div class="dz-title">Sevk Güncel Dosyası</div>
+                    <div class="dz-name" id="app6-fileName">Sürükleyin, seçin veya "Son dosya" ile klasörden alın (.xlsx)</div>
+                </div>
+                <span class="dz-state" id="app6-fileInfo">Bekleniyor</span>
+                <input type="file" id="app6-fileInput" accept=".xlsx" class="hidden" onchange="if(this.files.length) m6LoadFile(this.files[0]); this.value=''">
+            </div>
+
+            <div class="howto">
+                <div class="howto-step"><b>1</b><div><strong>Sevk Güncel'i açın</strong>"Son dosya" klasördeki en yeni Sevk Güncel'i (Modül 04'ün revizesi dahil) getirir.</div></div>
+                <div class="howto-step"><b>2</b><div><strong>Günün listesini ekleyin</strong>Modül 02'de hazırlanan liste tek tuşla Hazır sayfasının sonuna eklenir.</div></div>
+                <div class="howto-step"><b>3</b><div><strong>Şoför gelince "Sevk edildi"</strong>Plaka ve tarih yazılır, anında kaydedilir. Yanlışlıkta "Geri al".</div></div>
+            </div>
+
+            <div id="app6-main" class="hidden space-y-5">
+                <div class="panel p-4 flex flex-wrap items-center gap-3">
+                    <div class="min-w-0 flex-1">
+                        <div class="text-sm font-extrabold text-slate-900 truncate" id="m6-fileLabel">-</div>
+                        <div class="text-xs font-semibold" id="m6-saveState">-</div>
+                    </div>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-600">Sevk tarihi
+                        <input type="date" id="m6-date" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 bg-white">
+                    </label>
+                    <button type="button" id="m6-undoBtn" class="btn-soft" onclick="m6Undo()" disabled><i data-lucide="undo-2" class="w-4 h-4"></i> Geri al</button>
+                    <button type="button" id="m6-saveBtn" class="btn-soft hidden" onclick="m6SaveNow()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button>
+                    <button type="button" class="btn-mod" onclick="m6ToggleAdd()"><i data-lucide="list-plus" class="w-4 h-4"></i> Günün listesini ekle</button>
+                </div>
+
+                <div id="m6-addPanel" class="hidden panel p-4 space-y-3">
+                    <div class="text-sm font-bold text-slate-800">Hazır sayfasının sonuna yeni liste</div>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Liste adı</label>
+                            <input type="text" id="m6-listName" class="w-52 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 bg-white">
+                        </div>
+                        <div class="text-sm text-slate-700 flex-1 min-w-[200px]" id="m6-addSrc">Kaynak seçilmedi.</div>
+                        <button type="button" class="btn-soft" onclick="document.getElementById('m6-cdInput').click()"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> CD Kesilecekler dosyası</button>
+                        <button type="button" class="btn-soft fs-only" onclick="m6CdFromFolder()"><i data-lucide="folder-search" class="w-4 h-4"></i> Klasörden</button>
+                        <button type="button" class="btn-mod" id="m6-addBtn" onclick="m6AddPending()" disabled><i data-lucide="plus" class="w-4 h-4"></i> Hazır'a ekle</button>
+                    </div>
+                    <input type="file" id="m6-cdInput" accept=".xlsx,.xls" class="hidden" onchange="if(this.files.length) m6ReadCdFile(this.files[0]); this.value=''">
+                </div>
+
+                <div class="panel p-4 flex flex-col lg:flex-row gap-4 lg:items-center">
+                    <div class="flex items-center gap-4">
+                        <svg class="m6-ring" viewBox="0 0 120 120" aria-hidden="true">
+                            <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="14"></circle>
+                            <circle id="m6-ringArc" cx="60" cy="60" r="50" fill="none" stroke="#0891b2" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)"></circle>
+                            <text id="m6-ringPct" x="60" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#0f172a">0%</text>
+                            <text x="60" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">gitti</text>
+                        </svg>
+                        <div>
+                            <div class="text-xs font-bold text-slate-500 uppercase tracking-wider">Günün durumu</div>
+                            <div class="text-lg font-black text-slate-900" id="m6-ringText">-</div>
+                            <div class="text-xs font-semibold text-slate-500" id="m6-ringSub">-</div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5 flex-1">
+                        <div class="m6-stat"><div class="ic" style="background:#f1f5f9;color:#334155"><i data-lucide="package" class="w-5 h-5"></i></div><div><div class="v" id="m6-kRows">0</div><div class="l">Hazırda bekleyen kap</div></div></div>
+                        <div class="m6-stat"><div class="ic" style="background:#ecfeff;color:#0891b2"><i data-lucide="truck" class="w-5 h-5"></i></div><div><div class="v" id="m6-kCars">0</div><div class="l">Plakalı araç</div></div></div>
+                        <div class="m6-stat"><div class="ic" style="background:#fef3c7;color:#b45309"><i data-lucide="clock" class="w-5 h-5"></i></div><div><div class="v" id="m6-kNoPlate">0</div><div class="l">Plaka bekleyen kap</div></div></div>
+                        <div class="m6-stat"><div class="ic" style="background:#dcfce7;color:#15803d"><i data-lucide="check-check" class="w-5 h-5"></i></div><div><div class="v" id="m6-kToday">0</div><div class="l" id="m6-kTodayL">Seçili gün giden kap</div></div></div>
+                    </div>
+                </div>
+
+                <div class="panel p-4 space-y-3">
+                    <div class="flex flex-wrap items-center gap-3 justify-between">
+                        <div class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-cyan-600"></i> Listeler</div>
+                    </div>
+                    <div id="m6-lists" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
+                    <div class="flex flex-wrap items-center gap-3 justify-between pt-2 border-t border-slate-100">
+                        <div id="m6-tabs" class="flex flex-wrap gap-2"></div>
+                        <input type="search" id="m6-search" placeholder="Plaka, müşteri, delivery, irsaliye ara…" oninput="m6Render()" class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                    </div>
+                    <div id="m6-groups" class="space-y-3"></div>
+                </div>
+
+                <div class="panel p-4 space-y-3">
+                    <div class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4 text-green-600"></i> Sevk edilenler — <span id="m6-todayLabel"></span></div>
+                    <div id="m6-shipped" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="pickModal" class="no-print" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
             <h3 id="pickTitle" class="text-base font-extrabold text-slate-900">Seçin</h3>
@@ -816,8 +953,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         </header>
 
         <!-- İÇERİK -->
-        <main class="flex-1 flex flex-col justify-center max-w-[1440px] w-full mx-auto px-6 py-6 lg:py-8">
-            <div class="mb-6 flex flex-wrap items-end justify-between gap-2">
+        <main class="flex-1 flex flex-col max-w-[1440px] w-full mx-auto px-6 py-5">
+            <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
                 <div>
                     <div class="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">İş Akışı</div>
                     <h1 class="text-3xl font-black text-slate-900 tracking-tight">Lütfen bir işlem seçin</h1>
@@ -836,84 +973,99 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 <button type="button" onclick="pickWorkFolder()" class="btn-mod shrink-0" style="--mod:#0f172a"><i data-lucide="folder-open" class="w-4 h-4"></i> Klasörü Seç</button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5">
-                <button onclick="switchApp('app1Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-blue-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[300px] lg:min-h-[380px] xl:min-h-[420px]">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5 xl:gap-6">
+                <button onclick="switchApp('app1Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-blue-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-blue-500"></div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-6">
-                            <div class="w-14 h-14 bg-blue-50 text-blue-600 ring-1 ring-blue-100 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 group-hover:text-white transition-colors"><i data-lucide="truck" class="w-7 h-7"></i></div>
-                            <span class="text-4xl font-black text-slate-300 group-hover:text-blue-200 tabular-nums leading-none transition-colors">01</span>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-blue-50 text-blue-600 ring-1 ring-blue-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition-colors"><i data-lucide="truck" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-blue-200 tabular-nums leading-none transition-colors">01</span>
                         </div>
-                        <h2 class="text-base xl:text-[17px] font-extrabold text-slate-900 leading-snug tracking-tight">Araç Giriş Delivery &amp; AN Eşleştirme</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Araç Giriş Delivery &amp; AN Eşleştirme</h2>
                         
-                        <p class="text-sm xl:text-[15px] text-slate-700 leading-relaxed mt-3 flex-1">SAP sevkiyat listesi ile Antrepo beyanname listesini eşleştirip plaka bazlı yükleme tablosu oluşturur.</p>
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">SAP sevkiyat listesi ile Antrepo beyanname listesini eşleştirip plaka bazlı yükleme tablosu oluşturur.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 2 Excel</span>
                             <span class="text-sm font-bold text-blue-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
-                <button onclick="switchApp('app2Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-emerald-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[300px] lg:min-h-[380px] xl:min-h-[420px]">
+                <button onclick="switchApp('app2Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-emerald-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-emerald-500"></div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-6">
-                            <div class="w-14 h-14 bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 rounded-2xl flex items-center justify-center group-hover:bg-emerald-600 group-hover:text-white transition-colors"><i data-lucide="layers" class="w-7 h-7"></i></div>
-                            <span class="text-4xl font-black text-slate-300 group-hover:text-emerald-200 tabular-nums leading-none transition-colors">02</span>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition-colors"><i data-lucide="layers" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-emerald-200 tabular-nums leading-none transition-colors">02</span>
                         </div>
-                        <h2 class="text-base xl:text-[17px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Listesi Oluşturma</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Listesi Oluşturma</h2>
                         <div class="text-sm font-bold text-emerald-700 mt-0.5">CrossDock Kesilecekler</div>
-                        <p class="text-sm xl:text-[15px] text-slate-700 leading-relaxed mt-3 flex-1">CD Kesilecekler, Çıkış ve ZF Stok listelerini harmanlayıp şehir ve alıcı bazlı liste çıkarır.</p>
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">CD Kesilecekler, Çıkış ve ZF Stok listelerini harmanlayıp şehir ve alıcı bazlı liste çıkarır.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 3 Excel</span>
                             <span class="text-sm font-bold text-emerald-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
-                <button onclick="switchApp('appSadeScreen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-teal-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[300px] lg:min-h-[380px] xl:min-h-[420px]">
+                <button onclick="switchApp('appSadeScreen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-teal-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-teal-500"></div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-6">
-                            <div class="w-14 h-14 bg-teal-50 text-teal-600 ring-1 ring-teal-100 rounded-2xl flex items-center justify-center group-hover:bg-teal-600 group-hover:text-white transition-colors"><i data-lucide="list-filter" class="w-7 h-7"></i></div>
-                            <span class="text-4xl font-black text-slate-300 group-hover:text-teal-200 tabular-nums leading-none transition-colors">03</span>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-teal-50 text-teal-600 ring-1 ring-teal-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-teal-600 group-hover:text-white transition-colors"><i data-lucide="list-filter" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-teal-200 tabular-nums leading-none transition-colors">03</span>
                         </div>
-                        <h2 class="text-base xl:text-[17px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Liste Sadeleştirme</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Liste Sadeleştirme</h2>
                         
-                        <p class="text-sm xl:text-[15px] text-slate-700 leading-relaxed mt-3 flex-1">Sipariş-Takip listesinde bugünün, Planda ve Beklemede olan Antrepo satırlarını bırakır.</p>
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Sipariş-Takip listesinde bugünün, Planda ve Beklemede olan Antrepo satırlarını bırakır.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 1 Excel</span>
                             <span class="text-sm font-bold text-teal-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
-                <button onclick="switchApp('app3Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-violet-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[300px] lg:min-h-[380px] xl:min-h-[420px]">
+                <button onclick="switchApp('app3Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-violet-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-violet-500"></div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-6">
-                            <div class="w-14 h-14 bg-violet-50 text-violet-600 ring-1 ring-violet-100 rounded-2xl flex items-center justify-center group-hover:bg-violet-600 group-hover:text-white transition-colors"><i data-lucide="car" class="w-7 h-7"></i></div>
-                            <span class="text-4xl font-black text-slate-300 group-hover:text-violet-200 tabular-nums leading-none transition-colors">04</span>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-violet-50 text-violet-600 ring-1 ring-violet-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-violet-600 group-hover:text-white transition-colors"><i data-lucide="car" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-violet-200 tabular-nums leading-none transition-colors">04</span>
                         </div>
-                        <h2 class="text-base xl:text-[17px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Plaka Eşleştirme</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Plaka Eşleştirme</h2>
                         
-                        <p class="text-sm xl:text-[15px] text-slate-700 leading-relaxed mt-3 flex-1">Delivery ile İrsaliye Referans eşleştirilip araç plakası ve taşıma irsaliye no doldurulur.</p>
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Delivery ile İrsaliye Referans eşleştirilip araç plakası ve taşıma irsaliye no doldurulur.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 2 Excel</span>
                             <span class="text-sm font-bold text-violet-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
-                <button onclick="switchApp('app4Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-orange-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[300px] lg:min-h-[380px] xl:min-h-[420px]">
+                <button onclick="switchApp('app4Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-orange-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-orange-500"></div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-6">
-                            <div class="w-14 h-14 bg-orange-50 text-orange-600 ring-1 ring-orange-100 rounded-2xl flex items-center justify-center group-hover:bg-orange-600 group-hover:text-white transition-colors"><i data-lucide="printer" class="w-7 h-7"></i></div>
-                            <span class="text-4xl font-black text-slate-300 group-hover:text-orange-200 tabular-nums leading-none transition-colors">05</span>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-orange-50 text-orange-600 ring-1 ring-orange-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-orange-600 group-hover:text-white transition-colors"><i data-lucide="printer" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-orange-200 tabular-nums leading-none transition-colors">05</span>
                         </div>
-                        <h2 class="text-base xl:text-[17px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Evrak &amp; Etiket Merkezi</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Evrak &amp; Etiket Merkezi</h2>
                         
-                        <p class="text-sm xl:text-[15px] text-slate-700 leading-relaxed mt-3 flex-1">80x100 koli etiketi, plaka bazlı A4 liste ve KAP damgalı birleşik irsaliye PDF üretir.</p>
-                        <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between">
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">80x100 koli etiketi, plaka bazlı A4 liste ve KAP damgalı birleşik irsaliye PDF üretir.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Excel + PDF</span>
                             <span class="text-sm font-bold text-orange-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                        </div>
+                    </div>
+                </button>
+                <button onclick="switchApp('app6Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-cyan-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
+                    <div class="h-1.5 w-full bg-cyan-500"></div>
+                    <div class="p-5 flex flex-col flex-1">
+                        <div class="flex items-start justify-between mb-5">
+                            <div class="w-12 h-12 bg-cyan-50 text-cyan-600 ring-1 ring-cyan-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-cyan-600 group-hover:text-white transition-colors"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-cyan-200 tabular-nums leading-none transition-colors">06</span>
+                        </div>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevk Takip</h2>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Günün listesini Sevk Güncel'e ekler; evrakını alan aracı tek tuşla SEVK EDİLEN'e taşır, anında kaydeder, geri alınabilir.</p>
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 1 Excel</span>
+                            <span class="text-sm font-bold text-cyan-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
@@ -2134,7 +2286,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             { id: 'app2Screen',    no: '02', label: 'Sevkiyat Listesi', color: '#059669' },
             { id: 'appSadeScreen', no: '03', label: 'Sadeleştirme',     color: '#0d9488' },
             { id: 'app3Screen',    no: '04', label: 'Plaka Eşleştirme', color: '#7c3aed' },
-            { id: 'app4Screen',    no: '05', label: 'Evrak & Etiket',   color: '#ea580c' }
+            { id: 'app4Screen',    no: '05', label: 'Evrak & Etiket',   color: '#ea580c' },
+            { id: 'app6Screen',    no: '06', label: 'Sevk Takip',       color: '#0891b2' }
         ];
         const ALL_SCREENS = ['homeScreen', ...MODULES.map(m => m.id)];
 
@@ -2340,7 +2493,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             app2Screen: '02 - Sevkiyat Listesi',
             appSadeScreen: '03 - Sadeleştirme',
             app3Screen: '04 - Plaka Eşleştirme',
-            app4Screen: '05 - Evrak ve Etiket'
+            app4Screen: '05 - Evrak ve Etiket',
+            app6Screen: '06 - Sevk Takip'
         };
         const PDF_SUBDIR = 'İrsaliye PDF';
         const FS = { supported: typeof window.showDirectoryPicker === 'function', dir: null, granted: false };
@@ -2485,8 +2639,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             'drop-2':         { dirs: ['app2Screen'], label: 'Çıkış (S2)',            re: new RegExp(`cikis|${B('s2')}`), load: async f => { await processFileBySlot(2, f); checkReadyApp2(); } },
             'drop-3':         { dirs: ['app2Screen'], label: 'ZF Stok (S1)',          re: new RegExp(`stok|${B('s1')}`),  load: async f => { await processFileBySlot(3, f); checkReadyApp2(); } },
             'sade-dropZone':  { dirs: ['appSadeScreen'], label: 'Sipariş-Takip listesi', re: /takip|siparis/, not: /sade/, load: f => processSadeFile(f) },
-            'app3-dropZone1': { dirs: ['app3Screen'], label: 'Sevk Güncel',           re: /guncel/, not: /revize/, load: f => processFile3_1(f) },
+            'app3-dropZone1': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel',           re: /guncel/, not: /revize/, load: f => processFile3_1(f) },
             'app3-dropZone2': { dirs: ['appSadeScreen', 'app3Screen'], label: 'Takip / Sade liste',    re: /takip|siparis|sade/, prefer: /sade/, load: f => processFile3_2(f) },
+            'app6-dropZone':  { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => m6LoadFile(f) },
             'app4-dropZone':  { dirs: ['app3Screen', 'app4Screen'], label: 'Revize Sevk Güncel',    re: /revize|guncel/, prefer: /revize/, load: f => processFile4(f) }
         };
         const LAST_KEY = 'zfOptiDockLast:';
@@ -2729,7 +2884,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         })();
 
         function switchApp(targetId) {
-            ['homeScreen', 'app1Screen', 'app2Screen', 'appSadeScreen', 'app3Screen', 'app4Screen'].forEach(id => { document.getElementById(id).classList.add('hidden'); });
+            ALL_SCREENS.forEach(id => { document.getElementById(id).classList.add('hidden'); });
             document.getElementById(targetId).classList.remove('hidden');
             onScreenChanged(targetId);
         }
@@ -3523,6 +3678,557 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${pages.map(p => `<div class="lp-page">${p}</div>`).join('')}</div>`;
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
+
+        // ==========================================
+        // MODÜL 06: SEVK TAKİP
+        // Sevk Güncel (Hazır / SEVK EDİLEN / sıfırlanan tarihler) üzerinde çalışır.
+        // Her işlem: dosya ExcelJS ile değiştirilir → çalışma klasörüne "06 - Sevk Takip\SEVK GÜNCEL.xlsx" olarak anında yazılır.
+        // Geri al: her işlemden önceki dosyanın kopyası bellekte tutulur (son 30 işlem).
+        // ==========================================
+        const M6 = { wb: null, srcName: '', lastBuf: null, undo: [], savedAt: '', dirty: false, busy: false, open: new Set(), shippedNow: new Set(), pending: null };
+        const M6_FILE = 'SEVK GÜNCEL.xlsx';
+        const M6_PLAIN = /^(randevu)?$/; // plakası belli olmayan araç bilgisi
+
+        function m6Text(v) {
+            if (v == null) return '';
+            if (v instanceof Date) return m6DateTr(v);
+            if (typeof v === 'object') {
+                if (Array.isArray(v.richText)) return v.richText.map(t => t.text).join('');
+                if ('result' in v) return m6Text(v.result);
+                if ('text' in v) return String(v.text);
+                return '';
+            }
+            return String(v);
+        }
+        // Excel tarihleri UTC gece yarısıdır
+        function m6DateTr(d) { return `${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${d.getUTCFullYear()}`; }
+        function m6TodayIso() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function m6IsoToTr(iso) { const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+        function m6IsoToDate(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); }
+        function m6ShipDateIso() { return document.getElementById('m6-date').value || m6TodayIso(); }
+        const m6Clone = o => o ? JSON.parse(JSON.stringify(o)) : {};
+        const m6Norm = s => normalizeHeaderName(s);
+
+        function m6Ws() {
+            const all = M6.wb.worksheets, f = n => all.find(w => m6Norm(w.name) === n);
+            return { hazir: f('hazir') || all[0], sevk: f('sevkedilen'), sifir: f('sifirlanantarihler') };
+        }
+        const m6IsHeader = row => m6Norm(m6Text(row.getCell(3).value)) === 'delivery';
+        function m6LastRow(ws) {
+            for (let r = ws.rowCount; r >= 1; r--) {
+                const row = ws.getRow(r);
+                for (let c = 1; c <= 14; c++) if (m6Text(row.getCell(c).value).trim()) return r;
+            }
+            return 0;
+        }
+        function m6RowObj(row, r) {
+            const g = c => m6Text(row.getCell(c).value).trim();
+            return { r, an: g(1), lok: g(2), deliv: g(3), kap: parseNumberLoose(g(4)), shipTo: g(5), name: g(6), city: g(7), kg: parseNumberLoose(g(8)), arac: g(9), tarih: g(10), liste: g(11), im: g(12), imT: g(13), irs: g(14) };
+        }
+        // Hazır: yeşil başlık satırları (C = "Delivery") listeleri ayırır
+        function m6ParseHazir() {
+            const ws = m6Ws().hazir, last = m6LastRow(ws), lists = [];
+            let cur = null;
+            for (let r = 2; r <= last; r++) {
+                const row = ws.getRow(r);
+                if (m6IsHeader(row)) { cur = { name: (m6Text(row.getCell(1).value) || m6Text(row.getCell(11).value)).trim(), headerRow: r, rows: [] }; lists.push(cur); continue; }
+                if (!m6Text(row.getCell(3).value).trim()) continue;
+                if (!cur) { cur = { name: '(başlıksız)', headerRow: 0, rows: [] }; lists.push(cur); }
+                cur.rows.push(m6RowObj(row, r));
+            }
+            return lists;
+        }
+        // SEVK EDİLEN: seçili tarihte sevk edilenler + bu oturumda sevk edilenler (son 4000 satıra bakar)
+        function m6ParseShipped(dayTr) {
+            const ws = m6Ws().sevk; if (!ws) return [];
+            const last = m6LastRow(ws), out = [];
+            for (let r = last; r >= Math.max(2, last - 4000); r--) {
+                const row = ws.getRow(r);
+                const o = m6RowObj(row, r);
+                if (!o.deliv) continue;
+                if (o.tarih === dayTr || M6.shippedNow.has(o.deliv + '|' + o.liste)) out.push(o);
+            }
+            return out.reverse();
+        }
+
+        // ---------- Dosya yükleme / kaydetme ----------
+        function m6Drop(e, el) { e.preventDefault(); el.classList.remove('drag-active'); if (e.dataTransfer.files.length) m6LoadFile(e.dataTransfer.files[0]); }
+        async function m6LoadBuffer(buf) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); M6.wb = wb; }
+        async function m6LoadFile(file) {
+            if (!/\.xlsx$/i.test(file.name)) { notify('Sevk Güncel .xlsx olmalıdır (Excel\'de "Farklı Kaydet > .xlsx").', 'error'); return; }
+            document.getElementById('app6-fileName').innerText = file.name;
+            setDz('app6-dropZone', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
+            try {
+                await afterPaint();
+                const buf = await file.arrayBuffer();
+                await m6LoadBuffer(buf);
+                const { sevk } = m6Ws();
+                if (!sevk) notify('"SEVK EDİLEN" sayfası bulunamadı. Sevk etme çalışmaz; doğru dosya mı?', 'warning');
+                M6.lastBuf = buf; M6.undo = []; M6.srcName = file.name; M6.dirty = false; M6.savedAt = ''; M6.shippedNow = new Set(); M6.open = new Set();
+                const n = m6ParseHazir().reduce((s, l) => s + l.rows.reduce((a, r) => a + r.kap, 0), 0);
+                setDz('app6-dropZone', 'ok', `✓ ${n} kap bekliyor`);
+                document.getElementById('app6-main').classList.remove('hidden');
+                if (!document.getElementById('m6-date').value) document.getElementById('m6-date').value = m6TodayIso();
+                m6Render();
+            } catch (e) {
+                setDz('app6-dropZone', 'error', 'Okunamadı');
+                notify('Sevk Güncel okunamadı: ' + (e.message || e), 'error');
+            } finally { hideBusy(); }
+        }
+        async function m6WriteToFolder(buf) {
+            if (!FS.dir) return false;
+            if (!(await fsEnsure(true))) return false;
+            const dir = await moduleDir('app6Screen', true);
+            const fh = await dir.getFileHandle(M6_FILE, { create: true });
+            const w = await fh.createWritable(); await w.write(buf); await w.close();
+            return true;
+        }
+        async function m6Save(buf) {
+            try {
+                if (await m6WriteToFolder(buf)) {
+                    const d = new Date(); M6.savedAt = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; M6.dirty = false;
+                    markDone('app6Screen');
+                    return true;
+                }
+                M6.dirty = true;
+                return false;
+            } catch (e) {
+                M6.dirty = true;
+                notify(`Kaydedilemedi: ${e.message || e}\nDosya Excel'de açıksa kapatıp "Kaydet"e basın.`, 'error', 'Kayıt hatası', { label: 'Tekrar dene', fn: m6SaveNow });
+                return false;
+            }
+        }
+        async function m6SaveNow() {
+            if (!M6.lastBuf) return;
+            showBusy('Kaydediliyor…');
+            try {
+                if (FS.dir) { if (await m6Save(M6.lastBuf)) notify(`${FS.dir.name}\\${MODULE_DIRS.app6Screen}\\${M6_FILE}`, 'success', 'Kaydedildi'); }
+                else { saveAs(new Blob([M6.lastBuf]), M6_FILE); M6.dirty = false; }
+            } finally { hideBusy(); m6Render(); }
+        }
+        // Her değişiklik buradan geçer: önceki hâli geri al yığınına koyar, uygular, kaydeder
+        async function m6Mutate(label, fn) {
+            if (!M6.wb || M6.busy) return;
+            M6.busy = true; showBusy('Kaydediliyor…');
+            const before = M6.lastBuf;
+            try {
+                await afterPaint();
+                const extra = fn() || '';
+                const buf = await M6.wb.xlsx.writeBuffer();
+                M6.undo.push({ buf: before, label }); if (M6.undo.length > 30) M6.undo.shift();
+                M6.lastBuf = buf;
+                const saved = await m6Save(buf);
+                notify(label + (extra ? '\n' + extra : '') + (saved ? '' : (FS.dir ? '' : '\nÇalışma klasörü seçili değil: "Kaydet" ile indirin.')), 'success', saved ? 'Kaydedildi' : 'Yapıldı', { label: 'Geri al', fn: m6Undo });
+            } catch (e) {
+                notify('İşlem yapılamadı: ' + (e.message || e), 'error');
+                try { await m6LoadBuffer(before); } catch (e2) {}
+            } finally { M6.busy = false; hideBusy(); m6Render(); }
+        }
+        async function m6Undo() {
+            if (M6.busy || !M6.undo.length) return;
+            const u = M6.undo.pop();
+            M6.busy = true; showBusy('Geri alınıyor…');
+            try {
+                await m6LoadBuffer(u.buf); M6.lastBuf = u.buf;
+                await m6Save(u.buf);
+                notify(u.label, 'info', 'Geri alındı');
+            } catch (e) { notify('Geri alınamadı: ' + (e.message || e), 'error'); }
+            finally { M6.busy = false; hideBusy(); m6Render(); }
+        }
+
+        // ---------- İşlemler ----------
+        function m6SetRowStyle(dst, styleArr, height) {
+            for (let c = 1; c <= 14; c++) dst.getCell(c).style = m6Clone(styleArr[c - 1]);
+            if (height) dst.height = height;
+        }
+        const m6RowStyles = row => Array.from({ length: 14 }, (_, i) => m6Clone(row.getCell(i + 1).style));
+        // Liste başlığı boşaldıysa "sıfırlanan tarihler"e taşı
+        function m6MoveEmptyHeaders() {
+            const { hazir, sifir } = m6Ws();
+            const empties = m6ParseHazir().filter(l => l.headerRow && !l.rows.length);
+            empties.forEach(l => {
+                if (!sifir) return;
+                const src = hazir.getRow(l.headerRow), dst = sifir.getRow(m6LastRow(sifir) + 1);
+                for (let c = 1; c <= 14; c++) { dst.getCell(c).style = m6Clone(src.getCell(c).style); dst.getCell(c).value = src.getCell(c).value; }
+                if (src.height) dst.height = src.height;
+            });
+            empties.map(l => l.headerRow).sort((a, b) => b - a).forEach(r => hazir.spliceRows(r, 1));
+            m6FixFilter();
+            return empties.map(l => l.name);
+        }
+        function m6FixFilter() {
+            const { hazir } = m6Ws();
+            if (hazir.autoFilter) hazir.autoFilter = `A1:N${Math.max(1, m6LastRow(hazir))}`;
+        }
+        // Hazır satırlarını SEVK EDİLEN'in sonuna taşır (I = plaka, J = sevk tarihi)
+        function m6Ship(rowNums, plate) {
+            const { hazir, sevk } = m6Ws();
+            if (!sevk) throw new Error('"SEVK EDİLEN" sayfası yok');
+            const day = m6ShipDateIso(), date = m6IsoToDate(day);
+            let last = m6LastRow(sevk);
+            const tpl = sevk.getRow(Math.max(2, last)), tplStyles = m6RowStyles(tpl);
+            const sorted = [...rowNums].sort((a, b) => a - b);
+            let kap = 0;
+            sorted.forEach(r => {
+                const src = hazir.getRow(r), dst = sevk.getRow(++last);
+                for (let c = 1; c <= 14; c++) {
+                    const st = m6Clone(tplStyles[c - 1]), sf = src.getCell(c).fill;
+                    if (sf && sf.type === 'pattern' && sf.pattern === 'solid') st.fill = m6Clone(sf); else delete st.fill;
+                    const dc = dst.getCell(c); dc.style = st;
+                    dc.value = c === 9 ? plate : c === 10 ? date : src.getCell(c).value;
+                }
+                if (tpl.height) dst.height = tpl.height;
+                kap += parseNumberLoose(m6Text(src.getCell(4).value));
+                M6.shippedNow.add(m6Text(src.getCell(3).value).trim() + '|' + m6Text(src.getCell(11).value).trim());
+            });
+            sorted.reverse().forEach(r => hazir.spliceRows(r, 1));
+            const moved = m6MoveEmptyHeaders();
+            return `${kap} kap · sevk ${m6IsoToTr(day)}` + (moved.length ? `\nBiten liste sıfırlanan tarihlere taşındı: ${moved.join(', ')}` : '');
+        }
+        // SEVK EDİLEN satırlarını Hazır'daki listesine geri koyar (başlık yoksa sıfırlanan tarihlerden geri getirir)
+        function m6Revert(seRows) {
+            const { hazir, sevk, sifir } = m6Ws();
+            const items = [...seRows].sort((a, b) => a - b).map(r => {
+                const row = sevk.getRow(r);
+                return { r, vals: Array.from({ length: 14 }, (_, i) => row.getCell(i + 1).value), liste: m6Text(row.getCell(11).value).trim() };
+            });
+            // Hazır veri satırı biçimi (yoksa SEVK EDİLEN'inki)
+            const anyData = m6ParseHazir().flatMap(l => l.rows)[0];
+            const dataStyles = anyData ? m6RowStyles(hazir.getRow(anyData.r)) : m6RowStyles(sevk.getRow(items[0].r));
+            const dataHeight = anyData ? hazir.getRow(anyData.r).height : null;
+            const byList = new Map(); items.forEach(it => { if (!byList.has(it.liste)) byList.set(it.liste, []); byList.get(it.liste).push(it); });
+            byList.forEach((its, liste) => {
+                let L = m6ParseHazir().find(l => l.name === liste);
+                if (!L) {
+                    // Başlık, tarih sırasına göre ilk "daha yeni" listenin önüne girer (yoksa sona)
+                    const later = m6ParseHazir().find(l => l.headerRow && m6ListKey(l.name) > m6ListKey(liste));
+                    const t = later ? later.headerRow : m6LastRow(hazir) + 1;
+                    if (later) hazir.spliceRows(t, 0, []);
+                    const dst = hazir.getRow(t);
+                    let fromRow = 0;
+                    if (sifir) for (let r = m6LastRow(sifir); r >= 1; r--) { if (m6Text(sifir.getRow(r).getCell(1).value).trim() === liste) { fromRow = r; break; } }
+                    if (fromRow) {
+                        const src = sifir.getRow(fromRow);
+                        for (let c = 1; c <= 14; c++) { dst.getCell(c).style = m6Clone(src.getCell(c).style); dst.getCell(c).value = src.getCell(c).value; }
+                        if (src.height) dst.height = src.height;
+                        sifir.spliceRows(fromRow, 1);
+                    } else {
+                        const hdr = m6ParseHazir().find(l => l.headerRow);
+                        const hs = hdr ? m6RowStyles(hazir.getRow(hdr.headerRow)) : dataStyles;
+                        m6SetRowStyle(dst, hs, hdr ? hazir.getRow(hdr.headerRow).height : null);
+                        [liste, 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', null, null, liste, 'IM', 'IM TARİHİ', null].forEach((v, i) => dst.getCell(i + 1).value = v);
+                    }
+                    L = m6ParseHazir().find(l => l.name === liste);
+                }
+                let at = L.rows.length ? L.rows[L.rows.length - 1].r + 1 : L.headerRow + 1;
+                hazir.spliceRows(at, 0, ...its.map(() => []));
+                its.forEach((it, k) => {
+                    const dst = hazir.getRow(at + k);
+                    m6SetRowStyle(dst, dataStyles, dataHeight);
+                    it.vals.forEach((v, i) => dst.getCell(i + 1).value = i === 9 ? null : v); // J (sevk tarihi) boşalır, plaka kalır
+                    M6.shippedNow.delete(m6Text(it.vals[2]).trim() + '|' + it.liste);
+                });
+            });
+            items.map(i => i.r).sort((a, b) => b - a).forEach(r => sevk.spliceRows(r, 1));
+            m6FixFilter();
+            return `${items.reduce((s, it) => s + parseNumberLoose(m6Text(it.vals[3])), 0)} kap Hazır'a döndü`;
+        }
+        // "30.11.2026 / 3" → 20261130 03 (sıralama anahtarı)
+        function m6ListKey(name) {
+            const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\D+(\d+))?/.exec(String(name));
+            return m ? Number(m[3]) * 1e6 + Number(m[2]) * 1e4 + Number(m[1]) * 100 + Number(m[4] || 1) : 9e9;
+        }
+        function m6SetCells(sheetKey, rowNums, col, value) {
+            const ws = m6Ws()[sheetKey];
+            rowNums.forEach(r => ws.getRow(r).getCell(col).value = value);
+        }
+        function m6DeleteRows(rowNums) {
+            const { hazir } = m6Ws();
+            [...rowNums].sort((a, b) => b - a).forEach(r => hazir.spliceRows(r, 1));
+            const moved = m6MoveEmptyHeaders();
+            return moved.length ? `Biten liste sıfırlanan tarihlere taşındı: ${moved.join(', ')}` : '';
+        }
+
+        // ---------- Günün listesini ekleme ----------
+        function m6SuggestName(base) {
+            const names = new Set();
+            m6ParseHazir().forEach(l => names.add(l.name));
+            const { sifir, sevk } = m6Ws();
+            if (sifir) for (let r = 1, n = m6LastRow(sifir); r <= n; r++) names.add(m6Text(sifir.getRow(r).getCell(1).value).trim());
+            if (sevk) for (let r = m6LastRow(sevk), stop = Math.max(2, r - 3000); r >= stop; r--) names.add(m6Text(sevk.getRow(r).getCell(11).value).trim());
+            const same = [...names].filter(n => n === base || new RegExp('^' + base.replace(/\./g, '\\.') + '\\s*[-/]').test(n)).length;
+            return same ? `${base} / ${same + 1}` : base;
+        }
+        function m6ToggleAdd() {
+            const p = document.getElementById('m6-addPanel');
+            if (!p.classList.contains('hidden')) { p.classList.add('hidden'); return; }
+            p.classList.remove('hidden');
+            if (!M6.pending && typeof finalResult !== 'undefined' && finalResult.length) {
+                m6SetPending(finalResult.map(r => ({ an: r.AN, lok: r.LOK, deliv: r.Delivery, kap: r['# packages'], shipTo: r['Ship-To'], name: r['Ship to Name'], city: r.City, kg: r['Gross Weight'], im: r.KAP_FARK ? `${r.IM || ''}\n${r.KAP_FARK}` : (r.IM || ''), imT: r.IM_TARIHI || '' })), app2ListDateTr(), 'Modül 02\'deki liste');
+            }
+        }
+        function m6SetPending(rows, dateTr, src) {
+            M6.pending = { rows, src };
+            document.getElementById('m6-listName').value = m6SuggestName(dateTr);
+            const kap = rows.reduce((s, r) => s + (Number(r.kap) || 0), 0);
+            document.getElementById('m6-addSrc').innerHTML = `<b>${escapeHtml(src)}</b>: ${kap} kap`;
+            document.getElementById('m6-addBtn').disabled = !rows.length;
+        }
+        // Modül 02 çıktısı (CD KESİLECEKLER) Excel'i
+        async function m6ReadCdFile(file) {
+            try {
+                const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+                const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '' });
+                const hi = aoa.findIndex(r => r.some(v => m6Norm(v) === 'delivery'));
+                if (hi < 0) throw new Error('"Delivery" başlığı bulunamadı');
+                const h = aoa[hi].map(m6Norm), col = (...ks) => h.findIndex(x => ks.includes(x));
+                const c = { an: col('an'), lok: col('lok', 'lokasyon'), deliv: col('delivery'), kap: col('packages', 'kap'), shipTo: col('shipto'), name: col('shiptoname'), city: col('city', 'sehir'), kg: col('grossweight', 'kilo'), im: col('im'), imT: col('imtarihi') };
+                const rows = aoa.slice(hi + 1).filter(r => String(r[c.deliv] ?? '').trim()).map(r => {
+                    const g = k => c[k] < 0 ? '' : r[c[k]];
+                    return { an: g('an'), lok: g('lok'), deliv: g('deliv'), kap: g('kap'), shipTo: g('shipTo'), name: g('name'), city: g('city'), kg: g('kg'), im: String(g('im') || ''), imT: g('imT') };
+                });
+                const m = /^(\d{1,2})\.(\d{1,2})\.?(\d{4})?/.exec(file.name.trim());
+                const y = new Date().getFullYear();
+                const dateTr = m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3] || y}` : m6IsoToTr(m6TodayIso());
+                m6SetPending(rows, dateTr, file.name);
+            } catch (e) { notify('Liste okunamadı: ' + (e.message || e), 'error'); }
+        }
+        async function m6CdFromFolder() {
+            if (!(await ensureWorkFolder())) return;
+            // Modül 02 çıktısı: "02.12. CD KESİLECEKLER.xlsx" (02 klasörü + ana klasör, en yenisi)
+            const files = [];
+            const d2 = await moduleDir('app2Screen', false); if (d2) files.push(...await listFolderFiles(d2, /\.(xlsx|xls)$/i));
+            files.push(...await listFolderFiles(FS.dir, /\.(xlsx|xls)$/i));
+            const f = files.filter(x => /^\d{1,2}\.\d{1,2}\.?\s*cd kes/.test(normFileName(x.name))).sort((a, b) => b.lastModified - a.lastModified)[0];
+            if (!f) { notify('Klasörde Modül 02 çıktısı ("…CD KESİLECEKLER.xlsx") bulunamadı.', 'warning'); return; }
+            m6ReadCdFile(f);
+        }
+        function m6AddPending() {
+            const p = M6.pending; if (!p || !p.rows.length) return;
+            const name = document.getElementById('m6-listName').value.trim();
+            if (!name) { notify('Liste adını yazın.', 'warning'); return; }
+            m6Mutate(`"${name}" listesi Hazır'a eklendi`, () => {
+                const { hazir } = m6Ws();
+                const lists = m6ParseHazir();
+                const have = new Set(lists.flatMap(l => l.rows.map(r => r.deliv)));
+                const rows = p.rows.filter(r => !have.has(String(r.deliv).trim()));
+                const skipped = p.rows.length - rows.length;
+                if (!rows.length) throw new Error('Listedeki tüm delivery\'ler zaten Hazır\'da');
+                const hdr = [...lists].reverse().find(l => l.headerRow), data = lists.flatMap(l => l.rows).slice(-1)[0];
+                let t = m6LastRow(hazir) + 1;
+                const hs = hdr ? m6RowStyles(hazir.getRow(hdr.headerRow)) : null, hh = hdr ? hazir.getRow(hdr.headerRow).height : null;
+                const ds = data ? m6RowStyles(hazir.getRow(data.r)) : hs, dh = data ? hazir.getRow(data.r).height : null;
+                const hrow = hazir.getRow(t++); if (hs) m6SetRowStyle(hrow, hs, hh);
+                [name, 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', null, null, name, 'IM', 'IM TARİHİ', null].forEach((v, i) => hrow.getCell(i + 1).value = v);
+                const num = v => { const s = String(v ?? '').trim(); return /^\d+$/.test(s) && s.length < 16 ? Number(s) : s; };
+                rows.forEach(r => {
+                    const row = hazir.getRow(t++); if (ds) m6SetRowStyle(row, ds, dh);
+                    [r.an || '', r.lok || '', num(r.deliv), Number(r.kap) || 0, r.shipTo || '', r.name || '', r.city || '', Number(r.kg) || 0, null, null, name, r.im || '', r.imT || '', null].forEach((v, i) => row.getCell(i + 1).value = v);
+                });
+                m6FixFilter();
+                M6.pending = null; document.getElementById('m6-addPanel').classList.add('hidden'); document.getElementById('m6-addSrc').textContent = 'Kaynak seçilmedi.'; document.getElementById('m6-addBtn').disabled = true;
+                return `${rows.reduce((s, r) => s + (Number(r.kap) || 0), 0)} kap` + (skipped ? ` · ${skipped} delivery zaten Hazır'da olduğu için atlandı` : '');
+            });
+        }
+
+        // ---------- Ekran ----------
+        const m6PlateKey = a => { const k = String(a || '').trim().toLocaleUpperCase('tr-TR'); return k; };
+        function m6Render() {
+            if (!M6.wb) return;
+            const lists = m6ParseHazir();
+            const rows = lists.flatMap(l => l.rows);
+            const dayTr = m6IsoToTr(m6ShipDateIso());
+            const shipped = m6ParseShipped(dayTr);
+            const term = document.getElementById('m6-search').value.trim().toLocaleLowerCase('tr-TR');
+            const hit = r => !term || [r.arac, r.name, r.deliv, r.irs, r.city, r.an, r.liste, r.shipTo].some(v => String(v).toLocaleLowerCase('tr-TR').includes(term));
+
+            // Durum çubuğu
+            document.getElementById('m6-fileLabel').textContent = M6.srcName + (FS.dir ? `  →  ${MODULE_DIRS.app6Screen}\\${M6_FILE}` : '');
+            const st = document.getElementById('m6-saveState');
+            if (M6.dirty) { st.textContent = FS.dir ? 'Kaydedilemedi — "Kaydet"e basın' : 'Çalışma klasörü yok — değişiklikleri "Kaydet" ile indirin'; st.style.color = '#b91c1c'; }
+            else if (M6.savedAt) { st.textContent = `✓ Kaydedildi ${M6.savedAt}`; st.style.color = '#047857'; }
+            else { st.textContent = 'Değişiklik yok'; st.style.color = '#64748b'; }
+            document.getElementById('m6-saveBtn').classList.toggle('hidden', !M6.dirty);
+            const ub = document.getElementById('m6-undoBtn');
+            ub.disabled = !M6.undo.length; ub.title = M6.undo.length ? 'Geri al: ' + M6.undo[M6.undo.length - 1].label : 'Geri alınacak işlem yok';
+            ub.innerHTML = `<i data-lucide="undo-2" class="w-4 h-4"></i> Geri al${M6.undo.length ? ` (${M6.undo.length})` : ''}`;
+
+            // Gruplar: plakalılar plakaya göre; RANDEVU / plakasız satırlar müşteriye göre
+            const isReal = k => !M6_PLAIN.test(m6Norm(k));
+            const gkey = r => { const p = m6PlateKey(r.arac); return isReal(p) ? p : `${m6Norm(p) === 'randevu' ? 'RANDEVU' : ''}¦${r.name}`; };
+            const groups = new Map();
+            rows.forEach(r => { const k = gkey(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+            const typeOf = k => !k.includes('¦') ? 'plate' : (k.startsWith('RANDEVU') ? 'randevu' : 'wait');
+            const fmtKg = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+
+            // Özet halkası + sayılar
+            // Tüm hesaplar KAP üzerinden
+            const sumKap = a => a.reduce((s, r) => s + r.kap, 0);
+            const pending = sumKap(rows), done = sumKap(shipped), pct = (pending + done) ? Math.round(done * 100 / (pending + done)) : 0;
+            document.getElementById('m6-ringArc').setAttribute('stroke-dasharray', `${(314.16 * pct / 100).toFixed(1)} 314.16`);
+            document.getElementById('m6-ringPct').textContent = pct + '%';
+            const doneCars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
+            document.getElementById('m6-ringText').textContent = `${done} / ${pending + done} kap gitti`;
+            document.getElementById('m6-ringSub').textContent = `${dayTr} · ${doneCars} araç çıktı · ${pending} kap bekliyor`;
+            document.getElementById('m6-kRows').textContent = pending;
+            document.getElementById('m6-kCars').textContent = [...groups.keys()].filter(k => typeOf(k) === 'plate').length;
+            document.getElementById('m6-kNoPlate').textContent = sumKap(rows.filter(r => !isReal(r.arac)));
+            document.getElementById('m6-kToday').textContent = done;
+            document.getElementById('m6-kTodayL').textContent = `Seçili gün giden kap · ${doneCars} araç`;
+            document.getElementById('m6-todayLabel').textContent = dayTr;
+
+            // Liste kartları: ilerleme = SEVK EDİLEN'deki (son 4000 satır) bu listeye ait satırlar
+            const shippedByList = m6ShippedByList();
+            document.getElementById('m6-lists').innerHTML = lists.length ? lists.map(l => {
+                const left = sumKap(l.rows), gone = shippedByList.get(l.name) || 0, tot = gone + left, lp = tot ? Math.round(gone * 100 / tot) : 0;
+                return `<div class="m6-list"><div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</span><span class="text-xs font-bold text-slate-500 whitespace-nowrap">${left} kap kaldı</span></div>
+                    <div class="m6-bar"><div style="width:${lp}%"></div></div>
+                    <div class="text-[11px] font-semibold text-slate-500 mt-1">${gone} / ${tot} kap gitti · %${lp}</div></div>`;
+            }).join('') : '<div class="text-sm text-slate-500">Hazır sayfası boş.</div>';
+
+            // Sekmeler
+            const cnt = t => [...groups.keys()].filter(k => typeOf(k) === t).length;
+            const tabs = [['all', 'Tümü', groups.size], ['plate', 'Plakalı', cnt('plate')], ['randevu', 'RANDEVU', cnt('randevu')], ['wait', 'Plaka bekleyen', cnt('wait')]];
+            const tab = M6.tab || 'all';
+            document.getElementById('m6-tabs').innerHTML = tabs.map(([id, lb, n]) => `<button type="button" class="m6-tab ${tab === id ? 'is-on' : ''}" onclick="M6.tab='${id}';m6Render()">${lb} <span class="n">${n}</span></button>`).join('');
+
+            // Araç kartları: plakalılar (alfabetik) → RANDEVU → plakasız
+            const order = k => ({ plate: 0, randevu: 1, wait: 2 })[typeOf(k)];
+            const keys = [...groups.keys()].sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'tr-TR'));
+            M6.view = { groups, keys, shipped };
+            let html = '';
+            keys.forEach((k, gi) => {
+                const t = typeOf(k);
+                if (tab !== 'all' && tab !== t) return;
+                const all = groups.get(k), vis = all.filter(hit);
+                if (!vis.length) return;
+                const kap = all.reduce((s, r) => s + r.kap, 0), kg = all.reduce((s, r) => s + r.kg, 0);
+                const custs = new Set(all.map(r => r.name)).size, irs = new Set(all.map(r => r.irs).filter(Boolean)).size;
+                const cities = [...new Set(all.map(r => r.city).filter(Boolean))];
+                const lnames = [...new Set(all.map(r => r.liste))].join(', ');
+                const open = M6.open.has('g:' + k) || !!term;
+                const [kp, kc] = t === 'plate' ? [k, ''] : k.split('¦');
+                const head = t === 'plate'
+                    ? `<span class="m6-plate">${escapeHtml(k)}</span>`
+                    : `<span class="text-[15px] font-extrabold text-slate-900">${escapeHtml(kc)}</span>`;
+                const badge = t === 'plate' ? '<span class="m6-badge" style="background:#cffafe;color:#0e7490">Plaka hazır</span>'
+                    : t === 'randevu' ? '<span class="m6-badge" style="background:#fde68a;color:#92400e">Randevu</span>'
+                    : '<span class="m6-badge" style="background:#e2e8f0;color:#475569">Plaka bekliyor</span>';
+                html += `<div class="m6-car t-${t}">
+                    <div class="p-3 flex flex-wrap items-center gap-3">
+                        <button type="button" class="flex items-center gap-3 min-w-0 text-left" onclick="m6ToggleOpen('g:${gi}')" title="Satırları göster / gizle">
+                            <div class="tile"><i data-lucide="${t === 'plate' ? 'truck' : t === 'randevu' ? 'calendar-clock' : 'hourglass'}" class="w-5 h-5"></i></div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">${head}${badge}<i data-lucide="${open ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-slate-400"></i></div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                    ${t === 'plate' ? `<span class="m6-pill"><b>${custs}</b> müşteri</span>` : ''}
+                                    <span class="m6-pill"><b>${kap}</b> kap</span>
+                                    <span class="m6-pill"><b>${fmtKg(kg)}</b> kg</span>
+                                    ${irs ? `<span class="m6-pill"><b>${irs}</b> irsaliye</span>` : ''}
+                                    ${cities.slice(0, 3).map(c => `<span class="m6-city">${escapeHtml(c)}</span>`).join('')}${cities.length > 3 ? `<span class="m6-city">+${cities.length - 3}</span>` : ''}
+                                </div>
+                                <div class="text-[11px] font-semibold text-slate-400 mt-1">${escapeHtml(lnames)}</div>
+                            </div>
+                        </button>
+                        <div class="ml-auto flex flex-wrap items-center gap-2">
+                            <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Çıkan plaka" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" onkeydown="if(event.key==='Enter') m6ShipGroup(${gi})">
+                            <button type="button" class="btn-mod" onclick="m6ShipGroup(${gi})"><i data-lucide="truck" class="w-4 h-4"></i> Sevk edildi</button>
+                        </div>
+                    </div>
+                    ${open ? `<div class="border-t border-slate-200 overflow-x-auto"><table class="data-table"><thead><tr>
+                        <th><input type="checkbox" checked onchange="document.querySelectorAll('.m6-cb-${gi}').forEach(c=>c.checked=this.checked)"></th>
+                        <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Araç bilgisi</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
+                        ${vis.map(r => `<tr>
+                            <td><input type="checkbox" class="m6-cb-${gi}" value="${r.r}" checked></td>
+                            <td class="text-xs">${escapeHtml(r.liste)}</td><td class="text-xs">${escapeHtml(r.an)}</td><td>${escapeHtml(r.lok)}</td><td class="font-semibold">${escapeHtml(r.deliv)}</td><td>${r.kap}</td>
+                            <td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.city)}</td><td>${r.kg.toLocaleString('tr-TR', { maximumFractionDigits: 3 })}</td>
+                            <td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
+                            <td><input class="w-40 px-2 py-1 border border-slate-300 rounded-lg text-xs" value="${escapeHtml(r.irs)}" onchange="m6EditCell('hazir',${r.r},14,this.value.trim(),'Taşıma irsaliye no')"></td>
+                            <td><button type="button" class="text-slate-400 hover:text-red-600" title="Satırı Hazır'dan sil" onclick="m6DeleteRow(${r.r})"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
+                        </tr>`).join('')}</tbody></table></div>` : ''}
+                </div>`;
+            });
+            document.getElementById('m6-groups').innerHTML = html || `<div class="text-sm text-slate-500 py-8 text-center">${term ? 'Aramaya uyan satır yok.' : (rows.length ? 'Bu sekmede araç yok.' : 'Hazır\'da bekleyen satır yok 🎉')}</div>`;
+
+            // Sevk edilenler (plaka + tarih)
+            const sg = new Map(); shipped.forEach(r => { const k = m6PlateKey(r.arac) + '|' + r.tarih; if (!sg.has(k)) sg.set(k, []); sg.get(k).push(r); });
+            M6.view.sg = [...sg.values()];
+            document.getElementById('m6-shipped').innerHTML = M6.view.sg.length ? M6.view.sg.map((rs, si) => {
+                const kap = rs.reduce((s, r) => s + r.kap, 0), kg = rs.reduce((s, r) => s + r.kg, 0), open = M6.open.has('s:' + si);
+                const cities = [...new Set(rs.map(r => r.city).filter(Boolean))];
+                return `<div class="m6-done ${open ? 'lg:col-span-2' : ''}">
+                    <div class="p-3 flex flex-wrap items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-green-100 text-green-700 flex items-center justify-center shrink-0"><i data-lucide="check" class="w-5 h-5"></i></div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="text" value="${escapeHtml(rs[0].arac)}" class="w-44 px-2.5 py-1 border border-slate-300 rounded-lg text-sm font-black uppercase bg-white tracking-wide" title="Plakayı düzeltin" onchange="m6EditShipped(${si},9,this.value.trim().toLocaleUpperCase('tr-TR'))">
+                                <input type="date" value="${escapeHtml(rs[0].tarih.split('.').reverse().join('-'))}" class="px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold bg-white" title="Sevk tarihini düzeltin" onchange="m6EditShipped(${si},10,this.value)">
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                                <span class="m6-pill"><b>${new Set(rs.map(r => r.name)).size}</b> müşteri</span><span class="m6-pill"><b>${kap}</b> kap</span><span class="m6-pill"><b>${fmtKg(kg)}</b> kg</span>
+                                ${cities.slice(0, 3).map(c => `<span class="m6-city">${escapeHtml(c)}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" class="btn-soft" style="padding:7px 10px" onclick="m6ToggleOpen('s:${si}')" title="Satırlar"><i data-lucide="${open ? 'chevron-up' : 'list'}" class="w-4 h-4"></i></button>
+                            <button type="button" class="btn-soft" style="padding:7px 10px" onclick="m6RevertGroup(${si})" title="Bu aracın satırlarını Hazır'daki listesine geri koyar"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Hazır'a geri al</button>
+                        </div>
+                    </div>
+                    ${open ? `<div class="border-t border-green-200 overflow-x-auto bg-white rounded-b-xl"><table class="data-table"><thead><tr><th>Liste</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Taşıma irsaliye</th></tr></thead><tbody>
+                        ${rs.map(r => `<tr><td class="text-xs">${escapeHtml(r.liste)}</td><td class="font-semibold">${escapeHtml(r.deliv)}</td><td>${r.kap}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.city)}</td><td class="text-xs">${escapeHtml(r.irs)}</td></tr>`).join('')}
+                    </tbody></table></div>` : ''}
+                </div>`;
+            }).join('') : '<div class="text-sm text-slate-500 lg:col-span-2 py-4 text-center">Bu tarihte sevk edilen yok.</div>';
+            if (window.lucide) lucide.createIcons();
+        }
+        // SEVK EDİLEN'de (son 4000 satır) liste adına göre toplam kap
+        function m6ShippedByList() {
+            const ws = m6Ws().sevk, m = new Map(); if (!ws) return m;
+            const last = m6LastRow(ws);
+            for (let r = last; r >= Math.max(2, last - 4000); r--) { const row = ws.getRow(r), k = m6Text(row.getCell(11).value).trim(); if (k) m.set(k, (m.get(k) || 0) + parseNumberLoose(m6Text(row.getCell(4).value))); }
+            return m;
+        }
+        function m6ToggleOpen(id) {
+            // g:<indeks> → plaka anahtarı ile hatırla (yeniden çizimde indeks değişebilir)
+            let key = id;
+            if (id.startsWith('g:')) key = 'g:' + M6.view.keys[Number(id.slice(2))];
+            M6.open.has(key) ? M6.open.delete(key) : M6.open.add(key);
+            m6Render();
+        }
+        function m6ShipGroup(gi) {
+            const k = M6.view.keys[gi];
+            const plate = document.getElementById('m6-plate-' + gi).value.trim().toLocaleUpperCase('tr-TR');
+            if (!plate || M6_PLAIN.test(m6Norm(plate))) { notify('Çıkan aracın plakasını yazın.', 'warning'); document.getElementById('m6-plate-' + gi).focus(); return; }
+            const boxes = document.querySelectorAll('.m6-cb-' + gi);
+            const rowNums = boxes.length ? [...boxes].filter(b => b.checked).map(b => Number(b.value)) : M6.view.groups.get(k).map(r => r.r);
+            if (!rowNums.length) { notify('Sevk edilecek satır seçilmedi.', 'warning'); return; }
+            M6.open.delete('g:' + k);
+            m6Mutate(`${plate} sevk edildi`, () => m6Ship(rowNums, plate));
+        }
+        function m6EditCell(sheetKey, r, col, value, label) {
+            m6Mutate(`${label} güncellendi`, () => { m6SetCells(sheetKey, [r], col, value || null); });
+        }
+        function m6DeleteRow(r) {
+            const o = m6RowObj(m6Ws().hazir.getRow(r), r);
+            m6Mutate(`Satır silindi: ${o.deliv} (${o.name})`, () => m6DeleteRows([r]));
+        }
+        function m6EditShipped(si, col, value) {
+            const rs = M6.view.sg[si]; if (!rs) return;
+            if (col === 10) {
+                if (!value) return;
+                const nd = m6IsoToTr(value);
+                rs.forEach(r => M6.shippedNow.add(r.deliv + '|' + r.liste)); // tarih değişse de listede kalsın
+                m6Mutate(`Sevk tarihi ${nd} yapıldı`, () => m6SetCells('sevk', rs.map(r => r.r), 10, m6IsoToDate(value)));
+            } else {
+                if (!value) { notify('Plaka boş olamaz.', 'warning'); m6Render(); return; }
+                m6Mutate(`Plaka ${value} yapıldı`, () => m6SetCells('sevk', rs.map(r => r.r), 9, value));
+            }
+        }
+        function m6RevertGroup(si) {
+            const rs = M6.view.sg[si]; if (!rs) return;
+            m6Mutate(`${rs[0].arac} Hazır'a geri alındı`, () => m6Revert(rs.map(r => r.r)));
+        }
+        document.getElementById('m6-date').addEventListener('change', () => m6Render());
 
         document.getElementById('resetAllBtn').addEventListener('click', async () => { if (await appConfirm('Sayfa yenilenecek; tüm modüllerde yüklenmiş veriler temizlenecek.', 'Temizle')) location.reload(); });
 
