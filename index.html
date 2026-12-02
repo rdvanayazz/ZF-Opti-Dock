@@ -2921,7 +2921,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // Yazdırmada her sayfanın altına "Sayfa 1 / 3" (Chrome/Edge)
-        const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 400 7.5pt Arial, sans-serif; color: #475569; }';
+        const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 700 10pt Arial, sans-serif; color: #000; }';
         function runPrint(bodyClass, pageCss, areaId, onDone) {
             const dynStyle = document.getElementById('dynamic-print-page-style');
             dynStyle.textContent = `@media print { @page { ${pageCss} } }`;
