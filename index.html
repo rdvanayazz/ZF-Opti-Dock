@@ -872,7 +872,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div id="m6-lists" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
                     <div class="flex flex-wrap items-center gap-3 justify-between pt-2 border-t border-slate-100">
                         <div id="m6-tabs" class="flex flex-wrap gap-2"></div>
-                        <input type="search" id="m6-search" placeholder="Plaka, müşteri, delivery, irsaliye ara…" oninput="m6Render()" class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white">
+                        <input type="search" id="m6-search" placeholder="Plaka, müşteri, delivery, irsaliye ara… (sevk edilenler dahil)" oninput="clearTimeout(window.__m6s); window.__m6s = setTimeout(m6Render, 250)" class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white">
                     </div>
                     <div id="m6-groups" class="space-y-3"></div>
                 </div>
@@ -4084,7 +4084,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const dayTr = m6IsoToTr(m6ShipDateIso());
             const shipped = m6ParseShipped(dayTr);
             const term = document.getElementById('m6-search').value.trim().toLocaleLowerCase('tr-TR');
-            const hit = r => !term || [r.arac, r.name, r.deliv, r.irs, r.city, r.an, r.liste, r.shipTo].some(v => String(v).toLocaleLowerCase('tr-TR').includes(term));
+            const hit = r => !term || [r.arac, r.name, r.deliv, r.irs, r.city, r.an, r.liste, r.shipTo, r.tarih].some(v => String(v).toLocaleLowerCase('tr-TR').includes(term));
 
             // Durum çubuğu
             document.getElementById('m6-fileLabel').textContent = M6.srcName + (FS.dir ? `  →  ${MODULE_DIRS.app6Screen}\\${M6_FILE}` : '');
@@ -4196,7 +4196,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('m6-groups').innerHTML = html || `<div class="text-sm text-slate-500 py-8 text-center">${term ? 'Aramaya uyan satır yok.' : (rows.length ? 'Bu sekmede araç yok.' : 'Hazır\'da bekleyen satır yok 🎉')}</div>`;
 
             // Sevk edilenler (plaka + tarih)
-            const sg = new Map(); shipped.forEach(r => { const k = m6PlateKey(r.arac) + '|' + r.tarih; if (!sg.has(k)) sg.set(k, []); sg.get(k).push(r); });
+            // Arama varsa SEVK EDİLEN'in tamamında arar (en yeniler önce, en fazla 500 satır); yoksa seçili gün
+            const shownShipped = term ? m6SearchShipped(hit) : shipped;
+            document.getElementById('m6-todayLabel').textContent = term ? `"${document.getElementById('m6-search').value.trim()}" araması · ${shownShipped.length >= 500 ? 'ilk 500 sonuç' : sumKap(shownShipped) + ' kap'}` : dayTr;
+            const sg = new Map(); shownShipped.forEach(r => { const k = m6PlateKey(r.arac) + '|' + r.tarih; if (!sg.has(k)) sg.set(k, []); sg.get(k).push(r); });
             M6.view.sg = [...sg.values()];
             document.getElementById('m6-shipped').innerHTML = M6.view.sg.length ? M6.view.sg.map((rs, si) => {
                 const kap = rs.reduce((s, r) => s + r.kap, 0), kg = rs.reduce((s, r) => s + r.kg, 0), open = M6.open.has('s:' + si);
@@ -4224,8 +4227,21 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         ${rs.map(r => `<tr><td class="text-xs">${escapeHtml(r.liste)}</td><td class="font-semibold">${escapeHtml(r.deliv)}</td><td>${r.kap}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.city)}</td><td class="text-xs">${escapeHtml(r.irs)}</td></tr>`).join('')}
                     </tbody></table></div>` : ''}
                 </div>`;
-            }).join('') : '<div class="text-sm text-slate-500 lg:col-span-2 py-4 text-center">Bu tarihte sevk edilen yok.</div>';
+            }).join('') : `<div class="text-sm text-slate-500 lg:col-span-2 py-4 text-center">${term ? 'Sevk edilenlerde aramaya uyan kayıt yok.' : 'Bu tarihte sevk edilen yok.'}</div>`;
             if (window.lucide) lucide.createIcons();
+        }
+        // SEVK EDİLEN'in tüm satırları (dosya değişene kadar önbellekte)
+        function m6AllShipped() {
+            if (M6.seCache && M6.seCache.buf === M6.lastBuf) return M6.seCache.rows;
+            const ws = m6Ws().sevk, out = [];
+            if (ws) { const last = m6LastRow(ws); for (let r = 2; r <= last; r++) { const o = m6RowObj(ws.getRow(r), r); if (o.deliv) out.push(o); } }
+            M6.seCache = { buf: M6.lastBuf, rows: out };
+            return out;
+        }
+        function m6SearchShipped(hit) {
+            const all = m6AllShipped(), res = [];
+            for (let i = all.length - 1; i >= 0 && res.length < 500; i--) if (hit(all[i])) res.push(all[i]);
+            return res;
         }
         // SEVK EDİLEN'de (son 4000 satır) liste adına göre toplam kap
         function m6ShippedByList() {
