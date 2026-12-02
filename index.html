@@ -825,7 +825,25 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     </label>
                     <button type="button" id="m6-undoBtn" class="btn-soft" onclick="m6Undo()" disabled><i data-lucide="undo-2" class="w-4 h-4"></i> Geri al</button>
                     <button type="button" id="m6-saveBtn" class="btn-soft hidden" onclick="m6SaveNow()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button>
+                    <div class="inline-flex">
+                        <button type="button" class="btn-soft" style="border-top-right-radius:0;border-bottom-right-radius:0" onclick="m6Mail()" title="SEVK GÜNCEL ekli Outlook taslağı hazırlar"><i data-lucide="mail" class="w-4 h-4"></i> Mail hazırla</button>
+                        <button type="button" class="btn-soft" style="border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding-left:10px;padding-right:10px" onclick="m6ToggleMailPanel()" title="Alıcıları düzenle"><i data-lucide="settings-2" class="w-4 h-4"></i></button>
+                    </div>
                     <button type="button" class="btn-mod" onclick="m6ToggleAdd()"><i data-lucide="list-plus" class="w-4 h-4"></i> Günün listesini ekle</button>
+                </div>
+
+                <div id="m6-mailPanel" class="hidden panel p-4 space-y-3">
+                    <div class="text-sm font-bold text-slate-800 flex items-center gap-2"><i data-lucide="mail" class="w-4 h-4 text-cyan-600"></i> Mail alıcıları <span class="text-xs font-semibold text-slate-500">— bir kez yazın, bu bilgisayarda hatırlanır. Adresleri virgül ya da noktalı virgülle ayırın.</span></div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">Kime</label>
+                            <textarea id="m6-mailTo" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white" placeholder="yonetim@firma.com; ahmet@firma.com"></textarea></div>
+                        <div><label class="block text-xs font-bold text-slate-600 mb-1">Bilgi (CC)</label>
+                            <textarea id="m6-mailCc" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm bg-white" placeholder="isteğe bağlı"></textarea></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" class="btn-soft" onclick="m6SaveMailSettings(false)"><i data-lucide="check" class="w-4 h-4"></i> Kaydet</button>
+                        <button type="button" class="btn-mod" onclick="m6SaveMailSettings(true)"><i data-lucide="mail" class="w-4 h-4"></i> Kaydet ve mail hazırla</button>
+                    </div>
                 </div>
 
                 <div id="m6-addPanel" class="hidden panel p-4 space-y-3">
@@ -4050,6 +4068,81 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 M6.pending = null; document.getElementById('m6-addPanel').classList.add('hidden'); document.getElementById('m6-addSrc').textContent = 'Kaynak seçilmedi.'; document.getElementById('m6-addBtn').disabled = true;
                 return `${rows.reduce((s, r) => s + (Number(r.kap) || 0), 0)} kap` + (skipped ? ` · ${skipped} delivery zaten Hazır'da olduğu için atlandı` : '');
             });
+        }
+
+        // ---------- Mail: SEVK GÜNCEL ekli Outlook taslağı (.eml, X-Unsent) ----------
+        // Tarayıcı mail gönderemez; .eml dosyası indirilir, tıklanınca masaüstü Outlook'ta
+        // alıcıları, konusu, özeti ve eki hazır bir taslak açılır. "Gönder" kullanıcıdadır.
+        const M6_MAIL_KEY = 'zfOptiDockMail';
+        function m6MailSettings() { try { return JSON.parse(localStorage.getItem(M6_MAIL_KEY) || '{}'); } catch (e) { return {}; } }
+        const m6Addrs = s => String(s || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+        function m6ToggleMailPanel(forceOpen) {
+            const p = document.getElementById('m6-mailPanel');
+            if (!forceOpen && !p.classList.contains('hidden')) { p.classList.add('hidden'); return; }
+            const st = m6MailSettings();
+            document.getElementById('m6-mailTo').value = (st.to || []).join('; ');
+            document.getElementById('m6-mailCc').value = (st.cc || []).join('; ');
+            p.classList.remove('hidden');
+            document.getElementById('m6-mailTo').focus();
+        }
+        function m6SaveMailSettings(thenMail) {
+            const to = m6Addrs(document.getElementById('m6-mailTo').value), cc = m6Addrs(document.getElementById('m6-mailCc').value);
+            const bad = [...to, ...cc].filter(a => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a));
+            if (bad.length) { notify('Geçersiz adres: ' + bad.join(', '), 'warning'); return; }
+            if (!to.length) { notify('En az bir alıcı yazın.', 'warning'); return; }
+            try { localStorage.setItem(M6_MAIL_KEY, JSON.stringify({ to, cc })); } catch (e) {}
+            document.getElementById('m6-mailPanel').classList.add('hidden');
+            if (thenMail) m6Mail(); else notify(`${to.length + cc.length} alıcı kaydedildi.`, 'success');
+        }
+        function m6B64(bytes) {
+            let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            return btoa(s);
+        }
+        const m6B64Utf8 = str => m6B64(new TextEncoder().encode(str));
+        const m6EncWord = str => `=?UTF-8?B?${m6B64Utf8(str)}?=`;
+        const m6Wrap76 = b64 => b64.replace(/.{1,76}/g, '$&\r\n');
+        function m6Mail() {
+            if (!M6.wb || !M6.lastBuf) { notify('Önce Sevk Güncel\'i açın.', 'warning'); return; }
+            const st = m6MailSettings();
+            if (!st.to || !st.to.length) { m6ToggleMailPanel(true); notify('Önce alıcıları yazın.', 'info'); return; }
+            // Günün özeti (kap üzerinden)
+            const dayTr = m6IsoToTr(m6ShipDateIso());
+            const lists = m6ParseHazir(), rows = lists.flatMap(l => l.rows), shipped = m6ParseShipped(dayTr);
+            const sum = a => a.reduce((x, r) => x + r.kap, 0);
+            const cars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
+            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap bekliyor</li>`).join('');
+            const html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000">
+                <p>Merhaba,</p>
+                <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
+                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazırda bekleyen:</b> ${sum(rows)} kap</li></ul>
+                ${listLines ? `<p><b>Bekleyen listeler</b></p><ul>${listLines}</ul>` : '<p>Bekleyen liste yoktur.</p>'}
+                <p>İyi çalışmalar.</p></div>`;
+            const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
+            const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
+            const eml = [
+                'X-Unsent: 1',
+                'To: ' + st.to.join(', '),
+                ...(st.cc && st.cc.length ? ['Cc: ' + st.cc.join(', ')] : []),
+                'Subject: ' + m6EncWord(`Sevk Güncel - ${dayTr}`),
+                'MIME-Version: 1.0',
+                `Content-Type: multipart/mixed; boundary="${B}"`,
+                '',
+                '--' + B,
+                'Content-Type: text/html; charset="utf-8"',
+                'Content-Transfer-Encoding: base64',
+                '',
+                m6Wrap76(m6B64Utf8(html)),
+                '--' + B,
+                `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${m6EncWord(attName)}"`,
+                'Content-Transfer-Encoding: base64',
+                `Content-Disposition: attachment; filename="${m6EncWord(attName)}"`,
+                '',
+                m6Wrap76(m6B64(new Uint8Array(M6.lastBuf))),
+                '--' + B + '--',
+                ''
+            ].join('\r\n');
+            saveAs(new Blob([eml], { type: 'message/rfc822' }), `Sevk Güncel ${dayTr}.eml`);
+            notify(`İndirme çubuğundaki "Sevk Güncel ${dayTr}.eml" dosyasına tıklayın: Outlook'ta ek ve alıcılar hazır taslak açılır, "Gönder"e basmanız yeterli.\nİpucu: Chrome'da dosyanın menüsünden "Bu türdeki dosyaları her zaman aç" seçerseniz bir dahakine kendiliğinden açılır.`, 'success', 'Mail taslağı hazır');
         }
 
         // ---------- Ortak Sevk Güncel: diğer modüllerden doğrudan yazma ----------
