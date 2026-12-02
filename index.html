@@ -3449,13 +3449,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const totKg = matchedData.reduce((s, i) => s + parseNumberLoose(i.grossWeight), 0);
             const anCount = new Set(matchedData.map(i => String(i.an || '').trim()).filter(Boolean)).size; // farklı AN sayısı
             const fmtKg = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
-            const rows = matchedData.map(i => `<tr class="${i.an ? '' : 'lp-warn'}"><td>${escapeHtml(i.delivery)}</td><td>${escapeHtml(i.shipment)}</td><td>${escapeHtml(i.billDoc)}</td><td>${escapeHtml(i.shipTo)}</td><td>${escapeHtml(i.packages)}</td><td>${fmtKg(parseNumberLoose(i.grossWeight))}</td><td>${escapeHtml(i.an || '')}</td><td>${escapeHtml(i.lokasyon || '')}</td></tr>`).join('');
+            // Aynı AN'in satırları tek blok: sayfaya sığmazsa blok bütün olarak sonraki sayfaya geçer
+            const anGroups = new Map();
+            matchedData.forEach((i, k) => { const key = String(i.an || '').trim() || ('__' + k); if (!anGroups.has(key)) anGroups.set(key, []); anGroups.get(key).push(i); });
+            const rowHtml = i => `<tr class="${i.an ? '' : 'lp-warn'}"><td>${escapeHtml(i.delivery)}</td><td>${escapeHtml(i.shipment)}</td><td>${escapeHtml(i.billDoc)}</td><td>${escapeHtml(i.shipTo)}</td><td>${escapeHtml(i.packages)}</td><td>${fmtKg(parseNumberLoose(i.grossWeight))}</td><td>${escapeHtml(i.an || '')}</td><td>${escapeHtml(i.lokasyon || '')}</td></tr>`;
+            const rows = [...anGroups.values()].map(g => `<tbody class="lp-cust">${g.map(rowHtml).join('')}</tbody>`).join('');
             document.getElementById('app3-print-area').innerHTML = `
                 <div class="app3-print-page">
                     <div class="app3-print-header"><span class="lp-plate">${escapeHtml(plaka)}</span><span>${transport ? 'Transport: ' + escapeHtml(transport) + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}</span></div>
                     <table class="app3-print-table lp-table">
                         <thead><tr><th>Delivery</th><th>Shipment</th><th>Bill.Doc.</th><th>Ship-To</th><th># packages</th><th>Gross Weight</th><th>AN</th><th>Lokasyon</th></tr></thead>
-                        <tbody>${rows}</tbody>
+                        ${rows}
                     </table>
                 </div>`;
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
