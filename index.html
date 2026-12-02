@@ -443,7 +443,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 break-inside: avoid;
             }
             /* Modül 1 / Modül 2 doğrudan yazdırma */
-            body.printing-app3 .lp-table td { font-size: 12pt; font-weight: 700; text-align: center; padding: 5px 6px; }
+            body.printing-app3 .lp-table td { font-size: 13pt; font-weight: 700; text-align: center; padding: 11px 6px; }
             body.printing-app3 .lp-table th { font-size: 11pt; }
             body.printing-app3 .lp-table td.lp-left { text-align: left; }
             body.printing-app3 .lp-table tbody.lp-cust { page-break-inside: avoid !important; break-inside: avoid !important; }
@@ -3458,12 +3458,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             r1.getCell(6).font = { name: 'Arial', size: 12, bold: true }; r1.getCell(6).alignment = { vertical: 'middle', horizontal: 'right' };
             for (let c = 1; c <= 8; c++) r1.getCell(c).border = { bottom: { style: 'medium' } };
             // 2. satır: sütun adları
-            const r2 = ws.addRow(['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon']); r2.height = 22;
+            const r2 = ws.addRow(['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon']); r2.height = 26;
             r2.eachCell(c => { c.font = { name: 'Arial', size: 11, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' }; c.border = border; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
             // Veri: aynı AN'in satırları bir arada; sayfaya sığmayan AN grubu bütün olarak sonraki sayfaya geçer
             const anGroups = new Map();
             matchedData.forEach((i, k) => { const key = String(i.an || '').trim() || ('__' + k); if (!anGroups.has(key)) anGroups.set(key, []); anGroups.get(key).push(i); });
-            const ROW_H = 22, PER_PAGE = 19; // A4 yatay, %100 ölçek: başlıklar hariç ~21 satır sığar; 2 satır pay
+            const ROW_H = 34, PER_PAGE = 13; // A4 yatay, %100 ölçek: başlıklar hariç ~14 satır sığar; 1 satır pay
             const num = v => { const t = String(v ?? '').trim(); return /^\d+$/.test(t) && t.length < 16 ? Number(t) : t; };
             let used = 0;
             [...anGroups.values()].forEach(g => {
@@ -3472,7 +3472,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     const r = ws.addRow([num(i.delivery), num(i.shipment), num(i.billDoc), i.shipTo, parseNumberLoose(i.packages), parseNumberLoose(i.grossWeight), i.an || '', i.lokasyon || '']);
                     r.height = ROW_H;
                     r.eachCell({ includeEmpty: true }, (c, ci) => {
-                        c.font = { name: 'Arial', size: 12, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
+                        c.font = { name: 'Arial', size: 13, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
                         c.border = gi === 0 ? { ...border, top: { style: 'medium' } } : border;
                         if (!i.an) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
                     });
@@ -3480,7 +3480,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 });
                 used = (used + g.length) > PER_PAGE ? (used + g.length) % PER_PAGE : used + g.length;
             });
-            [15, 14, 15, 15, 12, 15, 27, 15].forEach((w, i) => ws.getColumn(i + 1).width = w);
+            [16, 15, 16, 16, 13, 16, 30, 16].forEach((w, i) => ws.getColumn(i + 1).width = w);
             const finalTransport = transport || 'TRANSPORT';
             const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${finalTransport}-${plaka} HAZIR.xlsx`);
         }
