@@ -602,6 +602,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         #app3Screen:has(#app3-previewArea:not(.hidden)) .howto,
         #app2Screen:has(#tableBody tr) #app2-empty { display: none; }
         /* Ana ekran kartındaki "bugün yapıldı" rozeti */
+        .step-pill .step-time { font-size: 10.5px; font-weight: 700; opacity: .75; margin-left: 4px; font-variant-numeric: tabular-nums; }
         .done-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; color: #047857; background: #d1fae5; border: 1px solid #a7f3d0; padding: 3px 8px; border-radius: 999px; }
 
         /* Tablolar */
@@ -641,7 +642,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .lp-doc .lp-city-block + .lp-city-block { margin-top: 6mm; }
         .lp-doc table { width: 100%; border-collapse: collapse; }
         .lp-doc thead { display: table-header-group; }
-        .lp-doc th, .lp-doc td { border: 1px solid #000; padding: 4px 6px; font-size: 11pt; font-weight: 700; text-align: center; line-height: 1.25; }
+        .lp-doc th, .lp-doc td { border: 1px solid #000; padding: 4px 6px; }
+        .lp-doc td { padding: 10px 6px; }
+        .lp-doc th, .lp-doc td { font-size: 11pt; font-weight: 700; text-align: center; line-height: 1.25; }
         .lp-doc th { background: #e2e8f0; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-doc th.lp-city { background: #fff; text-align: left; font-size: 16pt; font-weight: 900; border: none; border-bottom: 2px solid #000; padding: 2px 0 4px; }
         .lp-doc th.lp-city span { float: right; font-size: 11pt; font-weight: 700; margin-top: 6px; }
@@ -2226,17 +2229,21 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const d = new Date();
             return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
         }
-        function getDoneSet() {
+        // Bugünkü kayıt: { day, ids:[...], times:{ screenId: 'SS:DD' } } — her çıktıda saat güncellenir
+        function getDoneData() {
             try {
                 const d = JSON.parse(localStorage.getItem(DONE_KEY) || 'null');
-                if (d && d.day === localDayKey() && Array.isArray(d.ids)) return new Set(d.ids);
+                if (d && d.day === localDayKey() && Array.isArray(d.ids)) return { ids: d.ids, times: d.times || {} };
             } catch (e) {}
-            return new Set();
+            return { ids: [], times: {} };
         }
+        function getDoneSet() { return new Set(getDoneData().ids); }
+        function getDoneTime(screenId) { return getDoneData().times[screenId] || ''; }
         function markDone(screenId) {
             if (!MODULES.some(m => m.id === screenId)) return;
-            const s = getDoneSet(); s.add(screenId);
-            try { localStorage.setItem(DONE_KEY, JSON.stringify({ day: localDayKey(), ids: Array.from(s) })); } catch (e) {}
+            const d = getDoneData(); const s = new Set(d.ids); s.add(screenId);
+            const now = new Date(); d.times[screenId] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            try { localStorage.setItem(DONE_KEY, JSON.stringify({ day: localDayKey(), ids: Array.from(s), times: d.times })); } catch (e) {}
             renderSteppers(); renderHomeDone();
         }
         function currentScreenId() {
@@ -2252,8 +2259,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 nav.innerHTML = MODULES.map((m, i) => {
                     const cls = ['step-pill', m.id === cur ? 'is-current' : '', done.has(m.id) ? 'is-done' : ''].join(' ');
                     const num = done.has(m.id) ? '✓' : m.no;
+                    const t = done.has(m.id) ? getDoneTime(m.id) : '';
                     const sep = i < MODULES.length - 1 ? '<span class="step-sep" aria-hidden="true">›</span>' : '';
-                    return `<button type="button" class="${cls}" style="--step-c:${m.color}" onclick="switchApp('${m.id}')" title="Modül ${m.no} — ${m.label}${done.has(m.id) ? ' (bugün yapıldı)' : ''}"><span class="step-num">${num}</span><span class="step-label">${m.label}</span></button>${sep}`;
+                    return `<button type="button" class="${cls}" style="--step-c:${m.color}" onclick="switchApp('${m.id}')" title="Modül ${m.no} — ${m.label}${done.has(m.id) ? ` (son çıktı ${t || 'bugün'})` : ''}"><span class="step-num">${num}</span><span class="step-label">${m.label}</span>${t ? `<span class="step-time">${t}</span>` : ''}</button>${sep}`;
                 }).join('');
             });
         }
@@ -2269,9 +2277,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     if (!chip) {
                         chip = document.createElement('span');
                         chip.className = 'done-chip';
-                        chip.textContent = '✓ Bugün yapıldı';
                         footer.firstElementChild.after(chip);
                     }
+                    const t = getDoneTime(m[1]);
+                    chip.textContent = t ? `✓ Son çıktı: ${t}` : '✓ Bugün yapıldı';
+                    chip.title = 'Bu modülden bugün en son çıktı alınan saat';
                 } else if (chip) chip.remove();
             });
         }
@@ -3191,6 +3201,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 try { ok = document.execCommand('copy'); } catch (e2) {}
                 ta.remove();
             }
+            if (ok) markDone('app2Screen');
             if (ok) notify(`${finalResult.length} satır başlıklarıyla kopyalandı.\nExcel'de A1 hücresine tıklayıp Ctrl+V yapın.`, 'success', 'Liste kopyalandı');
             else notify('Kopyalanamadı. Tarayıcı panoya erişime izin vermedi.', 'error');
         }
