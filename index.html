@@ -670,6 +670,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         /* Onay penceresi */
         #confirmModal { position: fixed; inset: 0; z-index: 125; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; }
         #confirmModal.is-on { display: flex; }
+        #pickModal { position: fixed; inset: 0; z-index: 126; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        #pickModal.is-on { display: flex; }
+        .pick-opt { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; transition: border-color .15s, background .15s; }
+        .pick-opt:hover, .pick-opt:focus { border-color: #2563eb; background: #eff6ff; outline: none; }
+        .pick-opt .pick-main { font-size: 16px; font-weight: 900; color: #0f172a; letter-spacing: .02em; }
+        .pick-opt .pick-sub { font-size: 12px; font-weight: 600; color: #64748b; margin-top: 2px; white-space: pre-line; }
 
         @media (max-width: 640px) {
             .mod-header-inner, .mod-stepper { padding-left: 16px; padding-right: 16px; }
@@ -687,7 +693,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .dz .dz-recent { margin-left: auto; }
         .dz .dz-recent + .dz-state { margin-left: 8px; }
         .fs-off .dz-recent, .fs-off .fs-only { display: none !important; }
-        @media print { #toastStack, #busyBar, #confirmModal, .mod-header { display: none !important; } }
+        @media print { #toastStack, #busyBar, #confirmModal, #pickModal, .mod-header { display: none !important; } }
     </style>
     <style id="dynamic-print-page-style"></style>
 <script type="text/plain" id="pdfjs-worker-src">/**
@@ -742,6 +748,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <!-- BİLDİRİMLER / MEŞGUL / ONAY -->
     <div id="toastStack" class="no-print" aria-live="polite"></div>
     <div id="busyBar" class="no-print" role="status"><span class="spinner"></span><span id="busyText">İşleniyor…</span></div>
+    <div id="pickModal" class="no-print" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6">
+            <h3 id="pickTitle" class="text-base font-extrabold text-slate-900">Seçin</h3>
+            <p id="pickText" class="text-sm text-slate-600 mt-1 whitespace-pre-line"></p>
+            <div id="pickList" class="mt-4 space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
+            <div class="mt-5 flex justify-end"><button type="button" id="pickCancel" class="btn-soft">Vazgeç</button></div>
+        </div>
+    </div>
     <div id="confirmModal" class="no-print" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
             <div class="flex items-start gap-3">
@@ -1438,7 +1452,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="text-[15px] font-bold text-slate-900">İki Excel dosyasını birlikte buraya bırakın</div>
                     <div class="text-[13px] text-slate-500">Hangisinin hangisi olduğu dosya adından ve içeriğinden otomatik anlaşılır.</div>
                 </div>
-                <button type="button" class="dz-recent fs-only" style="margin-left:12px" onclick="event.stopPropagation(); getRecentAll(['dropZone1','dropZone2'])"><i data-lucide="folder-search" class="w-3.5 h-3.5"></i> İki dosyayı klasörden getir</button>
+                <button type="button" class="dz-recent fs-only" style="margin-left:12px" onclick="event.stopPropagation(); app1PickVehicle()" title="Klasörde birden fazla aracın dosyası varsa hangi plaka olduğunu sorar"><i data-lucide="folder-search" class="w-3.5 h-3.5"></i> Klasörden araç seç</button>
+            </div>
+
+            <div class="panel p-4 flex flex-wrap items-end gap-3 fs-only">
+                <div>
+                    <label for="app1-findNo" class="block text-xs font-bold text-slate-600 mb-1">Shipment / Transport No</label>
+                    <input type="text" id="app1-findNo" inputmode="numeric" placeholder="ör. 1234567" class="w-56 px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault();app1FindByNumber();}">
+                </div>
+                <button type="button" class="btn-mod" onclick="app1FindByNumber()"><i data-lucide="search" class="w-4 h-4"></i> Numarayla bul</button>
+                <div class="text-xs text-slate-500 max-w-md">SAP listesi <b>shipment</b>, beyan listesi <b>transport</b> numarasıyla çalışma klasöründe aranıp yüklenir. Birden fazla araç çıkarsa plaka sorulur; dosyalar numarayı ya da birbirini tutmazsa uyarı verilir.</div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2909,6 +2932,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         app1Master.addEventListener('drop', (e) => { e.preventDefault(); app1Master.classList.remove('border-blue-500'); if (e.dataTransfer.files.length > 0) handleMultipleFilesApp1(Array.from(e.dataTransfer.files)); });
         
         async function handleMultipleFilesApp1(files) {
+            if (files.length > 2) return app1HandleManyFiles(files); // birden fazla araç olabilir → plaka sor
             for (let f of files) {
                 const s = await identifyFileSlotApp1(f);
                 if (s === 1) processFile1(f);
@@ -2965,8 +2989,221 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             reader.onerror = () => { label.innerText = file.name; setDz(label, 'error', 'Okunamadı'); hideBusy(); };
             reader.readAsArrayBuffer(file);
         }
-        function processFile1(file) { readExcelVisibleRows(file, 'file1Name', rows => { rawList1 = rows; checkAndProcessApp1(); }); }
-        function processFile2(file) { readExcelVisibleRows(file, 'file2Name', rows => { rawList2 = rows; checkAndProcessApp1(); }); }
+        function processFile1(file) { readExcelVisibleRows(file, 'file1Name', async rows => { rawList1 = await app1MaybeFilterShipment(rows); checkAndProcessApp1(); }); }
+        function processFile2(file) { readExcelVisibleRows(file, 'file2Name', async rows => { rawList2 = await app1MaybeFilterPlate(rows); checkAndProcessApp1(); }); }
+
+        // ================= Modül 1: numarayla bulma, araç seçme, kontrol =================
+        // Seçim penceresi: options = [{ main, sub }] → seçilen sıra no, vazgeçilirse -1
+        function appPick(title, text, options) {
+            return new Promise(resolve => {
+                const modal = document.getElementById('pickModal');
+                document.getElementById('pickTitle').textContent = title;
+                document.getElementById('pickText').textContent = text || '';
+                const list = document.getElementById('pickList'); list.innerHTML = '';
+                const done = v => { modal.classList.remove('is-on'); modal.onclick = null; document.removeEventListener('keydown', onKey, true); resolve(v); };
+                const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); done(-1); } };
+                options.forEach((o, i) => {
+                    const b = document.createElement('button'); b.type = 'button'; b.className = 'pick-opt';
+                    b.innerHTML = `<i data-lucide="truck" class="w-5 h-5 text-slate-500 shrink-0"></i><div><div class="pick-main"></div><div class="pick-sub"></div></div>`;
+                    b.querySelector('.pick-main').textContent = o.main; b.querySelector('.pick-sub').textContent = o.sub || '';
+                    b.onclick = () => done(i); list.appendChild(b);
+                });
+                document.getElementById('pickCancel').onclick = () => done(-1);
+                modal.onclick = e => { if (e.target === modal) done(-1); };
+                document.addEventListener('keydown', onKey, true);
+                if (window.lucide) lucide.createIcons();
+                modal.classList.add('is-on');
+                setTimeout(() => { const f = list.querySelector('button'); if (f) f.focus(); }, 30);
+            });
+        }
+
+        const app1NormNum = v => String(v ?? '').replace(/\D/g, '').replace(/^0+/, '');
+        const app1Val = (row, test) => { for (const k in row) if (test(normalizeHeaderName(k))) return row[k]; return ''; };
+        const isShipKey = k => k === 'shipment' || k === 'shipmentno' || k === 'shipmentnumber';
+        const isTransKey = k => k.includes('transport') || isShipKey(k);
+        const isPlateKey = k => k.includes('plaka');
+        const app1Plate = row => String(app1Val(row, isPlateKey) || '').trim().toLocaleUpperCase('tr-TR');
+        const app1Nums = (rows, test) => new Set(rows.map(r => app1NormNum(app1Val(r, test))).filter(Boolean));
+
+        // Bir Excel'i okuyup türünü (SAP / beyan) ve numaralarını çıkarır
+        const APP1_CACHE = new Map();
+        async function app1Inspect(file) {
+            const key = file.name + '|' + file.size + '|' + file.lastModified;
+            if (APP1_CACHE.has(key)) return APP1_CACHE.get(key);
+            const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
+            const rows = getVisibleRows(wb.Sheets[wb.SheetNames[0]]);
+            const heads = new Set(); rows.slice(0, 20).forEach(r => Object.keys(r).forEach(k => heads.add(normalizeHeaderName(k))));
+            const n = normFileName(file.name);
+            let kind;
+            if (/sap|sevk/.test(n)) kind = 'sap';
+            else if (/antrepo|beyan/.test(n) || new RegExp(B('an')).test(n)) kind = 'beyan';
+            else kind = ([...heads].some(h => h.startsWith('anno')) || (!heads.has('billdoc') && !heads.has('shipment'))) ? 'beyan' : 'sap';
+            const info = { file, kind, rows, nameDigits: file.name.replace(/\D+/g, ' ') };
+            APP1_CACHE.set(key, info);
+            return info;
+        }
+        // Dosya, numarayı içeriyor mu (SAP: shipment sütunu, beyan: transport sütunu; ya da dosya adı)
+        function app1HasNum(info, num, rows) {
+            const test = info.kind === 'sap' ? isShipKey : isTransKey;
+            return app1Nums(rows || info.rows, test).has(num) || (' ' + info.nameDigits + ' ').includes(' ' + num + ' ') ;
+        }
+        // SAP satırlarından kaçı beyanla eşleşiyor (eşleştirme kuralının aynısı)
+        function app1Overlap(sapRows, beyanRows) {
+            const fat = '|' + beyanRows.map(r => String(r['Fatura No'] || r['Fatura No.1'] || '').trim()).join('|') + '|';
+            const del = '|' + beyanRows.map(r => String(r['DELİVERY'] || r['Delivery'] || '').trim()).join('|') + '|';
+            let n = 0;
+            sapRows.forEach(r => {
+                const bill = String(r['Bill.Doc.'] || r['Fatura No'] || '').trim(), d = String(r['Delivery'] || '').trim();
+                if ((bill && fat.includes(bill)) || (d && del.includes(d))) n++;
+            });
+            return n;
+        }
+        // Çalışma klasöründeki aday Excel'ler (Modül 01 klasörü + ana klasör, en yeniler)
+        async function app1Candidates() {
+            const files = [];
+            const d = await moduleDir('app1Screen', false); if (d) files.push(...await listFolderFiles(d, /\.(xlsx|xls|csv)$/i));
+            files.push(...await listFolderFiles(FS.dir, /\.(xlsx|xls|csv)$/i));
+            const seen = new Set();
+            const list = files.filter(f => { const n = normFileName(f.name); const k = f.name + f.size + f.lastModified; if (seen.has(k) || /hazir|kesilecek|takip|siparis|guncel|revize|sade|cikis|stok/.test(n)) return false; seen.add(k); return true; })
+                .sort((a, b) => b.lastModified - a.lastModified).slice(0, 40);
+            const out = [];
+            for (const f of list) { try { out.push(await app1Inspect(f)); } catch (e) {} }
+            return out;
+        }
+        // Beyan dosyalarından araç seçenekleri: her beyan × her plaka; SAP, numarayla ya da içerikle eşlenir
+        function app1BuildOptions(infos, num) {
+            const saps = infos.filter(i => i.kind === 'sap'), beyans = infos.filter(i => i.kind === 'beyan');
+            const opts = [];
+            beyans.forEach(b => {
+                const groups = new Map();
+                b.rows.forEach(r => { const p = app1Plate(r); if (!groups.has(p)) groups.set(p, []); groups.get(p).push(r); });
+                groups.forEach((rows, plate) => {
+                    if (num && !app1HasNum(b, num, rows)) return;
+                    const trans = [...app1Nums(rows, isTransKey)];
+                    let sap = null, sapRows = null, best = 0;
+                    const want = num || (trans.length === 1 ? trans[0] : '');
+                    // 1) Shipment numarası tutan SAP (en çok eşleşen, eşitse en yeni)  2) yoksa içerikçe en çok eşleşen SAP
+                    const consider = (sp, sr) => { const ov = app1Overlap(sr, rows); if (!sap || ov > best || (ov === best && sp.file.lastModified > sap.file.lastModified)) { sap = sp; sapRows = sr; best = ov; } };
+                    if (want) saps.forEach(sp => { const sr = sp.rows.filter(r => app1NormNum(app1Val(r, isShipKey)) === want); if (sr.length) consider(sp, sr); });
+                    if (!sap) { saps.forEach(sp => consider(sp, sp.rows)); if (sap && best === 0) { sap = null; sapRows = null; } }
+                    opts.push({ beyan: b, beyanRows: rows, plate, transport: want || trans.join(', '), sap, sapRows, overlap: best });
+                });
+            });
+            return opts;
+        }
+        function app1OptionLabel(o) {
+            const when = fmtWhen(o.beyan.file.lastModified);
+            return {
+                main: o.plate || '(plakasız)',
+                sub: `Transport: ${o.transport || '-'} · ${o.beyanRows.length} satır · ${when}\nBeyan: ${o.beyan.file.name}\nSAP: ${o.sap ? o.sap.file.name : 'bulunamadı'}`
+            };
+        }
+        async function app1ChooseAndLoad(opts, why) {
+            if (!opts.length) return false;
+            let o = opts[0];
+            if (opts.length > 1) {
+                const i = await appPick('Hangi araç için liste?', why || `${opts.length} araç bulundu. Listesini hazırlayacağınız plakayı seçin.`, opts.map(app1OptionLabel));
+                if (i < 0) return false;
+                o = opts[i];
+            }
+            app1LoadOption(o);
+            return true;
+        }
+        function app1LoadOption(o) {
+            if (o.plate) document.getElementById('inputPlaka').value = o.plate;
+            document.getElementById('inputTransport').value = o.transport && !o.transport.includes(',') ? o.transport : '';
+            rawList1 = null; rawList2 = null;
+            if (o.sap) {
+                document.getElementById('file1Name').innerText = o.sap.file.name; setDz('dropZone1', 'ok', `✓ ${o.sapRows.length} satır`);
+                rawList1 = o.sapRows;
+            } else setDz('dropZone1', 'error', 'Bulunamadı');
+            document.getElementById('file2Name').innerText = o.beyan.file.name; setDz('dropZone2', 'ok', `✓ ${o.beyanRows.length} satır`);
+            rawList2 = o.beyanRows;
+            if (o.sap) checkAndProcessApp1();
+            else notify(`${o.plate || 'Bu araç'} için uyan SAP listesi klasörde bulunamadı. SAP dosyasını sol kutuya yükleyin.`, 'warning', 'SAP listesi eksik');
+        }
+
+        // "Numarayla bul": SAP → shipment, beyan → transport
+        async function app1FindByNumber() {
+            const num = app1NormNum(document.getElementById('app1-findNo').value);
+            if (!num) { notify('Shipment / Transport numarasını yazın.', 'warning'); return; }
+            if (!(await ensureWorkFolder())) return;
+            showBusy('Klasörde aranıyor…');
+            let infos;
+            try { infos = await app1Candidates(); } catch (e) { hideBusy(); notify('Klasör okunamadı: ' + (e.message || e), 'error'); return; }
+            hideBusy();
+            const opts = app1BuildOptions(infos, num);
+            if (!opts.length) {
+                const sap = infos.find(i => i.kind === 'sap' && app1HasNum(i, num));
+                notify(`Transport no ${num} olan beyan listesi ${FS.dir.name} klasöründe bulunamadı.${sap ? `\nShipment ${num} SAP listesi bulundu: ${sap.file.name}` : `\nShipment ${num} olan SAP listesi de bulunamadı.`}`, 'warning', 'Bulunamadı');
+                if (sap) processFile1(sap.file);
+                return;
+            }
+            await app1ChooseAndLoad(opts, `${num} numarası için ${opts.length} araç bulundu. Hangi plaka için liste istiyorsunuz?`);
+        }
+        // "Klasörden araç seç": klasördeki tüm araçlar; tek araç varsa doğrudan yükler
+        async function app1PickVehicle() {
+            if (!(await ensureWorkFolder())) return;
+            showBusy('Klasör taranıyor…');
+            let infos;
+            try { infos = await app1Candidates(); } catch (e) { hideBusy(); notify('Klasör okunamadı: ' + (e.message || e), 'error'); return; }
+            hideBusy();
+            const opts = app1BuildOptions(infos, '').slice(0, 15);
+            if (!opts.length) { notify(`${FS.dir.name} klasöründe beyan / antrepo listesi bulunamadı.`, 'warning'); return; }
+            await app1ChooseAndLoad(opts);
+        }
+        // Birden fazla dosya bırakıldıysa: araçlara ayırıp plakayı sor
+        async function app1HandleManyFiles(files) {
+            showBusy('Dosyalar okunuyor…');
+            const infos = [];
+            try { for (const f of files) { try { infos.push(await app1Inspect(f)); } catch (e) {} } } finally { hideBusy(); }
+            const opts = app1BuildOptions(infos, app1NormNum(document.getElementById('app1-findNo').value));
+            if (!opts.length) { notify('Bırakılan dosyalarda beyan / antrepo listesi bulunamadı.', 'warning'); return; }
+            await app1ChooseAndLoad(opts);
+        }
+        // Elle yüklenen beyan listesinde birden fazla plaka varsa sor
+        async function app1MaybeFilterPlate(rows) {
+            const groups = new Map(); rows.forEach(r => { const p = app1Plate(r); if (!groups.has(p)) groups.set(p, []); groups.get(p).push(r); });
+            if (groups.size <= 1) return rows;
+            const entries = [...groups.entries()];
+            const num = app1NormNum(document.getElementById('app1-findNo').value);
+            const byNum = num ? entries.filter(([, rs]) => app1Nums(rs, isTransKey).has(num)) : [];
+            let pickFrom = byNum.length ? byNum : entries;
+            let chosen = pickFrom[0];
+            if (pickFrom.length > 1) {
+                const i = await appPick('Hangi araç için liste?', `Beyan listesinde ${pickFrom.length} farklı plaka var. Listesini hazırlayacağınız plakayı seçin.`,
+                    pickFrom.map(([p, rs]) => ({ main: p || '(plakasız)', sub: `Transport: ${[...app1Nums(rs, isTransKey)].join(', ') || '-'} · ${rs.length} satır` })));
+                if (i < 0) return rows;
+                chosen = pickFrom[i];
+            }
+            if (chosen[0]) document.getElementById('inputPlaka').value = chosen[0];
+            const t = [...app1Nums(chosen[1], isTransKey)]; if (t.length === 1) document.getElementById('inputTransport').value = t[0];
+            return chosen[1];
+        }
+        // Elle yüklenen SAP listesinde birden fazla shipment varsa: numaraya göre süz, yoksa sor
+        async function app1MaybeFilterShipment(rows) {
+            const groups = new Map(); rows.forEach(r => { const s = app1NormNum(app1Val(r, isShipKey)); if (!groups.has(s)) groups.set(s, []); groups.get(s).push(r); });
+            if (groups.size <= 1) return rows;
+            const targets = [app1NormNum(document.getElementById('app1-findNo').value), app1NormNum(document.getElementById('inputTransport').value), ...(rawList2 ? app1Nums(rawList2, isTransKey) : [])].filter(Boolean);
+            const hit = targets.find(t => groups.has(t)); if (hit) return groups.get(hit);
+            const entries = [...groups.entries()];
+            const i = await appPick('Hangi shipment?', `SAP listesinde ${entries.length} farklı shipment var. Hazırlanacak olanı seçin.`,
+                entries.map(([s, rs]) => ({ main: s || '(shipment yok)', sub: `${rs.length} satır` })));
+            return i < 0 ? rows : entries[i][1];
+        }
+        // Yüklenen iki dosya numarayı ve birbirini tutuyor mu?
+        function app1CrossCheck(matchedCount) {
+            const msgs = [];
+            const num = app1NormNum(document.getElementById('app1-findNo').value);
+            if (num) {
+                const ships = app1Nums(rawList1, isShipKey), trans = app1Nums(rawList2, isTransKey);
+                if (ships.size && !ships.has(num)) msgs.push(`SAP listesinin shipment numarası ${[...ships].join(', ')} — aranan ${num} değil.`);
+                if (trans.size && !trans.has(num)) msgs.push(`Beyan listesinin transport numarası ${[...trans].join(', ')} — aranan ${num} değil.`);
+            }
+            if (rawList1.length && matchedCount === 0) msgs.push('SAP ve beyan listesinde ortak fatura / delivery yok. İki dosya farklı araçlara ait olabilir.');
+            if (msgs.length) notify(msgs.join('\n'), 'error', 'Dosyaları kontrol edin');
+            return msgs.length === 0;
+        }
         
         function checkAndProcessApp1() {
             if (!rawList1 || !rawList2) return;
@@ -2990,6 +3227,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('actionArea').classList.remove('hidden'); document.getElementById('previewArea').classList.remove('hidden');
             renderApp1Table();
             const unmatched = matchedData.length - matchedCount;
+            if (!app1CrossCheck(matchedCount)) return;
             if (unmatched > 0) notify(`${matchedCount} / ${matchedData.length} satır eşleşti. ${unmatched} satırda AN bulunamadı (sarı işaretli).`, 'warning', 'Eşleştirme tamamlandı');
             else notify(`${matchedData.length} satırın tamamı eşleşti.`, 'success', 'Eşleştirme tamamlandı');
         }
