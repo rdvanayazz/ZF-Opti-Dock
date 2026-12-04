@@ -660,7 +660,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .m6-stat .ic { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .m6-stat .v { font-size: 22px; font-weight: 900; color: #0f172a; line-height: 1.05; font-variant-numeric: tabular-nums; }
         .m6-stat .l { font-size: 11.5px; font-weight: 700; color: #64748b; }
-        .m6-list { border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #fff; }
+        .m6-list { border: 1px solid #e2e8f0; border-left-width: 4px; border-radius: 12px; padding: 10px 12px; background: #fff; }
+        .m6-list.st-toplaniyor { border-left-color: #f59e0b; }
+        .m6-list.st-hazir { border-left-color: #16a34a; }
+        .m6-seg { display: inline-flex; margin-top: 8px; border: 1px solid #e2e8f0; border-radius: 999px; padding: 2px; background: #f8fafc; }
+        .m6-seg button { font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; color: #64748b; }
+        .m6-seg button.on-t { background: #fef3c7; color: #92400e; }
+        .m6-seg button.on-h { background: #dcfce7; color: #166534; }
         .m6-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; margin-top: 6px; }
         .m6-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #0891b2); }
         .m6-tab { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: #334155; background: #f1f5f9; border: 1px solid transparent; }
@@ -4127,6 +4133,26 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             });
         }
 
+        // ---------- Liste durumu: Toplanıyor / Hazır ----------
+        // Varsayılan: listenin tarihi bugünse "Toplanıyor", daha eskiyse "Hazır". Kullanıcı her an değiştirebilir;
+        // seçim bu bilgisayarda (localStorage) liste adına göre saklanır.
+        const M6_STATUS_KEY = 'zfOptiDockListStatus';
+        function m6ListDay(name) { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(name)); return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}` : ''; }
+        function m6StatusMap() { try { return JSON.parse(localStorage.getItem(M6_STATUS_KEY) || '{}'); } catch (e) { return {}; } }
+        function m6ListStatus(name) {
+            const st = m6StatusMap()[name];
+            if (st === 'toplaniyor' || st === 'hazir') return st;
+            return m6ListDay(name) === m6IsoToTr(m6TodayIso()) ? 'toplaniyor' : 'hazir';
+        }
+        function m6SetListStatus(i, st) {
+            const l = (M6.view && M6.view.lists || [])[i]; if (!l) return;
+            const map = m6StatusMap(); map[l.name] = st;
+            // Hazır'da artık olmayan listelerin kayıtlarını temizle
+            const live = new Set(M6.view.lists.map(x => x.name)); Object.keys(map).forEach(k => { if (!live.has(k)) delete map[k]; });
+            try { localStorage.setItem(M6_STATUS_KEY, JSON.stringify(map)); } catch (e) {}
+            m6Render();
+        }
+
         // ---------- Mail: SEVK GÜNCEL ekli Outlook taslağı (.eml, X-Unsent) ----------
         // Tarayıcı mail gönderemez; .eml dosyası indirilir, tıklanınca masaüstü Outlook'ta
         // alıcıları, konusu, özeti ve eki hazır bir taslak açılır. "Gönder" kullanıcıdadır.
@@ -4167,15 +4193,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const lists = m6ParseHazir(), rows = lists.flatMap(l => l.rows), shipped = m6ParseShipped(dayTr);
             const sum = a => a.reduce((x, r) => x + r.kap, 0);
             const cars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
-            // Liste tarihi bugünse "hazırlanıyor", daha eskiyse "bekliyor"
-            const todayTr = m6IsoToTr(m6TodayIso());
-            const listDay = name => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(name)); return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}` : ''; };
-            const newRows = lists.filter(l => listDay(l.name) === todayTr).flatMap(l => l.rows), oldRows = lists.filter(l => listDay(l.name) !== todayTr).flatMap(l => l.rows);
-            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap ${listDay(l.name) === todayTr ? '<b>hazırlanıyor</b>' : 'bekliyor'}</li>`).join('');
+            // Listelerin durumu Modül 06'daki seçime göre: Toplanıyor / Hazır
+            const isT = l => m6ListStatus(l.name) === 'toplaniyor';
+            const newRows = lists.filter(isT).flatMap(l => l.rows), oldRows = lists.filter(l => !isT(l)).flatMap(l => l.rows);
+            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap · ${isT(l) ? '<b>toplanıyor</b>' : 'hazır'}</li>`).join('');
             const html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000">
                 <p>Merhaba,</p>
                 <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
-                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazırda bekleyen:</b> ${sum(oldRows)} kap</li>${sum(newRows) ? `<li><b>Hazırlanıyor (bugünün listesi):</b> ${sum(newRows)} kap</li>` : ''}</ul>
+                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazır, sevk bekleyen:</b> ${sum(oldRows)} kap</li>${sum(newRows) ? `<li><b>Toplanıyor:</b> ${sum(newRows)} kap</li>` : ''}</ul>
                 ${listLines ? `<p><b>Bekleyen listeler</b></p><ul>${listLines}</ul>` : '<p>Bekleyen liste yoktur.</p>'}
                 <p>İyi çalışmalar.</p></div>`;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
@@ -4296,11 +4321,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
             // Liste kartları: ilerleme = SEVK EDİLEN'deki (son 4000 satır) bu listeye ait satırlar
             const shippedByList = m6ShippedByList();
-            document.getElementById('m6-lists').innerHTML = lists.length ? lists.map(l => {
+            M6.view = Object.assign(M6.view || {}, { lists });
+            document.getElementById('m6-lists').innerHTML = lists.length ? lists.map((l, li) => {
                 const left = sumKap(l.rows), gone = shippedByList.get(l.name) || 0, tot = gone + left, lp = tot ? Math.round(gone * 100 / tot) : 0;
-                return `<div class="m6-list"><div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</span><span class="text-xs font-bold text-slate-500 whitespace-nowrap">${left} kap kaldı</span></div>
+                const st = m6ListStatus(l.name);
+                return `<div class="m6-list st-${st}"><div class="flex items-center justify-between gap-2"><span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.name)}</span><span class="text-xs font-bold text-slate-500 whitespace-nowrap">${left} kap kaldı</span></div>
                     <div class="m6-bar"><div style="width:${lp}%"></div></div>
-                    <div class="text-[11px] font-semibold text-slate-500 mt-1">${gone} / ${tot} kap gitti · %${lp}</div></div>`;
+                    <div class="text-[11px] font-semibold text-slate-500 mt-1">${gone} / ${tot} kap gitti · %${lp}</div>
+                    <div class="m6-seg" role="group" aria-label="Liste durumu">
+                        <button type="button" class="${st === 'toplaniyor' ? 'on-t' : ''}" onclick="m6SetListStatus(${li},'toplaniyor')" title="Liste depoda toplanıyor">Toplanıyor</button>
+                        <button type="button" class="${st === 'hazir' ? 'on-h' : ''}" onclick="m6SetListStatus(${li},'hazir')" title="Liste hazır, sevk bekliyor">Hazır</button>
+                    </div></div>`;
             }).join('') : '<div class="text-sm text-slate-500">Hazır sayfası boş.</div>';
 
             // Sekmeler
@@ -4312,7 +4343,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // Araç kartları: plakalılar (alfabetik) → RANDEVU → plakasız
             const order = k => ({ plate: 0, randevu: 1, wait: 2 })[typeOf(k)];
             const keys = [...groups.keys()].sort((a, b) => order(a) - order(b) || a.localeCompare(b, 'tr-TR'));
-            M6.view = { groups, keys, shipped };
+            M6.view = { groups, keys, shipped, lists };
             let html = '';
             keys.forEach((k, gi) => {
                 const t = typeOf(k);
