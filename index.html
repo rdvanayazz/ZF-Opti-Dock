@@ -4167,11 +4167,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const lists = m6ParseHazir(), rows = lists.flatMap(l => l.rows), shipped = m6ParseShipped(dayTr);
             const sum = a => a.reduce((x, r) => x + r.kap, 0);
             const cars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
-            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap bekliyor</li>`).join('');
+            // Liste tarihi bugünse "hazırlanıyor", daha eskiyse "bekliyor"
+            const todayTr = m6IsoToTr(m6TodayIso());
+            const listDay = name => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(name)); return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}` : ''; };
+            const newRows = lists.filter(l => listDay(l.name) === todayTr).flatMap(l => l.rows), oldRows = lists.filter(l => listDay(l.name) !== todayTr).flatMap(l => l.rows);
+            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap ${listDay(l.name) === todayTr ? '<b>hazırlanıyor</b>' : 'bekliyor'}</li>`).join('');
             const html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000">
                 <p>Merhaba,</p>
                 <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
-                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazırda bekleyen:</b> ${sum(rows)} kap</li></ul>
+                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazırda bekleyen:</b> ${sum(oldRows)} kap</li>${sum(newRows) ? `<li><b>Hazırlanıyor (bugünün listesi):</b> ${sum(newRows)} kap</li>` : ''}</ul>
                 ${listLines ? `<p><b>Bekleyen listeler</b></p><ul>${listLines}</ul>` : '<p>Bekleyen liste yoktur.</p>'}
                 <p>İyi çalışmalar.</p></div>`;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
