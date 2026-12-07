@@ -692,6 +692,53 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .m6-block { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; border-radius: 999px; padding: 4px 6px 4px 10px; }
         .m6-block button { width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #991b1b; }
         .m6-block button:hover { background: #fecaca; }
+        /* ---------- İstatistikler ---------- */
+        #statsScreen .st-card { border-radius: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(79,70,229,.18); }
+        .st-kpi { position: relative; display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(180deg,#fff,#f8faff); border: 1px solid #e0e7ff; border-radius: 18px; padding: 14px 14px 12px; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 10px 24px -16px rgba(79,70,229,.35); overflow: hidden; }
+        .st-kpi::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg,#6366f1,#8b5cf6,#06b6d4); }
+        .st-kpi-ic { width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #4f46e5; background: linear-gradient(135deg,#eef2ff,#e0e7ff); }
+        .st-kpi-l { font-size: 11.5px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .06em; }
+        .st-kpi-v { font-size: 24px; font-weight: 900; color: #0f172a; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+        #stats-custBody .st-kpi-v { font-size: 19px; }
+        #stats-custBody .st-kpi-ic { display: none; }
+        #stats-custBody .st-table th, #stats-custBody .st-table td { padding: 8px 6px; }
+        .st-kpi-s { font-size: 11.5px; font-weight: 600; color: #94a3b8; margin-top: 3px; }
+        .st-delta { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #f1f5f9; color: #475569; margin-left: 2px; }
+        .st-delta.up { background: #dcfce7; color: #15803d; }
+        .st-delta.down { background: #fee2e2; color: #b91c1c; }
+        .st-bars { position: relative; display: flex; align-items: stretch; gap: 3px; padding: 18px 0 0; background-image: linear-gradient(#eef2f7 1px, transparent 1px); background-size: 100% 25%; background-position: 0 18px; }
+        .st-bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+        .st-bar { width: 78%; max-width: 46px; min-height: 2px; border-radius: 7px 7px 3px 3px; background: linear-gradient(180deg,#818cf8,#4f46e5); transition: filter .15s, transform .15s; transform-origin: bottom; }
+        .st-bar-col:hover .st-bar { filter: brightness(1.12) saturate(1.2); transform: scaleY(1.02); }
+        .st-bar-val { font-size: 10px; font-weight: 800; color: #475569; margin-bottom: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .st-bar-lb { height: 22px; line-height: 22px; font-size: 10.5px; font-weight: 700; color: #94a3b8; white-space: nowrap; }
+        .st-avg { position: absolute; left: 0; right: 0; border-top: 2px dashed #f59e0b; z-index: 1; pointer-events: none; }
+        .st-avg span { position: absolute; right: 0; top: -20px; font-size: 10.5px; font-weight: 800; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 0 7px; }
+        .st-hrow { display: grid; grid-template-columns: minmax(110px, 38%) 1fr auto; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 8px; }
+        .st-hrow:hover { background: #f8fafc; }
+        .st-hname { font-size: 13px; font-weight: 700; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .st-htrack { height: 10px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+        .st-hfill { height: 100%; border-radius: 999px; background: linear-gradient(90deg,#818cf8,#4f46e5); }
+        .st-hval { font-size: 12.5px; font-weight: 800; color: #334155; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; min-width: 70px; }
+        .st-stack { display: flex; height: 16px; border-radius: 999px; overflow: hidden; background: #eef2f7; box-shadow: inset 0 1px 2px rgba(0,0,0,.06); }
+        .st-stack > div + div { border-left: 2px solid #fff; }
+        .st-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+        .st-table th { position: sticky; top: 0; background: #f8fafc; color: #64748b; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; text-align: left; padding: 9px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+        .st-table td { padding: 9px 10px; border-bottom: 1px solid #f1f5f9; color: #334155; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .st-table tbody tr { cursor: default; transition: background .1s; }
+        .st-table tbody tr[onclick] { cursor: pointer; }
+        .st-table tbody tr:hover td { background: #f5f7ff; }
+        .st-table td .st-htrack { min-width: 80px; }
+        .home-stats-btn { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
+        .home-stats-btn:hover { filter: brightness(1.08); }
+        @media print {
+            body.printing-stats > *:not(#statsScreen) { display: none !important; }
+            body.printing-stats #statsScreen { display: block !important; background: #fff !important; zoom: .78; }
+            body.printing-stats #statsScreen .no-print, body.printing-stats #stats-custPanel { display: none !important; }
+            body.printing-stats #statsScreen .st-card, body.printing-stats .st-kpi { break-inside: avoid; box-shadow: none !important; }
+            body.printing-stats * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body.printing-stats .max-h-\[460px\] { max-height: none !important; overflow: visible !important; }
+        }
         .m6-block-note { font-weight: 600; color: #7f1d1d; font-style: italic; max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .m6-match { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
         .m6-match.on { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
@@ -991,6 +1038,59 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <!-- ========================================== -->
     <!-- ANA MENÜ / KARŞILAMA EKRANI                -->
     <!-- ========================================== -->
+    <!-- ========================================== -->
+    <!-- İSTATİSTİKLER (Sevk Güncel'den)            -->
+    <!-- ========================================== -->
+    <div id="statsScreen" class="hidden min-h-screen bg-slate-100" style="--mod:#4f46e5; --mod-soft:#eef2ff; --mod-ring:#c7d2fe;">
+        <header class="mod-header no-print">
+            <div class="mod-header-inner">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
+                    <div class="mod-icon"><i data-lucide="bar-chart-3" class="w-6 h-6"></i></div>
+                    <div class="min-w-0">
+                        <div class="mod-kicker">Rapor</div>
+                        <h1 class="mod-title">İstatistikler</h1>
+                        <p class="mod-sub">Sevk Güncel'deki SEVK EDİLEN ve Hazır sayfalarından hesaplanır. Dosyayı değiştirmez, sadece okur.</p>
+                    </div>
+                </div>
+                <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
+            </div>
+        </header>
+
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-5">
+            <div id="stats-dropZone" class="dz no-print" ondragover="handleDragOver1(event, this)" ondragleave="handleDragLeave1(event, this)" ondrop="event.preventDefault(); this.classList.remove('drag-active'); if (event.dataTransfer.files.length) stLoadFile(event.dataTransfer.files[0])" onclick="document.getElementById('stats-fileInput').click()">
+                <div class="dz-icon"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
+                <div class="min-w-0">
+                    <div class="dz-tag">Kaynak</div>
+                    <div class="dz-title">Sevk Güncel Dosyası</div>
+                    <div class="dz-name" id="stats-fileName">Sevk Takip'te açık dosya varsa o kullanılır. Yoksa sürükleyin, seçin veya "Son dosya".</div>
+                </div>
+                <span class="dz-state" id="stats-fileInfo">Bekleniyor</span>
+                <input type="file" id="stats-fileInput" accept=".xlsx" class="hidden" onchange="if(this.files.length) stLoadFile(this.files[0]); this.value=''">
+            </div>
+
+            <div id="stats-main" class="hidden space-y-5">
+                <!-- Dönem -->
+                <div class="panel p-4 flex flex-wrap items-center gap-3 no-print">
+                    <div id="stats-presets" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <input type="date" id="stats-from" onchange="ST.preset='custom'; stRender()" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white">
+                        <span class="text-slate-400 font-bold">–</span>
+                        <input type="date" id="stats-to" onchange="ST.preset='custom'; stRender()" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white">
+                        <button type="button" class="btn-soft" onclick="stPrint()"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
+                        <button type="button" class="btn-mod" onclick="stExcel()"><i data-lucide="file-down" class="w-4 h-4"></i> Excel</button>
+                    </div>
+                </div>
+                <div id="stats-body" class="space-y-5"></div>
+            </div>
+        </div>
+
+        <!-- Müşteri detayı -->
+        <div id="stats-custPanel" class="hidden no-print fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto" onclick="if(event.target===this) this.classList.add('hidden')">
+            <div id="stats-custBody" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl p-5 my-8 space-y-4"></div>
+        </div>
+    </div>
+
     <div id="homeScreen" class="min-h-screen flex flex-col bg-slate-100" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 22px 22px;">
 
         <!-- ÜST BAR -->
@@ -1014,6 +1114,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400"></i>
                         <span id="home-today">-</span>
                     </div>
+                    <button type="button" onclick="switchApp('statsScreen')" class="home-stats-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-white text-sm font-bold shadow-sm transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> İstatistikler
+                    </button>
                     <button type="button" onclick="openUserGuide()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-sm transition">
                         <i data-lucide="book-open" class="w-4 h-4"></i> Kullanım Kılavuzu
                     </button>
@@ -1613,6 +1716,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
+  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Müşteri satırına tıklayınca o müşterinin detayı açılır. Yazdır ve Excel ile rapor alınır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -2403,7 +2507,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             { id: 'app4Screen',    no: '05', label: 'Evrak & Etiket',   color: '#ea580c' },
             { id: 'app6Screen',    no: '06', label: 'Sevk Takip',       color: '#0891b2' }
         ];
-        const ALL_SCREENS = ['homeScreen', ...MODULES.map(m => m.id)];
+        const ALL_SCREENS = ['homeScreen', ...MODULES.map(m => m.id), 'statsScreen'];
 
         // ---------- Bildirim (toast) ----------
         const TOAST_TYPES = {
@@ -2586,6 +2690,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (slot && fpill && fpill.nextElementSibling !== badge) slot.insertBefore(fpill, badge);
             renderSteppers();
             if (screenId === 'homeScreen') renderHomeDone();
+            if (screenId === 'statsScreen' && typeof stOpen === 'function') stOpen();
             window.scrollTo(0, 0);
         }
 
@@ -2756,6 +2861,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             'app3-dropZone1': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel',           re: /guncel/, not: /revize/, load: f => processFile3_1(f) },
             'app3-dropZone2': { dirs: ['appSadeScreen', 'app3Screen'], label: 'Takip / Sade liste',    re: /takip|siparis|sade/, prefer: /sade/, load: f => processFile3_2(f) },
             'app6-dropZone':  { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => m6LoadFile(f) },
+            'stats-dropZone': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => stLoadFile(f) },
             'app4-dropZone':  { dirs: ['app6Screen', 'app3Screen', 'app4Screen'], label: 'Revize Sevk Güncel',    re: /revize|guncel/, prefer: /^$/, load: f => processFile4(f) }
         };
         const LAST_KEY = 'zfOptiDockLast:';
@@ -6663,5 +6769,370 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         });
     </script>
     <div class="fixed bottom-2 right-4 text-xs text-slate-400 font-medium z-50 no-print">Created by Rıdvan Ayaz</div>
+    <!-- ========================================== -->
+    <!-- İSTATİSTİKLER                               -->
+    <!-- ========================================== -->
+    <script>
+        const ST = { preset: 'month', cache: null, custList: [], period: null };
+        const ST_PRESETS = [['today', 'Bugün'], ['week', 'Bu hafta'], ['lastweek', 'Geçen hafta'], ['month', 'Bu ay'], ['lastmonth', 'Geçen ay'], ['d30', 'Son 30 gün'], ['d90', 'Son 3 ay'], ['year', 'Bu yıl'], ['all', 'Tümü']];
+        const ST_WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+        const ST_MON = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+        const stPad = n => String(n).padStart(2, '0');
+        const stIso = d => `${d.getUTCFullYear()}-${stPad(d.getUTCMonth() + 1)}-${stPad(d.getUTCDate())}`;
+        const stD = iso => m6IsoToDate(iso);
+        const stAdd = (iso, n) => { const d = stD(iso); d.setUTCDate(d.getUTCDate() + n); return stIso(d); };
+        const stDiff = (a, b) => Math.round((stD(b) - stD(a)) / 864e5);
+        const stTr = iso => iso ? m6IsoToTr(iso) : '';
+        const stShort = iso => { const [, m, d] = iso.split('-'); return `${d}.${m}`; };
+        const stWd = iso => (stD(iso).getUTCDay() + 6) % 7; // 0 = Pazartesi
+        const nf = (n, f = 0) => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: f, maximumFractionDigits: f });
+        const ton = kg => nf(kg / 1000, kg >= 100000 ? 0 : 1);
+        function stParseTr(s) {
+            const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(s || ''));
+            if (!m) return '';
+            const iso = `${m[3]}-${stPad(m[2])}-${stPad(m[1])}`;
+            return Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[1]) >= 1 && Number(m[1]) <= 31 ? iso : '';
+        }
+        const stIsRandevu = p => !p || /^randevu/i.test(p) || p === '-';
+
+        // ---------- Veri ----------
+        function stData() {
+            if (ST.cache && ST.cache.buf === M6.lastBuf) return ST.cache;
+            const today = m6TodayIso(), rows = [];
+            let bad = 0, total = 0;
+            m6AllShipped().forEach(o => {
+                total++;
+                const d = stParseTr(o.tarih);
+                if (!d || d < '2015-01-01' || d > today) { bad++; return; }
+                const l = stParseTr(o.liste);
+                let wait = l ? stDiff(l, d) : null;
+                if (wait != null && (wait < 0 || wait > 120)) wait = null;
+                const plate = String(o.arac || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
+                const name = o.name || '(adsız)';
+                rows.push({ d, l, wait, kap: o.kap || 0, kg: o.kg || 0, name, city: (o.city || '').toLocaleUpperCase('tr-TR') || '—', plate: stIsRandevu(plate) ? '' : plate, deliv: o.deliv, liste: o.liste });
+            });
+            rows.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+            ST.cache = { buf: M6.lastBuf, rows, bad, total, first: rows.length ? rows[0].d : today, last: rows.length ? rows[rows.length - 1].d : today };
+            return ST.cache;
+        }
+        // Sefer: aynı gün aynı plaka = 1 sefer; plakasız (randevu) = aynı gün aynı müşteri
+        const stTripKey = r => r.d + '|' + (r.plate || 'R:' + r.name);
+        function stAgg(list) {
+            const trips = new Set(), cust = new Set(), days = new Set();
+            let kap = 0, kg = 0, wSum = 0, wKap = 0, wN = 0;
+            list.forEach(r => {
+                kap += r.kap; kg += r.kg; trips.add(stTripKey(r)); cust.add(r.name); days.add(r.d);
+                if (r.wait != null) { wSum += r.wait * r.kap; wKap += r.kap; wN++; }
+            });
+            return { kap, kg, trips: trips.size, cust: cust.size, days: days.size, wait: wKap ? wSum / wKap : null, n: list.length };
+        }
+        function stPeriod() {
+            const t = m6TodayIso(), wd = stWd(t), data = stData();
+            const ym = t.slice(0, 7);
+            let from, to = t;
+            switch (ST.preset) {
+                case 'today': from = t; break;
+                case 'week': from = stAdd(t, -wd); break;
+                case 'lastweek': from = stAdd(t, -wd - 7); to = stAdd(from, 6); break;
+                case 'month': from = ym + '-01'; break;
+                case 'lastmonth': { const d = stD(ym + '-01'); d.setUTCMonth(d.getUTCMonth() - 1); from = stIso(d); to = stAdd(ym + '-01', -1); break; }
+                case 'd30': from = stAdd(t, -29); break;
+                case 'd90': from = stAdd(t, -89); break;
+                case 'year': from = t.slice(0, 4) + '-01-01'; break;
+                case 'all': from = data.first; to = data.last > t ? data.last : t; break;
+                default: from = document.getElementById('stats-from').value || ym + '-01'; to = document.getElementById('stats-to').value || t;
+            }
+            if (from > to) [from, to] = [to, from];
+            const len = stDiff(from, to) + 1;
+            const prev = ST.preset === 'all' ? null
+                : ST.preset === 'month' || ST.preset === 'lastmonth'
+                    ? (() => { const d = stD(from); d.setUTCMonth(d.getUTCMonth() - 1); const pf = stIso(d); const pt = stAdd(pf, Math.min(len, stDiff(pf, from)) - 1); return { from: pf, to: pt }; })()
+                    : { from: stAdd(from, -len), to: stAdd(from, -1) };
+            return { from, to, len, prev };
+        }
+        const stIn = (rows, f, t) => rows.filter(r => r.d >= f && r.d <= t);
+
+        // ---------- Yükleme ----------
+        async function stLoadFile(file) {
+            await m6LoadFile(file);
+            stOpen();
+        }
+        async function stOpen() {
+            const has = !!M6.wb;
+            document.getElementById('stats-main').classList.toggle('hidden', !has);
+            if (!has) {
+                setDz('stats-dropZone', '', 'Bekleniyor');
+                // Klasör izni zaten varsa en yeni Sevk Güncel'i sessizce getir
+                if (FS.dir && FS.granted && !ST.autoTried) { ST.autoTried = true; if (await getRecent('stats-dropZone', true)) return; }
+                return;
+            }
+            document.getElementById('stats-fileName').innerText = M6.srcName + (M6.dirty ? ' (kaydedilmemiş değişiklik var)' : '');
+            const d = stData();
+            setDz('stats-dropZone', 'ok', `✓ ${nf(d.rows.length)} sevk satırı`);
+            stRender();
+        }
+
+        // ---------- Çizim yardımcıları ----------
+        function stDelta(cur, prev, lowerIsBetter) {
+            if (prev == null || cur == null || !prev) return '';
+            const p = (cur - prev) / prev * 100;
+            if (Math.abs(p) < 0.5) return '<span class="st-delta">≈ aynı</span>';
+            const good = lowerIsBetter ? p < 0 : p > 0;
+            return `<span class="st-delta ${good ? 'up' : 'down'}">${p > 0 ? '▲' : '▼'} %${nf(Math.abs(p))}</span>`;
+        }
+        function stKpi(icon, label, value, sub, delta) {
+            return `<div class="st-kpi"><div class="st-kpi-ic"><i data-lucide="${icon}" class="w-5 h-5"></i></div><div class="min-w-0"><div class="st-kpi-l">${label}</div><div class="st-kpi-v">${value}</div><div class="st-kpi-s">${sub || ''} ${delta || ''}</div></div></div>`;
+        }
+        // Dikey çubuk grafik (HTML): items [{label, value, tip, hi}]
+        function stBars(items, opts = {}) {
+            const max = Math.max(1, ...items.map(i => i.value));
+            const avg = opts.avg != null ? opts.avg : null;
+            const every = Math.max(1, Math.ceil(items.length / (opts.maxLabels || 31)));
+            const bars = items.map((it, i) => `<div class="st-bar-col" title="${escapeHtml(it.tip || (it.label + ': ' + nf(it.value)))}">
+                    <div class="st-bar-val">${it.value && items.length <= 31 ? nf(it.value) : ''}</div>
+                    <div class="st-bar" style="height:${(it.value / max * 100).toFixed(1)}%;${it.hi ? 'background:' + it.hi : ''}"></div>
+                    <div class="st-bar-lb">${i % every === 0 ? escapeHtml(it.label) : ''}</div></div>`).join('');
+            const line = avg ? `<div class="st-avg" style="bottom:calc(22px + (100% - 40px) * ${(avg / max).toFixed(4)})"><span>ort. ${nf(avg)}</span></div>` : '';
+            return `<div class="st-bars" style="height:${opts.h || 220}px">${line}${bars}</div>`;
+        }
+        // Yatay çubuk listesi
+        function stHBars(items, color) {
+            const max = Math.max(1, ...items.map(i => i.value));
+            return items.map(it => `<div class="st-hrow" ${it.click ? `onclick="${it.click}" style="cursor:pointer"` : ''} title="${escapeHtml(it.tip || '')}">
+                <div class="st-hname">${escapeHtml(it.label)}</div>
+                <div class="st-htrack"><div class="st-hfill" style="width:${Math.max(1, it.value / max * 100).toFixed(1)}%;background:${color || 'var(--mod)'}"></div></div>
+                <div class="st-hval">${it.text != null ? it.text : nf(it.value)}</div></div>`).join('');
+        }
+        const stCard = (title, icon, body, extra) => `<div class="panel p-5 st-card"><div class="flex items-center justify-between gap-3 mb-4"><div class="text-[15px] font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="${icon}" class="w-4 h-4 text-indigo-600"></i>${title}</div>${extra || ''}</div>${body}</div>`;
+
+        // Dönem içindeki seriyi gün / hafta / ay olarak böl
+        function stSeries(rows, from, to, force) {
+            const len = stDiff(from, to) + 1;
+            const unit = force || (len <= 62 ? 'day' : len <= 400 ? 'week' : 'month');
+            const keyOf = iso => unit === 'day' ? iso : unit === 'week' ? stAdd(iso, -stWd(iso)) : iso.slice(0, 7);
+            const buckets = new Map();
+            let cur = keyOf(from);
+            const endKey = keyOf(to);
+            for (let guard = 0; guard < 2000; guard++) {
+                buckets.set(cur, { kap: 0, kg: 0, trips: new Set() });
+                if (cur >= endKey) break;
+                cur = unit === 'day' ? stAdd(cur, 1) : unit === 'week' ? stAdd(cur, 7) : (() => { const d = stD(cur + '-01'); d.setUTCMonth(d.getUTCMonth() + 1); return stIso(d).slice(0, 7); })();
+            }
+            rows.forEach(r => { const b = buckets.get(keyOf(r.d)); if (b) { b.kap += r.kap; b.kg += r.kg; b.trips.add(stTripKey(r)); } });
+            const label = k => unit === 'day' ? stShort(k) : unit === 'week' ? stShort(k) : ST_MON[Number(k.slice(5)) - 1] + ' ' + k.slice(2, 4);
+            const items = [...buckets.entries()].map(([k, b]) => ({
+                key: k, label: label(k), value: b.kap, kg: b.kg, trips: b.trips.size,
+                hi: unit === 'day' && stWd(k) >= 5 ? '#a5b4fc' : '',
+                tip: `${unit === 'day' ? stTr(k) + ' ' + ST_WD[stWd(k)] : unit === 'week' ? stTr(k) + ' haftası' : label(k)}: ${nf(b.kap)} kap · ${ton(b.kg)} ton · ${b.trips.size} sefer`
+            }));
+            return { unit, items };
+        }
+
+        // ---------- Ana çizim ----------
+        function stRender() {
+            if (!M6.wb) return;
+            const data = stData(), P = stPeriod();
+            ST.period = P;
+            document.getElementById('stats-presets').innerHTML = ST_PRESETS.map(([id, lb]) => `<button type="button" class="m6-tab ${ST.preset === id ? 'is-on' : ''}" onclick="ST.preset='${id}'; stRender()">${lb}</button>`).join('');
+            document.getElementById('stats-from').value = P.from; document.getElementById('stats-to').value = P.to;
+            const rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
+            const B = P.prev ? stAgg(stIn(data.rows, P.prev.from, P.prev.to)) : null;
+            const prevTxt = P.prev ? `önceki dönem (${stShort(P.prev.from)}–${stShort(P.prev.to)})` : '';
+            const H = [];
+
+            // Başlık (çıktıda da görünür)
+            H.push(`<div class="flex flex-wrap items-end justify-between gap-2"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Sevk istatistikleri</div><div class="text-2xl font-black text-slate-900">${stTr(P.from)}${P.from !== P.to ? ' – ' + stTr(P.to) : ''}</div></div>
+                <div class="text-xs font-semibold text-slate-500 text-right">${escapeHtml(M6.srcName)} · ${nf(data.total)} sevk satırı okundu${data.bad ? ` · ${nf(data.bad)} satırın sevk tarihi yok/okunamadı, hesaba katılmadı` : ''}<br>Karşılaştırma: ${prevTxt || '—'}</div></div>`);
+
+            if (!rows.length) H.push(`<div class="panel p-8 text-center text-slate-500 font-semibold">Bu dönemde sevk yok. Başka bir dönem seçin.</div>`);
+
+            // KPI
+            const perDay = A.days ? A.kap / A.days : 0, perDayB = B && B.days ? B.kap / B.days : null;
+            H.push(`<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
+                ${stKpi('package', 'Sevk edilen kap', nf(A.kap), B ? `önceki ${nf(B.kap)}` : '', B && stDelta(A.kap, B.kap))}
+                ${stKpi('weight', 'Toplam ağırlık', ton(A.kg) + ' ton', B ? `önceki ${ton(B.kg)}` : '', B && stDelta(A.kg, B.kg))}
+                ${stKpi('truck', 'Sefer (araç·gün)', nf(A.trips), A.trips ? `sefer başı ${nf(A.kap / A.trips)} kap` : '', B && stDelta(A.trips, B.trips))}
+                ${stKpi('users', 'Müşteri', nf(A.cust), B ? `önceki ${nf(B.cust)}` : '', B && stDelta(A.cust, B.cust))}
+                ${stKpi('calendar-days', 'Sevk günü ortalaması', nf(perDay) + ' kap', `${A.days} gün sevk yapıldı`, B && stDelta(perDay, perDayB))}
+                ${stKpi('hourglass', 'Ort. bekleme', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'liste tarihinden sevke', B && stDelta(A.wait, B.wait, true))}
+            </div>`);
+
+            if (rows.length) {
+                // Zaman serisi
+                const S = stSeries(rows, P.from, P.to);
+                const nz = S.items.filter(i => i.value);
+                const avg = nz.length ? nz.reduce((s, i) => s + i.value, 0) / nz.length : 0;
+                const best = nz.slice().sort((a, b) => b.value - a.value)[0];
+                const unitTr = { day: 'Günlük', week: 'Haftalık', month: 'Aylık' }[S.unit];
+                H.push(stCard(`${unitTr} sevk (kap)`, 'bar-chart-3', stBars(S.items, { avg, h: 240 }),
+                    `<div class="text-xs font-semibold text-slate-500">${best ? `En yoğun: <b class="text-slate-800">${escapeHtml(S.unit === 'day' ? stTr(best.key) : best.label)}</b> · ${nf(best.value)} kap` : ''}${S.unit === 'day' ? ' · <span class="inline-block w-2.5 h-2.5 rounded-sm align-middle" style="background:#a5b4fc"></span> hafta sonu' : ''}</div>`));
+
+                // Haftanın günleri + bekleme dağılımı
+                const wdKap = Array(7).fill(0), wdDays = Array(7).fill(null).map(() => new Set());
+                rows.forEach(r => { const w = stWd(r.d); wdKap[w] += r.kap; wdDays[w].add(r.d); });
+                const wdItems = ST_WD.map((l, i) => ({ label: l, value: wdDays[i].size ? Math.round(wdKap[i] / wdDays[i].size) : 0, tip: `${l}: ortalama ${nf(wdDays[i].size ? wdKap[i] / wdDays[i].size : 0)} kap (${wdDays[i].size} gün)` }));
+                const wb = [['Aynı gün', w => w === 0], ['1 gün', w => w === 1], ['2 gün', w => w === 2], ['3–5 gün', w => w >= 3 && w <= 5], ['6–10 gün', w => w >= 6 && w <= 10], ['10+ gün', w => w > 10]];
+                const withW = rows.filter(r => r.wait != null), wTot = withW.reduce((s, r) => s + r.kap, 0) || 1;
+                const waitItems = wb.map(([l, f], i) => { const k = withW.filter(r => f(r.wait)).reduce((s, r) => s + r.kap, 0); return { label: l, value: k, text: `${nf(k)} kap · %${nf(k / wTot * 100)}` }; });
+                const waitColors = ['#10b981', '#22c55e', '#84cc16', '#f59e0b', '#f97316', '#ef4444'];
+                H.push(`<div class="grid lg:grid-cols-2 gap-5">
+                    ${stCard('Haftanın günleri (ortalama kap)', 'calendar-range', stBars(wdItems, { h: 200 }))}
+                    ${stCard('Listeden sevke geçen süre', 'hourglass', `<div class="space-y-2">${waitItems.map((it, i) => stHBars([it], waitColors[i])).join('')}</div><div class="text-xs text-slate-500 mt-3">Kap bazında. Liste tarihi okunamayan ${nf(rows.length - withW.length)} satır hariç.</div>`)}
+                </div>`);
+
+                // Müşteriler
+                const cm = new Map();
+                rows.forEach(r => { let c = cm.get(r.name); if (!c) cm.set(r.name, c = { name: r.name, city: r.city, kap: 0, kg: 0, trips: new Set(), wS: 0, wK: 0, last: '' }); c.kap += r.kap; c.kg += r.kg; c.trips.add(stTripKey(r)); if (r.wait != null) { c.wS += r.wait * r.kap; c.wK += r.kap; } if (r.d > c.last) c.last = r.d; });
+                const custs = [...cm.values()].sort((a, b) => b.kap - a.kap);
+                ST.custList = custs.map(c => c.name);
+                const showAll = !!ST.allCust, q = m6Norm(ST.custQ || '');
+                const custShown = custs.map((c, i) => [c, i]).filter(([c]) => !q || m6Norm(c.name).includes(q) || m6Norm(c.city).includes(q)).slice(0, showAll || q ? 1000 : 15);
+                const cmax = custs.length ? custs[0].kap : 1;
+                const custTable = `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>#</th><th>Müşteri</th><th>Şehir</th><th class="text-right">Kap</th><th style="width:22%"></th><th class="text-right">Pay</th><th class="text-right">Ton</th><th class="text-right">Sefer</th><th class="text-right">Ort. bekleme</th><th class="text-right">Son sevk</th></tr></thead><tbody>
+                    ${custShown.map(([c, i]) => `<tr onclick="stCust(${i})" title="Detay için tıklayın"><td class="text-slate-400">${i + 1}</td><td class="font-bold text-slate-900">${escapeHtml(c.name)}</td><td>${escapeHtml(c.city)}</td><td class="text-right font-extrabold">${nf(c.kap)}</td><td><div class="st-htrack"><div class="st-hfill" style="width:${(c.kap / cmax * 100).toFixed(1)}%"></div></div></td><td class="text-right">%${nf(c.kap / (A.kap || 1) * 100, 1)}</td><td class="text-right">${ton(c.kg)}</td><td class="text-right">${c.trips.size}</td><td class="text-right">${c.wK ? nf(c.wS / c.wK, 1) + ' g' : '—'}</td><td class="text-right">${stShort(c.last)}</td></tr>`).join('')}
+                    </tbody></table></div>`;
+                const top5 = custs.slice(0, 5).reduce((s, c) => s + c.kap, 0);
+                H.push(stCard(`Müşteriler <span class="text-slate-400 font-bold text-sm">(${custs.length})</span>`, 'users', custTable + `<div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs font-semibold text-slate-500 no-print"><span>İlk 5 müşteri toplam kapın %${nf(top5 / (A.kap || 1) * 100)}'i. Satıra tıklayınca müşteri detayı açılır.</span>${!q && custs.length > 15 ? `<button type="button" class="m6-match" onclick="ST.allCust=!ST.allCust; stRender()">${showAll ? 'İlk 15' : `Tümünü göster (${custs.length})`}</button>` : ''}</div>`,
+                    `<input type="search" placeholder="Müşteri / şehir ara…" value="${escapeHtml(ST.custQ || '')}" oninput="ST.custQ=this.value; clearTimeout(ST.qT); ST.qT=setTimeout(()=>{stRender(); const e=document.getElementById('stats-custQ'); if(e){e.focus(); e.setSelectionRange(e.value.length,e.value.length);}},250)" id="stats-custQ" class="no-print px-3 py-1.5 border border-slate-300 rounded-xl text-sm font-semibold w-56">`));
+
+                // Şehirler + araçlar
+                const cityM = new Map();
+                rows.forEach(r => { let c = cityM.get(r.city); if (!c) cityM.set(r.city, c = { kap: 0, kg: 0, cust: new Set() }); c.kap += r.kap; c.kg += r.kg; c.cust.add(r.name); });
+                const cities = [...cityM.entries()].sort((a, b) => b[1].kap - a[1].kap);
+                const cityItems = cities.slice(0, 15).map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} · %${nf(c.kap / (A.kap || 1) * 100)}`, tip: `${n}: ${nf(c.kap)} kap · ${ton(c.kg)} ton · ${c.cust.size} müşteri` }));
+                const vm = new Map();
+                rows.forEach(r => { const k = r.plate || 'Randevu / plakasız'; let v = vm.get(k); if (!v) vm.set(k, v = { kap: 0, kg: 0, trips: new Set(), last: '', cust: new Set() }); v.kap += r.kap; v.kg += r.kg; v.trips.add(stTripKey(r)); v.cust.add(r.name); if (r.d > v.last) v.last = r.d; });
+                const veh = [...vm.entries()].sort((a, b) => b[1].trips.size - a[1].trips.size || b[1].kap - a[1].kap);
+                const vehTable = `<div class="overflow-x-auto max-h-[460px] overflow-y-auto"><table class="st-table"><thead><tr><th>Plaka</th><th class="text-right">Sefer</th><th class="text-right">Kap</th><th class="text-right">Kap/sefer</th><th class="text-right">Ton/sefer</th><th class="text-right">Müşteri</th><th class="text-right">Son</th></tr></thead><tbody>
+                    ${veh.slice(0, ST.allVeh ? 1000 : 15).map(([p, v]) => `<tr><td class="font-bold ${p.startsWith('Randevu') ? 'text-amber-700' : 'text-slate-900'}">${escapeHtml(p)}</td><td class="text-right font-extrabold">${v.trips.size}</td><td class="text-right">${nf(v.kap)}</td><td class="text-right">${nf(v.kap / v.trips.size)}</td><td class="text-right">${ton(v.kg / v.trips.size)}</td><td class="text-right">${v.cust.size}</td><td class="text-right">${stShort(v.last)}</td></tr>`).join('')}
+                    </tbody></table></div>${veh.length > 15 ? `<div class="mt-3 no-print"><button type="button" class="m6-match" onclick="ST.allVeh=!ST.allVeh; stRender()">${ST.allVeh ? 'İlk 15' : `Tümünü göster (${veh.length})`}</button></div>` : ''}`;
+                H.push(`<div class="grid lg:grid-cols-2 gap-5">
+                    ${stCard(`Şehirler <span class="text-slate-400 font-bold text-sm">(${cities.length})</span>`, 'map-pin', `<div class="space-y-2">${stHBars(cityItems, '#6366f1')}</div>`)}
+                    ${stCard(`Araçlar <span class="text-slate-400 font-bold text-sm">(${veh.length})</span>`, 'truck', vehTable)}
+                </div>`);
+            }
+
+            // Hazırda bekleyen (bugünkü durum)
+            H.push(stWaitingCard());
+
+            // Son 12 ay
+            const t = m6TodayIso(), m0 = (() => { const d = stD(t.slice(0, 7) + '-01'); d.setUTCMonth(d.getUTCMonth() - 11); return stIso(d); })();
+            const S12 = stSeries(stIn(data.rows, m0, t), m0, t.slice(0, 7) + '-28', 'month');
+            const mItems = S12.items.slice(-12).map(i => ({ ...i, label: i.label, tip: `${i.label}: ${nf(i.value)} kap · ${ton(i.kg)} ton · ${i.trips} sefer` }));
+            H.push(stCard('Son 12 ay (kap)', 'trending-up', stBars(mItems, { h: 220 }) + `<div class="grid grid-cols-6 md:grid-cols-12 gap-1 mt-2 text-[11px] text-center text-slate-500 font-semibold">${mItems.map(i => `<div>${i.trips} sefer<br>${ton(i.kg)} t</div>`).join('')}</div>`));
+
+            document.getElementById('stats-body').innerHTML = H.join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function stWaitingCard() {
+            const t = m6TodayIso(), lists = m6ParseHazir(), blocks = m6ActiveBlockMap();
+            const buckets = [['Bugünkü liste', a => a <= 0, '#10b981'], ['1 gün', a => a === 1, '#84cc16'], ['2–3 gün', a => a >= 2 && a <= 3, '#f59e0b'], ['4+ gün', a => a >= 4, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
+            const all = [], perList = [];
+            lists.forEach(l => {
+                const ld = stParseTr(l.name), age = ld ? stDiff(ld, t) : null;
+                const k = l.rows.reduce((s, r) => s + r.kap, 0);
+                if (k) perList.push({ name: l.name, age, kap: k });
+                l.rows.forEach(r => all.push({ ...r, age }));
+            });
+            const tot = all.reduce((s, r) => s + r.kap, 0);
+            if (!tot) return stCard('Şu an hazırda bekleyen', 'package-open', '<div class="text-sm text-slate-500 font-semibold">Hazır sayfasında bekleyen yük yok.</div>');
+            const bItems = buckets.map(([l, f, c]) => ({ l, c, k: all.filter(r => f(r.age)).reduce((s, r) => s + r.kap, 0) })).filter(b => b.k);
+            const stack = `<div class="st-stack">${bItems.map(b => `<div style="width:${(b.k / tot * 100).toFixed(2)}%;background:${b.c}" title="${b.l}: ${nf(b.k)} kap"></div>`).join('')}</div>
+                <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-xs font-bold text-slate-600">${bItems.map(b => `<span><span class="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style="background:${b.c}"></span>${b.l}: ${nf(b.k)} kap</span>`).join('')}</div>`;
+            const randevu = all.filter(r => /^randevu/i.test(r.arac || '')).reduce((s, r) => s + r.kap, 0);
+            const plated = all.filter(r => r.arac && !M6_PLAIN.test(m6Norm(r.arac))).reduce((s, r) => s + r.kap, 0);
+            const blocked = all.filter(r => blocks.has(m6Norm(r.name))).reduce((s, r) => s + r.kap, 0);
+            const cm = new Map(); all.forEach(r => { let c = cm.get(r.name); if (!c) cm.set(r.name, c = { kap: 0, age: -1 }); c.kap += r.kap; if (r.age != null && r.age > c.age) c.age = r.age; });
+            const topC = [...cm.entries()].sort((a, b) => b[1].kap - a[1].kap).slice(0, 8);
+            const oldest = perList.filter(l => l.age != null).sort((a, b) => b.age - a.age).slice(0, 6);
+            return stCard(`Şu an hazırda bekleyen <span class="text-slate-400 font-bold text-sm">(${nf(tot)} kap)</span>`, 'package-open', `
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+                    ${stKpi('package', 'Bekleyen', nf(tot) + ' kap', `${perList.length} liste`)}
+                    ${stKpi('truck', 'Plakası belli', nf(plated) + ' kap', `%${nf(plated / tot * 100)}`)}
+                    ${stKpi('calendar-check', 'Randevulu', nf(randevu) + ' kap', `%${nf(randevu / tot * 100)}`)}
+                    ${stKpi('shield-ban', 'Blokeli müşteri', nf(blocked) + ' kap', `${blocks.size} bloke`)}
+                </div>
+                ${stack}
+                <div class="grid lg:grid-cols-2 gap-5 mt-5">
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${c.age} gün` : ''}` })), '#f59e0b')}</div></div>
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : l.age + ' gün'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
+                </div>`);
+        }
+
+        // ---------- Müşteri detayı ----------
+        function stCust(i) {
+            const name = ST.custList[i]; if (!name) return;
+            const data = stData(), P = ST.period, key = m6Norm(name);
+            const all = data.rows.filter(r => m6Norm(r.name) === key), inP = stIn(all, P.from, P.to);
+            const A = stAgg(all), Ap = stAgg(inP);
+            const t = m6TodayIso(), m0 = (() => { const d = stD(t.slice(0, 7) + '-01'); d.setUTCMonth(d.getUTCMonth() - 11); return stIso(d); })();
+            const S = stSeries(stIn(all, m0, t), m0, t.slice(0, 7) + '-28', 'month');
+            const waiting = m6ParseHazir().flatMap(l => l.rows.map(r => ({ ...r, list: l.name }))).filter(r => m6Norm(r.name) === key);
+            const wk = waiting.reduce((s, r) => s + r.kap, 0);
+            const block = m6ActiveBlockMap().get(key);
+            const vehicles = new Map(); all.forEach(r => { const k = r.plate || 'Randevu'; vehicles.set(k, (vehicles.get(k) || 0) + 1); });
+            const lastM = new Map(); all.forEach(r => { const k = r.d + '|' + (r.plate || 'Randevu'); let g = lastM.get(k); if (!g) lastM.set(k, g = { d: r.d, plate: r.plate || 'Randevu', kap: 0, n: 0, wait: r.wait }); g.kap += r.kap; g.n++; });
+            const last = [...lastM.values()].slice(-12).reverse();
+            document.getElementById('stats-custBody').innerHTML = `
+                <div class="flex items-start justify-between gap-3"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Müşteri</div><div class="text-xl font-black text-slate-900">${escapeHtml(name)}</div><div class="text-sm font-semibold text-slate-500">${escapeHtml(all[0] ? all[0].city : '')}${block ? ` · <span class="text-red-700">⛔ ${escapeHtml(m6BlockLabel(block))}${block.note ? ' — ' + escapeHtml(block.note) : ''}</span>` : ''}</div></div>
+                <button type="button" class="btn-soft" onclick="document.getElementById('stats-custPanel').classList.add('hidden')">Kapat</button></div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+                    ${stKpi('package', 'Seçili dönem', nf(Ap.kap) + ' kap', `${Ap.trips} sefer`)}
+                    ${stKpi('archive', 'Tüm kayıt', nf(A.kap) + ' kap', `${stShort(all[0] ? all[0].d : t)}'den beri`)}
+                    ${stKpi('hourglass', 'Ort. bekleme', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'tüm kayıt')}
+                    ${stKpi('clock', 'Son sevk', all.length ? stTr(all[all.length - 1].d) : '—', all.length ? stDiff(all[all.length - 1].d, t) + ' gün önce' : '')}
+                    ${stKpi('package-open', 'Şu an bekleyen', nf(wk) + ' kap', waiting.length ? [...new Set(waiting.map(r => r.list))].join(', ') : 'yok')}
+                </div>
+                ${stCard('Son 12 ay', 'trending-up', stBars(S.items.slice(-12), { h: 170 }))}
+                <div class="grid md:grid-cols-2 gap-4">
+                    ${stCard('Son sevkler', 'list', `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>Tarih</th><th>Plaka</th><th class="text-right">Kap</th><th class="text-right">Satır</th><th class="text-right">Bekleme</th></tr></thead><tbody>${last.map(r => `<tr><td>${stTr(r.d)}</td><td>${escapeHtml(r.plate)}</td><td class="text-right font-bold">${nf(r.kap)}</td><td class="text-right">${r.n}</td><td class="text-right">${r.wait != null ? r.wait + ' g' : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
+                    ${stCard('Taşıyan araçlar (satır)', 'truck', `<div class="space-y-2">${stHBars([...vehicles.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([p, n]) => ({ label: p, value: n })))}</div>`)}
+                </div>`;
+            document.getElementById('stats-custPanel').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('stats-custPanel'); if (p) p.classList.add('hidden'); } });
+
+        // ---------- Çıktılar ----------
+        function stPrint() {
+            if (!M6.wb) return;
+            document.getElementById('stats-custPanel').classList.add('hidden');
+            runPrint('printing-stats', 'size: A4 landscape; margin: 9mm; ' + PAGE_NO_CSS, 'stats-none');
+        }
+        async function stExcel() {
+            if (!M6.wb) return;
+            const data = stData(), P = ST.period || stPeriod(), rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
+            const wb = new ExcelJS.Workbook();
+            const head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } } };
+            const add = (name, cols, data) => {
+                const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, headerFooter: { oddFooter: '&CSayfa &P / &N' } });
+                ws.columns = cols.map(([h, w, fmt]) => ({ header: h, width: w, style: fmt ? { numFmt: fmt } : {} }));
+                data.forEach(r => ws.addRow(r));
+                ws.getRow(1).eachCell(c => { c.font = head.font; c.fill = head.fill; });
+                ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
+                return ws;
+            };
+            add('Özet', [['Gösterge', 34], ['Değer', 22]], [
+                ['Dönem', `${stTr(P.from)} – ${stTr(P.to)}`], ['Kaynak dosya', M6.srcName],
+                ['Sevk edilen kap', A.kap], ['Toplam ağırlık (ton)', Math.round(A.kg / 100) / 10], ['Sefer (araç·gün)', A.trips],
+                ['Müşteri sayısı', A.cust], ['Sevk yapılan gün', A.days], ['Sevk günü ortalaması (kap)', A.days ? Math.round(A.kap / A.days) : 0],
+                ['Ortalama bekleme (gün, kap ağırlıklı)', A.wait != null ? Math.round(A.wait * 10) / 10 : '—']]);
+            const S = stSeries(rows, P.from, P.to);
+            add({ day: 'Günlük', week: 'Haftalık', month: 'Aylık' }[S.unit], [['Dönem', 16], ['Kap', 10], ['Ton', 10, '0.0'], ['Sefer', 10]], S.items.map(i => [S.unit === 'month' ? i.label : stTr(i.key), i.value, i.kg / 1000, i.trips]));
+            const group = (keyFn) => { const m = new Map(); rows.forEach(r => { const k = keyFn(r); let g = m.get(k); if (!g) m.set(k, g = { kap: 0, kg: 0, trips: new Set(), wS: 0, wK: 0, last: '', city: r.city, cust: new Set() }); g.kap += r.kap; g.kg += r.kg; g.trips.add(stTripKey(r)); g.cust.add(r.name); if (r.wait != null) { g.wS += r.wait * r.kap; g.wK += r.kap; } if (r.d > g.last) g.last = r.d; }); return [...m.entries()].sort((a, b) => b[1].kap - a[1].kap); };
+            add('Müşteriler', [['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Pay %', 9, '0.0'], ['Ton', 9, '0.0'], ['Sefer', 8], ['Ort. bekleme (gün)', 18, '0.0'], ['Son sevk', 12]],
+                group(r => r.name).map(([n, g]) => [n, g.city, g.kap, g.kap / (A.kap || 1) * 100, g.kg / 1000, g.trips.size, g.wK ? g.wS / g.wK : null, stTr(g.last)]));
+            add('Şehirler', [['Şehir', 18], ['Kap', 9], ['Pay %', 9, '0.0'], ['Ton', 9, '0.0'], ['Müşteri', 9]],
+                group(r => r.city).map(([n, g]) => [n, g.kap, g.kap / (A.kap || 1) * 100, g.kg / 1000, g.cust.size]));
+            add('Araçlar', [['Plaka', 26], ['Sefer', 8], ['Kap', 9], ['Kap/sefer', 10, '0'], ['Ton/sefer', 10, '0.0'], ['Müşteri', 9], ['Son sevk', 12]],
+                group(r => r.plate || 'Randevu / plakasız').sort((a, b) => b[1].trips.size - a[1].trips.size).map(([n, g]) => [n, g.trips.size, g.kap, g.kap / g.trips.size, g.kg / 1000 / g.trips.size, g.cust.size, stTr(g.last)]));
+            const t = m6TodayIso();
+            add('Hazırda bekleyen', [['Liste', 18], ['Liste yaşı (gün)', 14], ['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Araç bilgisi', 20]],
+                m6ParseHazir().flatMap(l => { const ld = stParseTr(l.name); return l.rows.map(r => [l.name, ld ? stDiff(ld, t) : null, r.name, r.city, r.kap, r.arac]); }));
+            const buf = await wb.xlsx.writeBuffer();
+            await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `İSTATİSTİK ${stTr(P.from)}-${stTr(P.to)}.xlsx`);
+        }
+    </script>
 </body>
 </html>
