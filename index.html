@@ -1591,6 +1591,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <table class="faq">
     <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
     <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
+    <tr><td>Arkalı önlü basınca irsaliyeler birbirinin arkasına düşüyor</td><td>Modül 05'te <b>Arkalı önlü</b> kutucuğunu işaretleyin; her nüsha ve irsaliye yeni kâğıdın önünden başlar. Seçim hatırlanır.</td></tr>
     <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
     <tr><td>Dosya yanlış kutuya yüklendi</td><td>Doğru kutunun üzerine dosyayı tekrar sürükleyin veya kutuya tıklayıp seçin. İsimde "güncel", "sevk", "takip", "stok" gibi kelimeler olması otomatik tanımayı kolaylaştırır.</td></tr>
@@ -2310,6 +2311,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             <label class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-white/10 rounded-lg text-[11px] font-semibold" title="1: irsaliye tam basılır. 2 ve üzeri: her irsaliyenin önce yalnızca 1. sayfası, ardından kalan nüshalar tam basılır. Yazdırma penceresinde kopya sayısını 1 bırakın.">
                                 <span>Nüsha</span>
                                 <input type="number" id="app4-copyCount" min="1" max="10" value="3" oninput="onApp4CopyCountChange()" class="w-12 px-1.5 py-0.5 rounded-md text-center font-black text-rose-700 bg-white outline-none focus:ring-2 focus:ring-rose-400">
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-[11px] font-semibold cursor-pointer select-none" title="Yazıcıda arkalı önlü basacaksanız işaretleyin: gereken yerlere boş sayfa eklenir, her nüsha ve her irsaliye yeni bir kâğıdın önünden başlar. Son seçim hatırlanır.">
+                                <input type="checkbox" id="app4-duplexToggle" onchange="onApp4DuplexToggle()" class="w-3.5 h-3.5 accent-rose-500 rounded">
+                                <span>Arkalı önlü</span>
                             </label>
                             <button type="button" onclick="printApp4PreviewPdf()" class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 rounded-lg text-[11px] font-bold text-white"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Yazdır</button>
                             <button type="button" onclick="openApp4PdfPreviewInNewTab()" class="px-2.5 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-[11px] font-semibold">Yeni Sekmede Aç</button>
@@ -5539,6 +5544,18 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return Math.min(10, Math.max(1, parseInt(el && el.value, 10) || 3));
         }
 
+        // Arkalı önlü: son seçim bu bilgisayarda hatırlanır
+        const APP4_DUPLEX_KEY = 'zfOptiDockDuplex';
+        function getApp4Duplex() { const el = document.getElementById('app4-duplexToggle'); return !!(el && el.checked); }
+        function onApp4DuplexToggle() {
+            try { localStorage.setItem(APP4_DUPLEX_KEY, getApp4Duplex() ? '1' : '0'); } catch (e) {}
+            scheduleApp4PdfPreviewRefresh();
+        }
+        (function initApp4Duplex() {
+            const el = document.getElementById('app4-duplexToggle');
+            try { if (el) el.checked = localStorage.getItem(APP4_DUPLEX_KEY) === '1'; } catch (e) {}
+        })();
+
         function onApp4CopyCountChange() {
             scheduleApp4PdfPreviewRefresh();
         }
@@ -5591,7 +5608,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             });
         }
 
-        async function buildApp4MergedPdf(matchedDocs, withKap, copies = getApp4CopyCount()) {
+        async function buildApp4MergedPdf(matchedDocs, withKap, copies = getApp4CopyCount(), duplex = getApp4Duplex()) {
             if (typeof PDFLib === 'undefined') throw new Error('PDF kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edip sayfayı yenileyin.');
             const mergedPdf = await PDFLib.PDFDocument.create();
             const font = withKap ? await mergedPdf.embedFont(PDFLib.StandardFonts.HelveticaBold) : null;
@@ -5609,6 +5626,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             if (withKap) drawApp4KapStamp(page, font, item.kap);
                             mergedPdf.addPage(page);
                         });
+                        // Arkalı önlü: nüsha tek sayıda sayfayla bittiyse boş sayfa ekle → sonraki nüsha yeni kâğıdın önünden başlar
+                        if (duplex && mergedPdf.getPageCount() % 2 === 1) {
+                            const last = mergedPdf.getPage(mergedPdf.getPageCount() - 1);
+                            const { width, height } = last.getSize();
+                            mergedPdf.addPage([width, height]);
+                        }
                     }
                     okDocs++;
                 } catch (err) {
@@ -5901,7 +5924,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const selectedPlate = document.getElementById('app4-plateSelect').value;
                 const platePrefix = selectedPlate ? `[${selectedPlate}] ` : '';
                 const copies = getApp4CopyCount();
-                const kapInfo = (withKap ? 'KAP damgalı' : 'KAP damgasız') + (copies > 1 ? `, ${copies} nüsha` : '');
+                const kapInfo = (withKap ? 'KAP damgalı' : 'KAP damgasız') + (copies > 1 ? `, ${copies} nüsha` : '') + (getApp4Duplex() ? ', arkalı önlü (boş sayfalar eklendi)' : '');
                 const failInfo = result.failed.length ? ` — ${result.failed.length} PDF açılamadı` : '';
                 if (title) title.textContent = `${platePrefix}Birleşik İrsaliye Önizleme (${result.docCount} Belge / ${result.pageCount} Sayfa, ${kapInfo})${failInfo}`;
 
