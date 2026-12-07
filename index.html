@@ -688,6 +688,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .m6-car.t-plate .tile { background: #ecfeff; color: #0891b2; }
         .m6-car.t-randevu .tile { background: #fef3c7; color: #b45309; }
         .m6-car.t-wait .tile { background: #f1f5f9; color: #64748b; }
+        .m6-car.is-blocked { border-left-color: #dc2626 !important; background: #fff7f7; }
+        .m6-block { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; border-radius: 999px; padding: 4px 6px 4px 10px; }
+        .m6-block button { width: 20px; height: 20px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: #991b1b; }
+        .m6-block button:hover { background: #fecaca; }
+        .m6-match { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; cursor: pointer; }
+        .m6-match.on { border-color: #dc2626; background: #fee2e2; color: #991b1b; }
+        tr.m6-row-blocked td { background: #fff1f2 !important; }
         .m6-plate { display: inline-block; font-size: 17px; font-weight: 900; letter-spacing: .06em; color: #0f172a; background: #fff; border: 2px solid #0f172a; border-radius: 6px; padding: 1px 10px; box-shadow: inset 6px 0 0 #1d4ed8; padding-left: 14px; }
         .m6-badge { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 999px; }
         .m6-pill { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #334155; background: #f1f5f9; border-radius: 8px; padding: 3px 8px; }
@@ -841,7 +848,33 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <button type="button" class="btn-soft" style="border-top-right-radius:0;border-bottom-right-radius:0" onclick="m6Mail()" title="SEVK GÜNCEL ekli Outlook taslağı hazırlar"><i data-lucide="mail" class="w-4 h-4"></i> Mail hazırla</button>
                         <button type="button" class="btn-soft" style="border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding-left:10px;padding-right:10px" onclick="m6ToggleMailPanel()" title="Alıcıları düzenle"><i data-lucide="settings-2" class="w-4 h-4"></i></button>
                     </div>
+                    <button type="button" class="btn-soft" style="color:#b91c1c;border-color:#fecaca" onclick="m6ToggleBlock()" title="Müşteriden gelen 'şu tarihe kadar gönderme' notunu girin"><i data-lucide="shield-ban" class="w-4 h-4"></i> Bloke<span id="m6-blockCount"></span></button>
                     <button type="button" class="btn-mod" onclick="m6ToggleAdd()"><i data-lucide="list-plus" class="w-4 h-4"></i> Günün listesini ekle</button>
+                </div>
+
+                <div id="m6-blockStripMain" class="hidden flex flex-wrap items-center gap-2"></div>
+                <div id="m6-blockPanel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) m6ToggleBlock()">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 space-y-3 border border-red-200">
+                    <div class="text-sm font-bold text-slate-800 flex items-center gap-2"><i data-lucide="shield-ban" class="w-4 h-4 text-red-600"></i> Müşteri blokesi <span class="text-xs font-semibold text-slate-500">— müşteri adının bir kısmını yazın (ör. "hıdır"); program müşteriyi bulur.</span></div>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div class="flex-1 min-w-[220px]">
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Müşteri / not</label>
+                            <input type="text" id="m6-blockText" oninput="m6BlockSuggest()" placeholder="ör. hıdır 12 aralığa kadar gönderme" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Bu tarihe kadar</label>
+                            <input type="date" id="m6-blockDate" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white">
+                        </div>
+                        <button type="button" class="btn-mod" style="--mod:#dc2626" onclick="m6AddBlock()"><i data-lucide="shield-ban" class="w-4 h-4"></i> Bloke koy</button>
+                    </div>
+                    <div id="m6-blockMatches" class="flex flex-wrap gap-2"></div>
+                    <div class="text-xs text-slate-500">Tarih boşsa siz kaldırana kadar bloke kalır. Yazdığınız tarih metinde geçiyorsa ("12 aralık", "12.12") kendiliğinden doldurulur.</div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-xs font-bold text-slate-600 mb-2">Aktif blokeler</div>
+                        <div id="m6-blockStrip" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div class="flex justify-end"><button type="button" class="btn-soft" onclick="m6ToggleBlock()">Kapat</button></div>
+                </div>
                 </div>
 
                 <div id="m6-mailPanel" class="hidden panel p-4 space-y-3">
@@ -1572,6 +1605,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <li>Gün sonunda <b>Mail hazırla</b>: Outlook'ta alıcıları, özeti ve Sevk Güncel eki hazır taslak açılır; <b>Gönder</b>'e basın.</li>
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
+  <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> "hıdır 12 aralığa kadar gönderme" gibi yazın; müşteri ve tarih bulunur. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -4180,6 +4214,107 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const ceIs = (item, f) => !!(item._ed && item._ed.has(f));
         const ceNum = v => { const n = parseNumberLoose(v); return isNaN(n) ? 0 : n; };
 
+        // ---------- Müşteri blokesi ("şu tarihe kadar gönderme") ----------
+        // Sevk Güncel içinde gizli "OPTIDOCK_BLOKE" sayfasında tutulur: dosyayla birlikte gider, Geri al ile geri alınır.
+        // Sütunlar: A Müşteri (Ship to Name), B Bu tarihe kadar (boş = süresiz), C Not, D Eklenme
+        const M6_BLOCK_SHEET = 'OPTIDOCK_BLOKE';
+        function m6BlockWs(create) {
+            let ws = M6.wb.worksheets.find(w => w.name === M6_BLOCK_SHEET);
+            if (!ws && create) {
+                ws = M6.wb.addWorksheet(M6_BLOCK_SHEET, { state: 'hidden' });
+                ws.addRow(['Müşteri', 'Bu tarihe kadar gönderme', 'Not', 'Eklenme']);
+                ws.getRow(1).font = { bold: true };
+                [40, 22, 50, 14].forEach((w, i) => ws.getColumn(i + 1).width = w);
+            }
+            return ws;
+        }
+        const m6DateToIso = d => d instanceof Date ? `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}` : '';
+        // Tüm bloke kayıtları; active: tarihi geçmemiş (ya da süresiz)
+        function m6Blocks() {
+            const ws = M6.wb && m6BlockWs(false); if (!ws) return [];
+            const today = m6TodayIso(), out = [];
+            for (let r = 2; r <= ws.rowCount; r++) {
+                const row = ws.getRow(r), name = m6Text(row.getCell(1).value).trim(); if (!name) continue;
+                const v = row.getCell(2).value, until = v instanceof Date ? m6DateToIso(v) : '';
+                out.push({ r, name, key: m6Norm(name), until, note: m6Text(row.getCell(3).value).trim(), active: !until || until >= today });
+            }
+            return out;
+        }
+        function m6ActiveBlockMap() { const m = new Map(); m6Blocks().filter(b => b.active).forEach(b => m.set(b.key, b)); return m; }
+        const m6BlockLabel = b => b.until ? `${m6IsoToTr(b.until)} tarihine kadar gönderme` : 'Bloke (süresiz)';
+        // Sistemde geçen müşteri adları (Hazır + son sevkler)
+        function m6AllCustomerNames() {
+            const set = new Set();
+            m6ParseHazir().forEach(l => l.rows.forEach(r => r.name && set.add(r.name)));
+            m6AllShipped().slice(-3000).forEach(r => r.name && set.add(r.name));
+            return [...set];
+        }
+        // Metindeki tarihi bul: "12.12", "12.12.2026", "12 aralık"
+        function m6ParseDateInText(t) {
+            const s = String(t).toLocaleLowerCase('tr-TR'), y = new Date().getFullYear();
+            let m = /(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?/.exec(s);
+            if (m) { let yy = m[3] ? Number(m[3]) : y; if (yy < 100) yy += 2000; return `${yy}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; }
+            // ay adının ilk 3 harfi yeter: "12 aralığa", "5 ocakta", "3 şubat"
+            const months = ['oca', 'şub', 'mar', 'nis', 'may', 'haz', 'tem', 'ağu', 'eyl', 'eki', 'kas', 'ara'];
+            m = new RegExp(`(\\d{1,2})\\s*(${months.join('|')})`).exec(s);
+            if (m) { const mo = months.indexOf(m[2]) + 1; let yy = y; const iso = `${yy}-${String(mo).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; if (iso < m6TodayIso()) yy++; return `${yy}-${String(mo).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; }
+            return '';
+        }
+        // Yazılan metindeki kelimelerden müşteri bul ("hıdır" → "HIDIR USTA ...")
+        function m6MatchCustomers(text) {
+            const stop = new Set(['kadar', 'gonderme', 'gondermeyin', 'yollama', 'yollamayin', 'malzeme', 'mal', 'tarihine', 'aralik', 'ocak', 'subat', 'mart', 'nisan', 'mayis', 'haziran', 'temmuz', 'agustos', 'eylul', 'ekim', 'kasim', 'bloke', 'diyor', 'dedi', 'usta', 'ltd', 'sti', 'san', 'tic', 'ile', 've', 'bana', 'kadar']);
+            const words = String(text).split(/\s+/).map(w => m6Norm(w)).filter(w => w.length >= 3 && !/^\d/.test(w) && !stop.has(w));
+            if (!words.length) return [];
+            const names = m6AllCustomerNames();
+            const score = n => { const k = m6Norm(n); return words.filter(w => k.includes(w)).length; };
+            const hits = names.map(n => [n, score(n)]).filter(([, sc]) => sc > 0);
+            const best = Math.max(0, ...hits.map(h => h[1]));
+            return hits.filter(h => h[1] === best).map(h => h[0]).sort((a, b) => a.localeCompare(b, 'tr-TR'));
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('m6-blockPanel'); if (p && !p.classList.contains('hidden')) p.classList.add('hidden'); } });
+        function m6ToggleBlock() {
+            const p = document.getElementById('m6-blockPanel');
+            p.classList.toggle('hidden');
+            if (!p.classList.contains('hidden')) { M6.blockPick = new Set(); m6BlockSuggest(); document.getElementById('m6-blockText').focus(); }
+        }
+        function m6BlockSuggest() {
+            const text = document.getElementById('m6-blockText').value;
+            const d = m6ParseDateInText(text); if (d) document.getElementById('m6-blockDate').value = d;
+            const hits = m6MatchCustomers(text);
+            M6.blockHits = hits;
+            if (!M6.blockPick) M6.blockPick = new Set();
+            [...M6.blockPick].forEach(n => { if (!hits.includes(n)) M6.blockPick.delete(n); });
+            // Aynı firmanın şubeleri de bulunursa (ör. HIDIRUSTA ve HIDIRUSTA - SAMSUN) hepsi seçili gelir; istenmeyen tıklanıp kaldırılır
+            if (hits.length && hits.length <= 6 && text !== M6.blockLastText) hits.forEach(h => M6.blockPick.add(h));
+            M6.blockLastText = text;
+            document.getElementById('m6-blockMatches').innerHTML = !text.trim() ? '' : hits.length
+                ? `<span class="text-xs font-bold text-slate-500 self-center">Bulunan:</span>` + hits.slice(0, 20).map((n, i) => `<button type="button" class="m6-match ${M6.blockPick.has(n) ? 'on' : ''}" onclick="m6BlockTogglePick(${i})">${escapeHtml(n)}</button>`).join('') + (hits.length > 20 ? `<span class="text-xs text-slate-500 self-center">+${hits.length - 20} daha — daha fazla harf yazın</span>` : '')
+                : '<span class="text-xs font-semibold text-amber-700">Bu isimde müşteri bulunamadı.</span>';
+        }
+        function m6BlockTogglePick(i) { const n = M6.blockHits[i]; if (!n) return; M6.blockPick.has(n) ? M6.blockPick.delete(n) : M6.blockPick.add(n); m6BlockSuggest(); }
+        function m6AddBlock() {
+            const names = [...(M6.blockPick || [])];
+            if (!names.length) { notify(M6.blockHits && M6.blockHits.length ? 'Bloke konacak müşteriyi seçin.' : 'Müşteri adını yazın.', 'warning'); return; }
+            const until = document.getElementById('m6-blockDate').value, note = document.getElementById('m6-blockText').value.trim();
+            m6Mutate(`Bloke kondu: ${names.join(', ')}`, () => {
+                const ws = m6BlockWs(true);
+                names.forEach(name => {
+                    let row = null;
+                    for (let r = 2; r <= ws.rowCount; r++) if (m6Norm(m6Text(ws.getRow(r).getCell(1).value)) === m6Norm(name)) { row = ws.getRow(r); break; }
+                    if (!row) row = ws.getRow(ws.rowCount + 1);
+                    row.getCell(1).value = name; row.getCell(2).value = until ? m6IsoToDate(until) : null; row.getCell(2).numFmt = 'dd.mm.yyyy';
+                    row.getCell(3).value = note || null; row.getCell(4).value = m6IsoToDate(m6TodayIso()); row.getCell(4).numFmt = 'dd.mm.yyyy';
+                });
+                document.getElementById('m6-blockText').value = ''; document.getElementById('m6-blockDate').value = ''; M6.blockPick = new Set(); document.getElementById('m6-blockMatches').innerHTML = '';
+                return until ? `${m6IsoToTr(until)} tarihine kadar` : 'süresiz';
+            });
+        }
+        function m6RemoveBlock(r) {
+            const ws = m6BlockWs(false); if (!ws) return;
+            const name = m6Text(ws.getRow(r).getCell(1).value);
+            m6Mutate(`Bloke kaldırıldı: ${name}`, () => { ws.spliceRows(r, 1); });
+        }
+
         // ---------- Liste durumu: Toplanıyor / Hazır ----------
         // Varsayılan: listenin tarihi bugünse "Toplanıyor", daha eskiyse "Hazır". Kullanıcı her an değiştirebilir;
         // seçim bu bilgisayarda (localStorage) liste adına göre saklanır.
@@ -4249,6 +4384,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
                 <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazır, sevk bekleyen:</b> ${sum(oldRows)} kap</li>${sum(newRows) ? `<li><b>Toplanıyor:</b> ${sum(newRows)} kap</li>` : ''}</ul>
                 ${listLines ? `<p><b>Bekleyen listeler</b></p><ul>${listLines}</ul>` : '<p>Bekleyen liste yoktur.</p>'}
+                ${(() => { const bl = [...m6ActiveBlockMap().values()]; if (!bl.length) return ''; return `<p><b>Bloke müşteriler</b></p><ul>${bl.map(b => { const k = rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0); return `<li>${escapeHtml(b.name)}: ${escapeHtml(m6BlockLabel(b))}${k ? ` · ${k} kap bekliyor` : ''}${b.note ? ` — ${escapeHtml(b.note)}` : ''}</li>`; }).join('')}</ul>`; })()}
                 <p>İyi çalışmalar.</p></div>`;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
             const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
@@ -4381,9 +4517,20 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     </div></div>`;
             }).join('') : '<div class="text-sm text-slate-500">Hazır sayfası boş.</div>';
 
+            // Bloke şeridi
+            const blocks = M6.wb ? m6ActiveBlockMap() : new Map();
+            const blockOf = r => blocks.get(m6Norm(r.name));
+            document.getElementById('m6-blockCount').textContent = blocks.size ? ` (${blocks.size})` : '';
+            const chips = [...blocks.values()].map(b => `<span class="m6-block" title="${escapeHtml(b.note || '')}"><i data-lucide="shield-ban" class="w-3.5 h-3.5"></i>${escapeHtml(b.name)} · ${escapeHtml(m6BlockLabel(b))}<button type="button" onclick="m6RemoveBlock(${b.r})" title="Blokeyi kaldır">✕</button></span>`).join('');
+            const main = document.getElementById('m6-blockStripMain');
+            main.classList.toggle('hidden', !blocks.size);
+            main.innerHTML = blocks.size ? `<span class="text-xs font-extrabold text-red-700 uppercase tracking-wider mr-1">Aktif bloke</span>${chips}<button type="button" class="m6-match" onclick="m6ToggleBlock()">+ Bloke ekle</button>` : '';
+            document.getElementById('m6-blockStrip').innerHTML = blocks.size ? '' : '<span class="text-xs text-slate-400">Aktif bloke yok.</span>';
+            document.getElementById('m6-blockStrip').innerHTML += [...blocks.values()].map(b => `<span class="m6-block" title="${escapeHtml(b.note || '')}"><i data-lucide="shield-ban" class="w-3.5 h-3.5"></i>${escapeHtml(b.name)} · ${escapeHtml(m6BlockLabel(b))}<button type="button" onclick="m6RemoveBlock(${b.r})" title="Blokeyi kaldır">✕</button></span>`).join('');
+            const isBlockedGroup = k => groups.get(k).some(blockOf);
             // Sekmeler
             const cnt = t => [...groups.keys()].filter(k => typeOf(k) === t).length;
-            const tabs = [['all', 'Tümü', groups.size], ['plate', 'Plakalı', cnt('plate')], ['randevu', 'RANDEVU', cnt('randevu')], ['wait', 'Plaka bekleyen', cnt('wait')]];
+            const tabs = [['all', 'Tümü', groups.size], ['plate', 'Plakalı', cnt('plate')], ['randevu', 'RANDEVU', cnt('randevu')], ['wait', 'Plaka bekleyen', cnt('wait')], ['block', 'Bloke', [...groups.keys()].filter(isBlockedGroup).length]];
             const tab = M6.tab || 'all';
             document.getElementById('m6-tabs').innerHTML = tabs.map(([id, lb, n]) => `<button type="button" class="m6-tab ${tab === id ? 'is-on' : ''}" onclick="M6.tab='${id}';m6Render()">${lb} <span class="n">${n}</span></button>`).join('');
 
@@ -4394,7 +4541,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             let html = '';
             keys.forEach((k, gi) => {
                 const t = typeOf(k);
-                if (tab !== 'all' && tab !== t) return;
+                if (tab === 'block' ? !isBlockedGroup(k) : (tab !== 'all' && tab !== t)) return;
                 const all = groups.get(k), vis = all.filter(hit);
                 if (!vis.length) return;
                 const kap = all.reduce((s, r) => s + r.kap, 0), kg = all.reduce((s, r) => s + r.kg, 0);
@@ -4406,10 +4553,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const head = t === 'plate'
                     ? `<span class="m6-plate">${escapeHtml(k)}</span>`
                     : `<span class="text-[15px] font-extrabold text-slate-900">${escapeHtml(kc)}</span>`;
-                const badge = t === 'plate' ? '<span class="m6-badge" style="background:#cffafe;color:#0e7490">Plaka hazır</span>'
+                const gBlocks = [...new Map(all.map(blockOf).filter(Boolean).map(b => [b.key, b])).values()];
+                const blockBadge = gBlocks.map(b => `<span class="m6-badge" style="background:#fee2e2;color:#991b1b" title="${escapeHtml(b.note || '')}">⛔ ${escapeHtml(t === 'plate' ? b.name + ': ' : '')}${escapeHtml(m6BlockLabel(b))}</span>`).join('');
+                const badge = blockBadge + (t === 'plate' ? '<span class="m6-badge" style="background:#cffafe;color:#0e7490">Plaka hazır</span>'
                     : t === 'randevu' ? '<span class="m6-badge" style="background:#fde68a;color:#92400e">Randevu</span>'
-                    : '<span class="m6-badge" style="background:#e2e8f0;color:#475569">Plaka bekliyor</span>';
-                html += `<div class="m6-car t-${t}">
+                    : '<span class="m6-badge" style="background:#e2e8f0;color:#475569">Plaka bekliyor</span>');
+                html += `<div class="m6-car t-${t} ${gBlocks.length ? 'is-blocked' : ''}">
                     <div class="p-3 flex flex-wrap items-center gap-3">
                         <button type="button" class="flex items-center gap-3 min-w-0 text-left" onclick="m6ToggleOpen('g:${gi}')" title="Satırları göster / gizle">
                             <div class="tile"><i data-lucide="${t === 'plate' ? 'truck' : t === 'randevu' ? 'calendar-clock' : 'hourglass'}" class="w-5 h-5"></i></div>
@@ -4426,7 +4575,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             </div>
                         </button>
                         <div class="ml-auto flex flex-wrap items-center gap-2">
-                            <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Çıkan plaka" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" onkeydown="if(event.key==='Enter') m6ShipGroup(${gi})">
+                            <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Plaka yazın" title="Yazdığınız plaka bu satırlara kendiliğinden işlenir" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" oninput="m6PlateTyped(${gi})" onkeydown="if(event.key==='Enter'){event.preventDefault(); m6PlateCommit(${gi});}">
+                            ${t !== 'plate' ? `<label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-bold cursor-pointer select-none ${t === 'randevu' ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'}" title="İşaretleyince bu müşterinin satırlarına RANDEVU yazılır, kaldırınca silinir">
+                                <input type="checkbox" class="w-4 h-4 accent-amber-500" ${t === 'randevu' ? 'checked' : ''} onchange="m6SetRandevu(${gi}, this.checked)"> Randevu</label>` : ''}
                             <button type="button" class="btn-soft" style="padding:9px 11px" onclick="m6DownloadGroup('g',${gi})" title="Bu ${t === 'plate' ? 'aracın' : 'müşterinin'} listesini Excel olarak indir"><i data-lucide="download" class="w-4 h-4"></i></button>
                             <button type="button" class="btn-mod" onclick="m6ShipGroup(${gi})"><i data-lucide="truck" class="w-4 h-4"></i> Sevk edildi</button>
                         </div>
@@ -4434,7 +4585,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     ${open ? `<div class="border-t border-slate-200 overflow-x-auto"><table class="data-table"><thead><tr>
                         <th><input type="checkbox" checked onchange="document.querySelectorAll('.m6-cb-${gi}').forEach(c=>c.checked=this.checked)"></th>
                         <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Araç bilgisi</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
-                        ${vis.map(r => `<tr>
+                        ${vis.map(r => `<tr class="${blockOf(r) ? 'm6-row-blocked' : ''}" title="${blockOf(r) ? escapeHtml(m6BlockLabel(blockOf(r))) : ''}">
                             <td><input type="checkbox" class="m6-cb-${gi}" value="${r.r}" checked></td>
                             <td class="text-xs">${m6Ce('hazir', r.r, 11, r.liste, 'Liste')}</td><td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 150)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK')}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery')}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
                             <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 200)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir')}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg')}</td>
@@ -4556,15 +4707,35 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             M6.open.has(key) ? M6.open.delete(key) : M6.open.add(key);
             m6Render();
         }
-        function m6ShipGroup(gi) {
+        async function m6ShipGroup(gi) {
+            clearTimeout(M6.plateTimer); // bekleyen plaka yazımı varsa sevk zaten plakayı yazar
             const k = M6.view.keys[gi];
             const plate = document.getElementById('m6-plate-' + gi).value.trim().toLocaleUpperCase('tr-TR');
             if (!plate || M6_PLAIN.test(m6Norm(plate))) { notify('Çıkan aracın plakasını yazın.', 'warning'); document.getElementById('m6-plate-' + gi).focus(); return; }
             const boxes = document.querySelectorAll('.m6-cb-' + gi);
             const rowNums = boxes.length ? [...boxes].filter(b => b.checked).map(b => Number(b.value)) : M6.view.groups.get(k).map(r => r.r);
             if (!rowNums.length) { notify('Sevk edilecek satır seçilmedi.', 'warning'); return; }
+            // Bloke müşteri varsa uyar, kullanıcı isterse devam eder
+            const blocks = m6ActiveBlockMap();
+            const hit = [...new Map(M6.view.groups.get(k).filter(r => rowNums.includes(r.r)).map(r => blocks.get(m6Norm(r.name))).filter(Boolean).map(b => [b.key, b])).values()];
+            if (hit.length && !(await appConfirm(`BLOKE: ${hit.map(b => `${b.name} — ${m6BlockLabel(b)}${b.note ? ' (' + b.note + ')' : ''}`).join('\n')}\n\nYine de sevk edilsin mi?`, 'Yine de sevk et'))) { m6PlateCommit(gi); return; }
             M6.open.delete('g:' + k);
             m6Mutate(`${plate} sevk edildi`, () => m6Ship(rowNums, plate));
+        }
+        // Plaka kutusu: yazmayı bırakınca (~1 sn) ya da Enter'da satırlara işlenir; sevk etmez
+        function m6PlateTyped(gi) { clearTimeout(M6.plateTimer); M6.plateTimer = setTimeout(() => m6PlateCommit(gi), 1000); }
+        function m6PlateCommit(gi) {
+            clearTimeout(M6.plateTimer);
+            const k = M6.view && M6.view.keys[gi]; const inp = document.getElementById('m6-plate-' + gi); if (!k || !inp) return;
+            const plate = inp.value.trim().toLocaleUpperCase('tr-TR');
+            const rows = M6.view.groups.get(k) || [];
+            if (!plate || rows.every(r => m6PlateKey(r.arac) === plate)) return;
+            if (M6.busy) { M6.plateTimer = setTimeout(() => m6PlateCommit(gi), 700); return; }
+            m6Mutate(`Plaka ${plate} işlendi`, () => m6SetCells('hazir', rows.map(r => r.r), 9, plate));
+        }
+        function m6SetRandevu(gi, on) {
+            const k = M6.view.keys[gi], rows = M6.view.groups.get(k) || []; if (!rows.length) return;
+            m6Mutate(on ? `${rows[0].name}: RANDEVU işaretlendi` : `${rows[0].name}: RANDEVU kaldırıldı`, () => m6SetCells('hazir', rows.map(r => r.r), 9, on ? 'RANDEVU' : null));
         }
         // Düzenlenebilir hücre (Sevk Güncel'e anında yazılır, Geri al ile geri alınır)
         function m6Ce(sheetKey, r, col, val, label, w) { return ceInput(val, `m6EditCell('${sheetKey}',${r},${col},this.value.trim(),'${label}')`, { w }); }
