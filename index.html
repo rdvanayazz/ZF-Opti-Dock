@@ -913,6 +913,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <button type="button" class="btn-soft" style="border-top-left-radius:0;border-bottom-left-radius:0;border-left:0;padding-left:10px;padding-right:10px" onclick="m6ToggleMailPanel()" title="Alıcıları düzenle"><i data-lucide="settings-2" class="w-4 h-4"></i></button>
                     </div>
                     <button type="button" class="btn-soft" style="color:#b91c1c;border-color:#fecaca" onclick="m6ToggleBlock()" title="Müşteriden gelen 'şu tarihe kadar gönderme' notunu girin"><i data-lucide="shield-ban" class="w-4 h-4"></i> Bloke<span id="m6-blockCount"></span></button>
+                    <button type="button" class="btn-soft" style="padding:10px 12px" onclick="colwOpen('m6')" title="Kart Excel sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
                     <button type="button" class="btn-mod" onclick="m6ToggleAdd()"><i data-lucide="list-plus" class="w-4 h-4"></i> Günün listesini ekle</button>
                 </div>
 
@@ -1094,6 +1095,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <span class="text-slate-400 font-bold">–</span>
                         <input type="date" id="stats-to" onchange="ST.preset='custom'; stRender()" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold bg-white">
                         <button type="button" class="btn-soft" onclick="stPrint()"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
+                        <button type="button" class="btn-soft" style="padding:10px 12px" onclick="colwOpen('stMus')" title="Excel sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
                         <button type="button" class="btn-mod" onclick="stExcel()"><i data-lucide="file-down" class="w-4 h-4"></i> Excel</button>
                     </div>
                 </div>
@@ -1107,18 +1109,23 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         </div>
     </div>
 
-    <div id="app1-colPanel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) app1ColClose()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl p-5 space-y-4">
+    <div id="colw-panel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) colwClose()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
             <div class="flex items-start justify-between gap-3">
-                <div><div class="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Modül 01 · Ayarlar</div><div class="text-xl font-black text-slate-900">Sütun genişlikleri</div>
-                <div class="text-sm font-semibold text-slate-500">Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın. Yazdırma ve Excel aynı genişlikleri kullanır; toplam hep A4 yatay sayfaya sığacak şekilde korunur.</div></div>
-                <button type="button" class="btn-soft" onclick="app1ColClose()">Kapat</button>
+                <div><div class="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Ayarlar</div><div class="text-xl font-black text-slate-900">Sütun genişlikleri</div>
+                <div class="text-sm font-semibold text-slate-500">Çıktıyı seçin; sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın. Bir sütun genişleyince diğerleri orantılı daralır, tablo sayfadan taşmaz. Ayarlar bu bilgisayarda saklanır.</div></div>
+                <button type="button" class="btn-soft" onclick="colwClose()">Kapat</button>
             </div>
-            <div id="app1-colStrip" class="colw-strip"></div>
-            <div id="app1-colCtrls" class="grid grid-cols-4 lg:grid-cols-8 gap-2"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-                <span id="app1-colState" class="text-xs font-semibold text-slate-500"></span>
-                <button type="button" class="btn-soft" onclick="app1ColReset()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Orijinal haline dön</button>
+            <div id="colw-tabs" class="flex flex-wrap gap-1.5"></div>
+            <div class="text-sm font-extrabold text-slate-800" id="colw-title"></div>
+            <div id="colw-strip" class="colw-strip"></div>
+            <div id="colw-ctrls" class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(118px, 1fr))"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                <span id="colw-state" class="text-xs font-semibold text-slate-500"></span>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="btn-soft" onclick="colwResetAll()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tümünü orijinale döndür</button>
+                    <button type="button" class="btn-mod" style="--mod:#2563eb" onclick="colwReset()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Bu çıktıyı orijinal haline döndür</button>
+                </div>
             </div>
         </div>
     </div>
@@ -1147,6 +1154,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     </div>
                     <button type="button" onclick="switchApp('statsScreen')" class="home-stats-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-white text-sm font-bold shadow-sm transition">
                         <i data-lucide="bar-chart-3" class="w-4 h-4"></i> İstatistikler
+                    </button>
+                    <button type="button" onclick="colwOpen()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition" title="Çıktıların sütun genişlikleri">
+                        <i data-lucide="settings-2" class="w-4 h-4"></i> Ayarlar
                     </button>
                     <button type="button" onclick="openUserGuide()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-sm transition">
                         <i data-lucide="book-open" class="w-4 h-4"></i> Kullanım Kılavuzu
@@ -1475,7 +1485,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır çıktısı ve Excel aynı görünümdedir: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası.</div>
-      <div class="note"><b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle açılır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
+      <div class="note"><b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da ana sayfadaki <b>Ayarlar</b>'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
     <div>
       <div class="mock">
@@ -1900,7 +1910,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="lg:col-span-3 flex gap-2">
                         <button onclick="printApp1List()" class="btn-soft flex-1" title="A4 yatay yazdırır"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
                         <button onclick="downloadFinalExcel()" class="btn-mod flex-1"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
-                        <button onclick="app1ColPanel()" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (çıktı ve Excel)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
+                        <button onclick="colwOpen('m1')" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (çıktı ve Excel)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
                     </div>
                 </div>
             </div>
@@ -2003,6 +2013,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <button id="app2-copyBtn" disabled onclick="copyApp2List()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed" title="Tüm listeyi Excel'e yapıştırılacak şekilde kopyalar"><i data-lucide="copy" class="w-4 h-4"></i> Listeyi Kopyala</button>
                     <button id="app2-printBtn" disabled onclick="toggleApp2CityPanel()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="printer" class="w-4 h-4"></i> İl İl Yazdır</button>
                     <button id="downloadExcelBtn" disabled class="btn-mod"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
+                    <button type="button" onclick="colwOpen('m2x')" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (Excel ve İl İl Yazdır)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
                     <button id="app2-toSgBtn" disabled onclick="app2ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Listeyi doğrudan Sevk Güncel'in Hazır sayfasına ekler (Modül 06 ile ortak dosya)"><i data-lucide="list-plus" class="w-4 h-4"></i> Sevk Güncel'e ekle</button>
                 </div>
             </div>
@@ -2013,6 +2024,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="flex items-center gap-2">
                         <button type="button" class="btn-soft" onclick="setAllApp2Cities(true)">Tümü</button>
                         <button type="button" class="btn-soft" onclick="setAllApp2Cities(false)">Hiçbiri</button>
+                        <button type="button" class="btn-soft" onclick="colwOpen('m2p')" title="Yazdırma sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i> Sütunlar</button>
                         <button type="button" class="btn-mod" onclick="printApp2ByCity()"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
                     </div>
                 </div>
@@ -2412,6 +2424,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             <input type="checkbox" id="app4-includeSummaryToggle" checked onchange="updateApp4A4Preview()" class="w-4 h-4 accent-emerald-600 rounded">
                             <span>Müşteri / Şehir Altı Toplam Satırı Ekle</span>
                         </label>
+                        <button type="button" onclick="colwOpen('m5p')" class="btn-soft" title="A4 liste sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i> Sütun genişlikleri</button>
                         <button type="button" onclick="printSelectedApp4Plates()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-xs transition">
                             <i data-lucide="printer" class="w-4 h-4"></i> Seçili Plakaları Yazdır (2 Nüsha / Yatay A4)
                         </button>
@@ -3195,6 +3208,108 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             setTimeout(() => { window.print(); }, 50);
         }
 
+        // ==========================================
+        // AYARLAR: ÇIKTI SÜTUN GENİŞLİKLERİ (tüm modüller)
+        // ==========================================
+        const COLW_KEY = 'zfOptiDockCols';
+        const M2_PRINT_COLS = ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight'];
+        // auto: orijinalde genişlik içeriğe göre otomatik (yazdırma); ayar yapılınca sabitlenir
+        const COLW_DEFS = {
+            m1:  { group: 'Modül 01', title: 'AN Eşleştirme · Yazdır ve Excel', cols: ['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon'], def: [16, 15, 16, 16, 13, 11, 30, 21],
+                   sample: () => { const r = (typeof matchedData !== 'undefined' && (matchedData.find(i => i.an && i.lokasyon) || matchedData[0])) || {}; return [r.delivery || '166444020', r.shipment || '101427504', r.billDoc || '5014034233', r.shipTo || 'D052389020', r.packages || '22', r.grossWeight != null && r.grossWeight !== '' ? parseNumberLoose(r.grossWeight).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '4.712,5', r.an || '26341200AN00286089', r.lokasyon || '13-09-02']; } },
+            m2p: { group: 'Modül 02', title: 'İl İl Yazdır (A–H)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true, sample: () => colwM2Sample().slice(0, 8) },
+            m2x: { group: 'Modül 02', title: 'CD Kesilecekler Excel', cols: [...M2_PRINT_COLS, '(boş)', '(boş)', '(boş)', 'IM', 'IM TARİHİ'], def: [28, 14, 15, 16, 15, 48, 16, 18, 10, 10, 10, 20, 15], sample: () => colwM2Sample() },
+            m5p: { group: 'Modül 05', title: 'Plaka bazlı A4 liste (Yazdır)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true,
+                   head: () => { try { const h = app4RawSheetMatrix && app4RawSheetMatrix[app4HeaderRowIndex]; if (h) return [...Array(8)].map((_, c) => String(h[c] ?? '').trim() || M2_PRINT_COLS[c]); } catch (e) {} return null; },
+                   sample: () => { try { const it = app4RowItems && app4RowItems.find(i => /^\d{6,}$/.test(String((app4RawSheetMatrix[i.originalRowIndex] || [])[2] ?? '').trim())); const r = it && app4RawSheetMatrix[it.originalRowIndex]; if (r) return [...Array(8)].map((_, c) => String(r[c] ?? '')); } catch (e) {} return null; } },
+            m6:  { group: 'Modül 06', title: 'Kart Excel (plaka / müşteri listesi)', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Araç / Plaka', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 16, 24, 12, 22] },
+            m6s: { group: 'Modül 06', title: 'Sevk edilenler arama Excel', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Plaka', 'Sevk Tarihi', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 12, 16, 24, 12, 22] },
+            stOzet: { group: 'İstatistik', title: 'Excel · Özet', cols: ['Gösterge', 'Değer'], def: [34, 22] },
+            stGun: { group: 'İstatistik', title: 'Excel · Günlük / Haftalık / Aylık', cols: ['Dönem', 'Kap', 'Ton', 'Sefer'], def: [16, 10, 10, 10] },
+            stMus: { group: 'İstatistik', title: 'Excel · Müşteriler', cols: ['Müşteri', 'Şehir', 'Kap', 'Pay %', 'Ton', 'Sefer', 'Ort. bekleme', 'Son sevk'], def: [44, 14, 9, 9, 9, 8, 20, 12] },
+            stSeh: { group: 'İstatistik', title: 'Excel · Şehirler', cols: ['Şehir', 'Kap', 'Pay %', 'Ton', 'Müşteri'], def: [18, 9, 9, 9, 9] },
+            stArac: { group: 'İstatistik', title: 'Excel · Araçlar', cols: ['Plaka', 'Sefer', 'Kap', 'Kap/sefer', 'Ton/sefer', 'Müşteri', 'Son sevk'], def: [26, 8, 9, 10, 10, 9, 12] },
+            stBek: { group: 'İstatistik', title: 'Excel · Hazırda bekleyen', cols: ['Liste', 'Bekleme (iş günü)', 'Müşteri', 'Şehir', 'Kap', 'Araç bilgisi'], def: [18, 16, 44, 14, 9, 20] }
+        };
+        function colwM2Sample() {
+            const r = (typeof finalResult !== 'undefined' && finalResult[0]) || {};
+            return [r.AN || '26341200AN00274966', r.LOK || '13-09-02', r.Delivery || '166420090', r['# packages'] ?? '22', r['Ship-To'] || 'D052159010', r['Ship to Name'] || 'DÖNMEZ MOTORLU ARAÇLAR', r.City || 'İSTANBUL', r['Gross Weight'] != null ? (Number(r['Gross Weight']) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '3.933,510', '', '', '', r.IM || '26341200IM00290820', r.IM_TARIHI || '24.11.2026'];
+        }
+        const colwTotal = id => COLW_DEFS[id].def.reduce((a, b) => a + b, 0);
+        const COLW_MIN = 4;
+        function colwStore() {
+            let o = {};
+            try { o = JSON.parse(localStorage.getItem(COLW_KEY) || '{}') || {}; } catch (e) {}
+            // eski Modül 1 ayarı
+            try { const old = JSON.parse(localStorage.getItem('zfOptiDockM1Cols') || 'null'); if (Array.isArray(old) && !o.m1) { o.m1 = old; localStorage.setItem(COLW_KEY, JSON.stringify(o)); } localStorage.removeItem('zfOptiDockM1Cols'); } catch (e) {}
+            return o;
+        }
+        function colwIsCustom(id) { const w = colwStore()[id]; return Array.isArray(w) && w.length === COLW_DEFS[id].def.length; }
+        // Sütun genişlikleri (Excel birimi); toplam hep orijinal toplamda tutulur
+        function colwGet(id) {
+            const d = COLW_DEFS[id], w = colwStore()[id];
+            if (Array.isArray(w) && w.length === d.def.length && w.every(n => n > 0)) { const t = w.reduce((a, b) => a + b, 0), T = colwTotal(id); return w.map(n => Math.round(n / t * T * 10) / 10); }
+            return d.def.slice();
+        }
+        function colwSet(id, w) { const o = colwStore(); o[id] = w.map(n => Math.round(n * 10) / 10); try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) {} }
+        // Yazdırma tablosu için <colgroup>; "auto" çıktılarda ayar yoksa boş (içeriğe göre)
+        function colwColgroup(id) {
+            if (COLW_DEFS[id].auto && !colwIsCustom(id)) return '';
+            const T = colwTotal(id);
+            return `<colgroup>${colwGet(id).map(n => `<col style="width:${(n / T * 100).toFixed(2)}%">`).join('')}</colgroup>`;
+        }
+        const colwTableStyle = id => COLW_DEFS[id].auto && !colwIsCustom(id) ? '' : 'table-layout:fixed;width:100%;';
+        // Excel sütunlarına uygular (ExcelJS 9'u varsayılan sayıp yazmadığı için 9.01)
+        function colwApplyExcel(id, ws, first = 1) { colwGet(id).forEach((w, i) => { ws.getColumn(first + i).width = w === 9 ? 9.01 : w; }); }
+
+        let COLW_CUR = 'm1';
+        function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; document.getElementById('colw-panel').classList.remove('hidden'); colwRender(); }
+        function colwClose() { document.getElementById('colw-panel').classList.add('hidden'); }
+        function colwRender() {
+            const id = COLW_CUR, d = COLW_DEFS[id], w = colwGet(id), T = colwTotal(id);
+            const heads = (d.head && d.head()) || d.cols;
+            let sample = null; try { sample = d.sample && d.sample(); } catch (e) {}
+            let lastG = '';
+            document.getElementById('colw-tabs').innerHTML = Object.entries(COLW_DEFS).map(([k, v]) => {
+                const g = v.group !== lastG ? `<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 self-center ml-1 mr-0.5">${v.group}</span>` : ''; lastG = v.group;
+                return `${g}<button type="button" class="m6-tab ${k === id ? 'is-on' : ''}" onclick="COLW_CUR='${k}'; colwRender()">${escapeHtml(v.title)}${colwIsCustom(k) ? ' <span class="n" style="background:#dbeafe;color:#1d4ed8">özel</span>' : ''}</button>`;
+            }).join('');
+            document.getElementById('colw-title').textContent = `${d.group} · ${d.title}`;
+            document.getElementById('colw-strip').innerHTML = w.map((n, i) => `<div class="colw-seg" style="width:${(n / T * 100).toFixed(3)}%">
+                <div class="h" title="${escapeHtml(heads[i])}">${escapeHtml(heads[i])}</div><div class="v">${escapeHtml(sample ? sample[i] ?? '' : '')}</div><div class="w">${Math.round(n / T * 100)}%</div>
+                ${i < w.length - 1 ? `<div class="colw-grip" onpointerdown="colwDrag(event, ${i})"></div>` : ''}</div>`).join('');
+            document.getElementById('colw-ctrls').innerHTML = w.map((n, i) => `<div class="colw-ctrl"><div class="t" title="${escapeHtml(heads[i])}">${escapeHtml(heads[i])}</div><div class="r"><button type="button" onclick="colwStep(${i}, -1)" title="Daralt">−</button><span class="n">${Math.round(n)}</span><button type="button" onclick="colwStep(${i}, 1)" title="Genişlet">+</button></div></div>`).join('');
+            document.getElementById('colw-state').textContent = colwIsCustom(id) ? 'Bu çıktıda özel genişlikler kullanılıyor.' : d.auto ? 'Orijinal: genişlikler içeriğe göre otomatik ayarlanıyor. Değiştirdiğinizde sabitlenir.' : 'Orijinal genişlikler kullanılıyor.';
+            if (window.lucide) lucide.createIcons();
+        }
+        function colwStep(i, dlt) {
+            const id = COLW_CUR, w = colwGet(id), T = colwTotal(id), others = w.reduce((a, b, k) => k === i ? a : a + b, 0);
+            const ni = Math.max(COLW_MIN, Math.min(T - COLW_MIN * (w.length - 1), w[i] + dlt));
+            const out = w.map((n, k) => k === i ? ni : n * (T - ni) / others);
+            if (out.some(n => n < COLW_MIN - 0.01)) { notify('Diğer sütunlar daha fazla daralamaz.', 'warning'); return; }
+            colwSet(id, out); colwRender(); colwAfterChange();
+        }
+        function colwDrag(e, i) {
+            e.preventDefault();
+            const id = COLW_CUR, T = colwTotal(id), strip = document.getElementById('colw-strip'), px = strip.getBoundingClientRect().width / T;
+            const start = colwGet(id), x0 = e.clientX, grip = e.target; grip.classList.add('on');
+            const move = ev => {
+                const dd = Math.max(COLW_MIN - start[i], Math.min(start[i + 1] - COLW_MIN, (ev.clientX - x0) / px));
+                const w = start.slice(); w[i] = start[i] + dd; w[i + 1] = start[i + 1] - dd;
+                colwSet(id, w);
+                [i, i + 1].forEach(k => { const seg = strip.children[k]; seg.style.width = (w[k] / T * 100).toFixed(3) + '%'; seg.querySelector('.w').textContent = Math.round(w[k] / T * 100) + '%'; });
+            };
+            const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); grip.classList.remove('on'); colwRender(); colwAfterChange(); };
+            window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+        }
+        function colwAfterChange() { try { if (COLW_CUR === 'm5p' && typeof updateApp4A4Preview === 'function') updateApp4A4Preview(); } catch (e) {} }
+        function colwReset() { const o = colwStore(); delete o[COLW_CUR]; try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) {} colwRender(); colwAfterChange(); notify('Bu çıktının sütunları orijinal haline döndü.', 'success'); }
+        async function colwResetAll() {
+            if (!(await appConfirm('Tüm çıktıların sütun genişlikleri orijinal haline dönsün mü?', 'Hepsini döndür'))) return;
+            try { localStorage.removeItem(COLW_KEY); } catch (e) {} colwRender(); colwAfterChange(); notify('Tüm sütun genişlikleri orijinal haline döndü.', 'success');
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('colw-panel'); if (p && !p.classList.contains('hidden')) colwClose(); } });
+
         function findKeyRobust(keys, keywords) {
             for (let kw of keywords) {
                 let cleanKw = normalizeHeaderName(kw);
@@ -3724,67 +3839,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 });
                 used = (used + g.length) > PER_PAGE ? (used + g.length) % PER_PAGE : used + g.length;
             });
-            app1ColWidths().forEach((w, i) => ws.getColumn(i + 1).width = w === 9 ? 9.01 : w); // Ayarlar > Sütun genişlikleri (ExcelJS 9'u varsayılan sayıp yazmıyor)
+            colwApplyExcel('m1', ws); // Ayarlar > Sütun genişlikleri
             const finalTransport = transport || 'TRANSPORT';
             const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${finalTransport}-${plaka} HAZIR.xlsx`);
         }
-
-        // ---------- Modül 1: sütun genişlikleri (Ayarlar) ----------
-        const APP1_COLS = ['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon'];
-        const APP1_COL_DEFAULT = [16, 15, 16, 16, 13, 11, 30, 21]; // orijinal (kilo dar, lokasyon geniş)
-        const APP1_COL_TOTAL = APP1_COL_DEFAULT.reduce((a, b) => a + b, 0); // A4 yatay %100'e sığan toplam
-        const APP1_COL_MIN = 6, APP1_COL_KEY = 'zfOptiDockM1Cols';
-        function app1ColWidths() {
-            try {
-                const w = JSON.parse(localStorage.getItem(APP1_COL_KEY) || 'null');
-                if (Array.isArray(w) && w.length === 8 && w.every(n => n >= APP1_COL_MIN)) { const t = w.reduce((a, b) => a + b, 0); return w.map(n => Math.round(n / t * APP1_COL_TOTAL * 10) / 10); }
-            } catch (e) {}
-            return APP1_COL_DEFAULT.slice();
-        }
-        function app1ColSave(w) { try { localStorage.setItem(APP1_COL_KEY, JSON.stringify(w.map(n => Math.round(n * 10) / 10))); } catch (e) {} }
-        const app1ColIsDefault = w => w.every((n, i) => Math.abs(n - APP1_COL_DEFAULT[i]) < 0.05);
-        function app1ColSample() {
-            const r = (typeof matchedData !== 'undefined' && matchedData.find(i => i.an && i.lokasyon)) || (typeof matchedData !== 'undefined' && matchedData[0]) || {};
-            const kg = r.grossWeight != null && r.grossWeight !== '' ? parseNumberLoose(r.grossWeight).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '4.712,5';
-            return [r.delivery || '166444020', r.shipment || '101427504', r.billDoc || '5014034233', r.shipTo || 'D052389020', r.packages || '22', kg, r.an || '26341200AN00286089', r.lokasyon || '13-09-02'];
-        }
-        function app1ColPanel() { document.getElementById('app1-colPanel').classList.remove('hidden'); app1ColRender(); }
-        function app1ColClose() { document.getElementById('app1-colPanel').classList.add('hidden'); }
-        function app1ColRender() {
-            const w = app1ColWidths(), sample = app1ColSample();
-            document.getElementById('app1-colStrip').innerHTML = w.map((n, i) => `<div class="colw-seg" style="width:${(n / APP1_COL_TOTAL * 100).toFixed(3)}%">
-                <div class="h">${APP1_COLS[i]}</div><div class="v">${escapeHtml(sample[i])}</div><div class="w">${Math.round(n / APP1_COL_TOTAL * 100)}%</div>
-                ${i < 7 ? `<div class="colw-grip" onpointerdown="app1ColDrag(event, ${i})"></div>` : ''}</div>`).join('');
-            document.getElementById('app1-colCtrls').innerHTML = w.map((n, i) => `<div class="colw-ctrl"><div class="t">${APP1_COLS[i]}</div><div class="r"><button type="button" onclick="app1ColStep(${i}, -1)" title="Daralt">−</button><span class="n">${Math.round(n)}</span><button type="button" onclick="app1ColStep(${i}, 1)" title="Genişlet">+</button></div></div>`).join('');
-            document.getElementById('app1-colState').textContent = app1ColIsDefault(w) ? 'Orijinal genişlikler kullanılıyor.' : 'Özel genişlikler kullanılıyor (bu bilgisayarda kayıtlı).';
-        }
-        // Bir sütunu genişletince diğerleri orantılı daralır (toplam sabit)
-        function app1ColStep(i, d) {
-            const w = app1ColWidths(), others = w.reduce((a, b, k) => k === i ? a : a + b, 0);
-            const ni = Math.max(APP1_COL_MIN, Math.min(APP1_COL_TOTAL - APP1_COL_MIN * 7, w[i] + d));
-            const scale = (APP1_COL_TOTAL - ni) / others;
-            const out = w.map((n, k) => k === i ? ni : n * scale);
-            if (out.some(n => n < APP1_COL_MIN - 0.01)) { notify('Diğer sütunlar daha fazla daralamaz.', 'warning'); return; }
-            app1ColSave(out); app1ColRender();
-        }
-        // Sınır sürükleme: soldaki ve sağdaki sütun arasında pay aktarılır
-        function app1ColDrag(e, i) {
-            e.preventDefault();
-            const strip = document.getElementById('app1-colStrip'), px = strip.getBoundingClientRect().width / APP1_COL_TOTAL;
-            const start = app1ColWidths(), x0 = e.clientX, grip = e.target; grip.classList.add('on');
-            const move = ev => {
-                let d = (ev.clientX - x0) / px;
-                d = Math.max(APP1_COL_MIN - start[i], Math.min(start[i + 1] - APP1_COL_MIN, d));
-                const w = start.slice(); w[i] = start[i] + d; w[i + 1] = start[i + 1] - d;
-                app1ColSave(w);
-                const segs = strip.children;
-                [i, i + 1].forEach(k => { segs[k].style.width = (w[k] / APP1_COL_TOTAL * 100).toFixed(3) + '%'; segs[k].querySelector('.w').textContent = Math.round(w[k] / APP1_COL_TOTAL * 100) + '%'; });
-            };
-            const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); grip.classList.remove('on'); app1ColRender(); };
-            window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-        }
-        function app1ColReset() { try { localStorage.removeItem(APP1_COL_KEY); } catch (e) {} app1ColRender(); notify('Sütun genişlikleri orijinal haline döndü.', 'success'); }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('app1-colPanel'); if (p && !p.classList.contains('hidden')) app1ColClose(); } });
 
         // Modül 1: doğrudan yazdırma (A4 yatay, başlık her sayfada tekrar eder)
         function printApp1List() {
@@ -3803,8 +3861,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('app3-print-area').innerHTML = `
                 <div class="app3-print-page">
                     <div class="app3-print-header"><span class="lp-plate">${escapeHtml(plaka)}</span><span>${transport ? 'Transport: ' + escapeHtml(transport) + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}</span></div>
-                    <table class="app3-print-table lp-table" style="table-layout:fixed;width:100%">
-                        <colgroup>${app1ColWidths().map(w => `<col style="width:${(w / APP1_COL_TOTAL * 100).toFixed(2)}%">`).join('')}</colgroup>
+                    <table class="app3-print-table lp-table" style="${colwTableStyle('m1')}">
+                        ${colwColgroup('m1')}
                         <thead><tr><th>Delivery</th><th>Shipment</th><th>Bill.Doc.</th><th>Ship-To</th><th># packages</th><th>Gross Weight</th><th>AN</th><th>Lokasyon</th></tr></thead>
                         ${rows}
                     </table>
@@ -3935,6 +3993,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try {
             const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('Sayfa1', {views:[{showGridLines:true}], headerFooter: { oddFooter: '&C&"Calibri,Bold"&12Sayfa &P / &N', evenFooter: '&C&"Calibri,Bold"&12Sayfa &P / &N' } });
             ws.columns = [ {header:'AN', key:'AN', width:28}, {header:'LOK', key:'LOK', width:14}, {header:'Delivery', key:'Delivery', width:15}, {header:'# packages', key:'packages', width:16}, {header:'Ship-To', key:'ShipTo', width:15}, {header:'Ship to Name', key:'ShipToName', width:48}, {header:'City', key:'City', width:16}, {header:'Gross Weight', key:'GrossWeight', width:18}, {header:'', key:'e1', width:10}, {header:'', key:'e2', width:10}, {header:'', key:'e3', width:10}, {header:'IM', key:'IM', width:20}, {header:'IM TARİHİ', key:'IM_TARIHI', width:15} ];
+            colwApplyExcel('m2x', ws); // Ayarlar > Sütun genişlikleri
             const head = ws.getRow(1); head.height = 50; head.eachCell(c => { c.font={name:'Calibri',size:14,bold:true}; c.alignment={vertical:'middle',horizontal:'center'}; c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}; });
             finalResult.forEach(i => { const r = ws.addRow({ AN: i.AN, LOK: i.LOK, Delivery: isNaN(i.Delivery)?i.Delivery:Number(i.Delivery), packages: Number(i['# packages']), ShipTo: i['Ship-To'], ShipToName: i['Ship to Name'], City: i.City, GrossWeight: Number(i['Gross Weight']), IM: i.IM, IM_TARIHI: i.IM_TARIHI }); r.height = 50; r.eachCell((c, col) => { c.font={name:'Calibri',size:14,bold:true}; c.alignment={vertical:'middle',horizontal:'center'}; c.border={top:{style:'thin'},left:{style:'thin'},bottom:{style:'thin'},right:{style:'thin'}}; if(col===4) c.numFmt='#,##0'; else if(col===8) c.numFmt='#,##0.000'; });
                 if (i.KAP_FARK) {
@@ -4025,7 +4084,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 custs.forEach(rows => {
                     body += `<tbody class="lp-cust">${rows.map(r => `<tr class="${!r.AN ? 'lp-warn' : ''}"><td>${escapeHtml(r.AN || '')}</td><td>${escapeHtml(r.LOK || '')}</td><td>${escapeHtml(r.Delivery)}</td><td>${r['# packages']}</td><td>${escapeHtml(r['Ship-To'])}</td><td class="lp-left">${escapeHtml(r['Ship to Name'])}</td><td>${escapeHtml(r.City)}</td><td>${fmtKg(r['Gross Weight'])}</td></tr>`).join('')}</tbody>`;
                 });
-                return `<div class="lp-city-block"><table>
+                return `<div class="lp-city-block"><table style="${colwTableStyle('m2p')}">${colwColgroup('m2p')}
                     <thead><tr><th colspan="8" class="lp-city">${escapeHtml(city)}<span>Liste tarihi: ${dateStr}</span></th></tr>
                     <tr><th>AN</th><th>LOK</th><th>Delivery</th><th># packages</th><th>Ship-To</th><th>Ship to Name</th><th>City</th><th>Gross Weight</th></tr></thead>
                     ${body}</table></div>`;
@@ -4897,7 +4956,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 });
                 const tot = ws.addRow(cols.map(c => c[1] === '# packages' ? kap : c[1] === 'Gross Weight' ? Math.round(kg * 1000) / 1000 : c[1] === 'Ship to Name' ? 'TOPLAM' : null));
                 tot.eachCell({ includeEmpty: true }, c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.border = border; c.alignment = { vertical: 'middle', horizontal: 'center' }; });
-                cols.forEach((c, i) => ws.getColumn(i + 1).width = c[2]);
+                if (cols.length === COLW_DEFS[kind === 's' ? 'm6s' : 'm6'].def.length) colwApplyExcel(kind === 's' ? 'm6s' : 'm6', ws); else cols.forEach((c, i) => ws.getColumn(i + 1).width = c[2]);
                 const safe = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
                 const buf = await wb.xlsx.writeBuffer();
                 await saveOutput(new Blob([buf]), kind === 's' ? `${safe}.xlsx` : `${safe} ${m6IsoToTr(m6TodayIso())}.xlsx`);
@@ -6605,7 +6664,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <span>PLAKA: ${escapeHtml(plate)}</span>
                     <span>${printDateStr}</span>
                 </div>
-                <table class="app3-print-table">
+                <table class="app3-print-table" style="${colwTableStyle('m5p')}">${headersAH.length === 8 ? colwColgroup('m5p') : ''}
                     <thead>
                         <tr>${headersAH.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>
                     </thead>
@@ -7276,9 +7335,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const data = stData(), P = ST.period || stPeriod(), rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
             const wb = new ExcelJS.Workbook();
             const head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } } };
-            const add = (name, cols, data) => {
+            const ST_COLW = { 'Özet': 'stOzet', 'Günlük': 'stGun', 'Haftalık': 'stGun', 'Aylık': 'stGun', 'Müşteriler': 'stMus', 'Şehirler': 'stSeh', 'Araçlar': 'stArac', 'Hazırda bekleyen': 'stBek' };
+            const add = (name, cols, data, id = ST_COLW[name]) => {
                 const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, headerFooter: { oddFooter: '&CSayfa &P / &N' } });
                 ws.columns = cols.map(([h, w, fmt]) => ({ header: h, width: w, style: fmt ? { numFmt: fmt } : {} }));
+                if (id && COLW_DEFS[id] && COLW_DEFS[id].def.length === cols.length) colwApplyExcel(id, ws);
                 data.forEach(r => ws.addRow(r));
                 ws.getRow(1).eachCell(c => { c.font = head.font; c.fill = head.fill; });
                 ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: cols.length } };
