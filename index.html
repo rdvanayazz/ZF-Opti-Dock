@@ -654,6 +654,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .lp-doc tr { break-inside: avoid; page-break-inside: avoid; }
         .lp-doc tr.lp-warn td { background: #fef3c7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-measure { position: absolute; left: -10000px; top: 0; width: 281mm; visibility: hidden; }
+        /* Düzenlenebilir hücre: görünüşte normal metin, üzerine gelince/tıklayınca kutu olur */
+        .ce { width: 100%; min-width: 56px; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; font: inherit; color: inherit; text-align: inherit; outline: none; }
+        .ce:hover { border-color: #cbd5e1; background: #fff; }
+        .ce:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
+        .ce.ce-edited { background: #fef9c3; border-color: #fde047; }
+        td:has(> .ce) { padding-top: 2px !important; padding-bottom: 2px !important; }
         /* Modül 06 görseller */
         .m6-ring { width: 108px; height: 108px; flex-shrink: 0; }
         .m6-stat { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #e2e8f0; }
@@ -1591,6 +1597,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <table class="faq">
     <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
     <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
+    <tr><td>Bir hücredeki bilgi yanlış</td><td>Tablolarda hücreye tıklayıp düzeltin, Enter'a basın. Elle değiştirilen hücreler sarı görünür; Excel ve yazdırma çıktısı bu değerle alınır. Modül 05'te <b>Listeyi düzenle</b> ve A4 önizlemesi, Modül 06'da kartın satırları da düzenlenebilir.</td></tr>
     <tr><td>Arkalı önlü basınca irsaliyeler birbirinin arkasına düşüyor</td><td>Modül 05'te <b>Arkalı önlü</b> kutucuğunu işaretleyin; her nüsha ve irsaliye yeni kâğıdın önünden başlar. Seçim hatırlanır.</td></tr>
     <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
@@ -2145,6 +2152,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         <div>
                             <h2 class="text-base font-extrabold text-slate-900">Müşteri Seçimi & Etiket Basımı</h2>
                             <p class="text-xs text-slate-500">Listeden müşteri seçtiğinizde sağda gerçek 80x100 mm önizlemesi oluşur.</p>
+                        </div>
+                        <button type="button" class="btn-soft" onclick="toggleApp4CustEdit()" title="Müşteri adı, şehir, KAP ve plakayı elle düzeltin; etiketler ve A4 listesi bu değerlerle basılır"><i data-lucide="pencil" class="w-4 h-4"></i> Listeyi düzenle</button>
+                    </div>
+                    <div id="app4-custEdit" class="hidden border border-slate-200 rounded-2xl overflow-hidden">
+                        <div class="max-h-[340px] overflow-auto">
+                            <table class="data-table"><thead><tr><th>Müşteri</th><th>Şehir</th><th>KAP</th><th>Plaka</th></tr></thead><tbody id="app4-custEditBody"></tbody></table>
                         </div>
                     </div>
 
@@ -3470,8 +3483,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('app1-tableCount').innerText = rows.length === matchedData.length ? `${rows.length} satır` : `${rows.length} / ${matchedData.length} satır gösteriliyor`;
             const tbody = document.getElementById('previewBody');
             if (!rows.length) { tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-slate-500">${onlyBad && !term ? 'Eşleşmeyen satır yok 🎉' : 'Aramaya uyan satır yok.'}</td></tr>`; return; }
+            // Tüm hücreler düzenlenebilir; çıktı (Yazdır / Excel) düzenlenmiş değerleri kullanır
+            const e = (item, f, val, o = {}) => ceInput(val, `app1Edit(${matchedData.indexOf(item)},'${f}',this.value)`, { ...o, edited: ceIs(item, f) });
             tbody.innerHTML = rows.map(item => `
-                <tr class="${item.an ? '' : 'row-warn'}"><td class="font-semibold">${escapeHtml(item.delivery)}</td><td>${escapeHtml(item.shipment)}</td><td>${escapeHtml(item.billDoc)}</td><td>${escapeHtml(item.shipTo)}</td><td class="tabular-nums">${escapeHtml(item.packages)}</td><td class="tabular-nums">${parseNumberLoose(item.grossWeight).toFixed(3)}</td><td class="font-mono font-semibold ${item.an ? 'text-blue-800' : 'text-amber-700'}">${escapeHtml(item.an || 'Eşleşmedi')}</td><td>${escapeHtml(item.lokasyon || '')}</td></tr>`).join('');
+                <tr class="${item.an ? '' : 'row-warn'}"><td class="font-semibold">${e(item, 'delivery', item.delivery)}</td><td>${e(item, 'shipment', item.shipment)}</td><td>${e(item, 'billDoc', item.billDoc)}</td><td>${e(item, 'shipTo', item.shipTo)}</td><td class="tabular-nums">${e(item, 'packages', item.packages, { w: 50 })}</td><td class="tabular-nums">${e(item, 'grossWeight', parseNumberLoose(item.grossWeight).toFixed(3))}</td><td class="font-mono font-semibold ${item.an ? 'text-blue-800' : 'text-amber-700'}">${e(item, 'an', item.an || '', { ph: 'Eşleşmedi', w: 170 })}</td><td>${e(item, 'lokasyon', item.lokasyon || '')}</td></tr>`).join('');
+        }
+        function app1Edit(idx, field, value) {
+            const item = matchedData[idx]; if (!item) return;
+            value = String(value).trim();
+            item[field] = (field === 'packages' || field === 'grossWeight') ? ceNum(value) : value;
+            ceMark(item, field);
+            const matchedCount = matchedData.filter(i => i.an).length;
+            document.getElementById('statMatched').innerText = matchedCount + ' / ' + matchedData.length;
+            renderApp1Table();
         }
         function updatePreviewPlaka() { document.getElementById('previewPlakaLabel').innerText = document.getElementById('inputPlaka').value.trim() || '-'; }
         // Modül 1 Excel'i: "Yazdır" çıktısıyla aynı görünüm (plaka + Transport · AN sayısı · Toplam kap başlığı,
@@ -3639,6 +3663,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!newAN) { item.LOK = ''; } else { let fLOK = ''; if (globalStokMap.has(newAN)) { fLOK = globalStokMap.get(newAN); } else { for (let [k,v] of globalStokMap.entries()) { if (k.includes(newAN) || newAN.includes(k)) { fLOK = v; break; } } } item.LOK = fLOK; }
             updateKPIs(); renderTable(getApp2SearchFiltered());
         }
+        function app2Ce(r, f, val, o = {}) { return ceInput(val, `app2Edit('${r.id}','${f.replace(/'/g, "\\'")}',this.value)`, { ...o, edited: ceIs(r, f) }); }
+        function app2Edit(id, field, value) {
+            const item = finalResult.find(x => x.id === id); if (!item) return;
+            value = String(value).trim();
+            item[field] = (field === '# packages' || field === 'Gross Weight') ? ceNum(value) : value;
+            ceMark(item, field);
+            updateKPIs(); renderTable(getApp2SearchFiltered());
+        }
         function renderTable(data) {
             const bad = finalResult.filter(r => !r.AN || r.KAP_FARK).length;
             document.getElementById('app2-badCount').innerText = bad;
@@ -3646,15 +3678,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (finalResult.length && !data.length) { document.getElementById('tableBody').innerHTML = `<tr><td colspan="10" class="py-8 text-slate-500">Filtreye uyan satır yok.</td></tr>`; return; }
             document.getElementById('tableBody').innerHTML = data.map(r => `<tr class="${!r.AN ? 'row-bad' : (r.KAP_FARK ? 'row-warn' : '')}">
                 <td class="p-1"><input type="text" value="${escapeHtml(r.AN || '')}" placeholder="AN girin" onchange="updateManualAN('${r.id}', this.value)" class="w-full min-w-[170px] text-center bg-transparent focus:bg-white border border-transparent hover:border-slate-300 focus:border-emerald-500 rounded-md py-1.5 outline-none font-mono font-bold ${r.AN ? 'text-slate-800' : 'text-red-600 placeholder:text-red-400'}"></td>
-                <td class="text-blue-700 font-semibold" id="lok-${r.id}">${escapeHtml(r.LOK || '-')}</td>
-                <td>${escapeHtml(r.Delivery)}</td>
-                <td class="tabular-nums">${r['# packages']}</td>
-                <td>${escapeHtml(r['Ship-To'])}</td>
-                <td class="text-left">${escapeHtml(r['Ship to Name'])}</td>
-                <td class="font-semibold">${escapeHtml(r.City)}</td>
-                <td class="tabular-nums">${r['Gross Weight'].toFixed(3)}</td>
-                <td class="font-mono font-semibold ${r.KAP_FARK ? 'text-orange-800' : 'text-indigo-700'}" title="${escapeHtml(r.KAP_FARK || '')}">${escapeHtml(r.IM || '-')}${r.KAP_FARK ? `<div class="text-[11px] font-sans font-bold text-orange-700 leading-tight mt-0.5">${escapeHtml(r.KAP_FARK)}</div>` : ''}</td>
-                <td class="font-mono ${r.KAP_FARK ? 'text-orange-800 font-semibold' : 'text-slate-600'}">${escapeHtml(r.IM_TARIHI || '-')}</td>
+                <td class="text-blue-700 font-semibold" id="lok-${r.id}">${app2Ce(r, 'LOK', r.LOK)}</td>
+                <td>${app2Ce(r, 'Delivery', r.Delivery)}</td>
+                <td class="tabular-nums">${app2Ce(r, '# packages', r['# packages'], { w: 50 })}</td>
+                <td>${app2Ce(r, 'Ship-To', r['Ship-To'])}</td>
+                <td class="text-left">${app2Ce(r, 'Ship to Name', r['Ship to Name'], { w: 220 })}</td>
+                <td class="font-semibold">${app2Ce(r, 'City', r.City)}</td>
+                <td class="tabular-nums">${app2Ce(r, 'Gross Weight', Number(r['Gross Weight'] || 0).toFixed(3))}</td>
+                <td class="font-mono font-semibold ${r.KAP_FARK ? 'text-orange-800' : 'text-indigo-700'}">${app2Ce(r, 'IM', r.IM, { w: 120 })}${r.KAP_FARK || ceIs(r, 'KAP_FARK') ? `<div class="text-[11px] font-sans font-bold text-orange-700 leading-tight mt-0.5">${app2Ce(r, 'KAP_FARK', r.KAP_FARK, { ph: 'kap farkı notu' })}</div>` : ''}</td>
+                <td class="font-mono ${r.KAP_FARK ? 'text-orange-800 font-semibold' : 'text-slate-600'}">${app2Ce(r, 'IM_TARIHI', r.IM_TARIHI)}</td>
             </tr>`).join('');
         }
         document.getElementById('app2-onlyBad').addEventListener('change', () => renderTable(getApp2SearchFiltered()));
@@ -4138,6 +4170,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             });
         }
 
+        // ---------- Elle düzenleme (tüm modüller) ----------
+        // ceInput: düzenlenebilir hücre üretir; elle değiştirilen alanlar sarı görünür (item._ed kümesi)
+        function ceInput(value, onchange, opts = {}) {
+            const ed = opts.edited ? ' ce-edited' : '';
+            return `<input class="ce${ed}${opts.cls ? ' ' + opts.cls : ''}" value="${escapeHtml(value ?? '')}"${opts.ph ? ` placeholder="${escapeHtml(opts.ph)}"` : ''}${opts.w ? ` style="min-width:${opts.w}px"` : ''} onchange="${onchange}" onkeydown="if(event.key==='Enter') this.blur()" title="Düzenlemek için tıklayın">`;
+        }
+        const ceMark = (item, f) => { (item._ed || (item._ed = new Set())).add(f); };
+        const ceIs = (item, f) => !!(item._ed && item._ed.has(f));
+        const ceNum = v => { const n = parseNumberLoose(v); return isNaN(n) ? 0 : n; };
+
         // ---------- Liste durumu: Toplanıyor / Hazır ----------
         // Varsayılan: listenin tarihi bugünse "Toplanıyor", daha eskiyse "Hazır". Kullanıcı her an değiştirebilir;
         // seçim bu bilgisayarda (localStorage) liste adına göre saklanır.
@@ -4394,8 +4436,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Araç bilgisi</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
                         ${vis.map(r => `<tr>
                             <td><input type="checkbox" class="m6-cb-${gi}" value="${r.r}" checked></td>
-                            <td class="text-xs">${escapeHtml(r.liste)}</td><td class="text-xs">${escapeHtml(r.an)}</td><td>${escapeHtml(r.lok)}</td><td class="font-semibold">${escapeHtml(r.deliv)}</td><td>${r.kap}</td>
-                            <td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.city)}</td><td>${r.kg.toLocaleString('tr-TR', { maximumFractionDigits: 3 })}</td>
+                            <td class="text-xs">${m6Ce('hazir', r.r, 11, r.liste, 'Liste')}</td><td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 150)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK')}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery')}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
+                            <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 200)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir')}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg')}</td>
                             <td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
                             <td><input class="w-40 px-2 py-1 border border-slate-300 rounded-lg text-xs" value="${escapeHtml(r.irs)}" onchange="m6EditCell('hazir',${r.r},14,this.value.trim(),'Taşıma irsaliye no')"></td>
                             <td><button type="button" class="text-slate-400 hover:text-red-600" title="Satırı Hazır'dan sil" onclick="m6DeleteRow(${r.r})"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
@@ -4433,7 +4475,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         </div>
                     </div>
                     ${open ? `<div class="border-t border-green-200 overflow-x-auto bg-white rounded-b-xl"><table class="data-table"><thead><tr><th>Liste</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Taşıma irsaliye</th></tr></thead><tbody>
-                        ${rs.map(r => `<tr><td class="text-xs">${escapeHtml(r.liste)}</td><td class="font-semibold">${escapeHtml(r.deliv)}</td><td>${r.kap}</td><td>${escapeHtml(r.name)}</td><td>${escapeHtml(r.city)}</td><td class="text-xs">${escapeHtml(r.irs)}</td></tr>`).join('')}
+                        ${rs.map(r => `<tr><td class="text-xs">${m6Ce('sevk', r.r, 11, r.liste, 'Liste')}</td><td class="font-semibold">${m6Ce('sevk', r.r, 3, r.deliv, 'Delivery')}</td><td>${m6Ce('sevk', r.r, 4, r.kap, 'Kap', 50)}</td><td>${m6Ce('sevk', r.r, 6, r.name, 'Müşteri', 200)}</td><td>${m6Ce('sevk', r.r, 7, r.city, 'Şehir')}</td><td class="text-xs">${m6Ce('sevk', r.r, 14, r.irs, 'Taşıma irsaliye', 140)}</td></tr>`).join('')}
                     </tbody></table></div>` : ''}
                 </div>`;
             }).join('') : `<div class="text-sm text-slate-500 lg:col-span-2 py-4 text-center">${term ? 'Sevk edilenlerde aramaya uyan kayıt yok.' : 'Bu tarihte sevk edilen yok.'}</div>`;
@@ -4524,8 +4566,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             M6.open.delete('g:' + k);
             m6Mutate(`${plate} sevk edildi`, () => m6Ship(rowNums, plate));
         }
+        // Düzenlenebilir hücre (Sevk Güncel'e anında yazılır, Geri al ile geri alınır)
+        function m6Ce(sheetKey, r, col, val, label, w) { return ceInput(val, `m6EditCell('${sheetKey}',${r},${col},this.value.trim(),'${label}')`, { w }); }
         function m6EditCell(sheetKey, r, col, value, label) {
-            m6Mutate(`${label} güncellendi`, () => { m6SetCells(sheetKey, [r], col, value || null); });
+            const cur = m6Text(m6Ws()[sheetKey].getRow(r).getCell(col).value).trim();
+            if (String(value) === cur) return;
+            // Kap / Kg sayı, Delivery rakamsa sayı olarak yazılır
+            let v = value === '' ? null : value;
+            if (v != null && (col === 4 || col === 8)) v = ceNum(v);
+            else if (v != null && col === 3 && /^\d+$/.test(v) && v.length < 16) v = Number(v);
+            m6Mutate(`${label} güncellendi`, () => { m6SetCells(sheetKey, [r], col, v); });
         }
         function m6DeleteRow(r) {
             const o = m6RowObj(m6Ws().hazir.getRow(r), r);
@@ -4560,6 +4610,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         let sadeSheetName = '';
         let sadeHeaderExcelRow = 1;     // Excel'deki başlık satırı (1 tabanlı)
         let sadeHeaders = [];
+        let sadeFirstCol = 1;           // önizlemedeki 0. sütunun Excel sütun numarası (1 tabanlı)
         let sadeLastCol = 0;            // önizlemede gösterilecek son sütun (0 tabanlı, başlığı dolu olan son sütun)
         let sadeDateCol = -1, sadeYerCol = -1;
         let sadeRows = [];              // { excelRow, display:[], dateKey:'YYYY-MM-DD'|null, antrepo:bool }
@@ -4662,6 +4713,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 sadeFileBuffer = buf;
                 sadeSheetName = foundSheet;
                 sadeHeaderExcelRow = headerIdx + range.s.r + 1;
+                sadeFirstCol = range.s.c + 1;
 
                 const dateInput = document.getElementById('sade-dateInput');
                 if (!dateInput.value) dateInput.value = sadeTodayKey();
@@ -4703,11 +4755,20 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 body.innerHTML = `<tr><td colspan="${cols.length + 1}" class="p-6 text-center text-xs font-semibold text-slate-500">${sadeKeyToTrSafe(dayKey)} tarihinde ANTREPO satırı bulunamadı.</td></tr>`;
                 return;
             }
+            // Tüm hücreler düzenlenebilir; elle değiştirilenler çıktıya bu değerle yazılır (r.edits[sütun])
             body.innerHTML = sadeKeptRows.map((r, i) => `<tr><td class="text-center font-semibold text-slate-400">${i + 1}</td>${cols.map(c => {
-                const v = (c === sadeDateCol && r.dateKey) ? sadeKeyToTr(r.dateKey) : String(r.display[c] ?? '');
-                return `<td class="whitespace-nowrap ${c === sadeYerCol ? 'font-bold text-teal-800' : ''}">${escapeHtml(v)}</td>`;
+                const edited = r.edits && (c in r.edits);
+                const v = edited ? r.edits[c] : ((c === sadeDateCol && r.dateKey) ? sadeKeyToTr(r.dateKey) : String(r.display[c] ?? ''));
+                return `<td class="whitespace-nowrap ${c === sadeYerCol ? 'font-bold text-teal-800' : ''}">${ceInput(v, `sadeEdit(${r.excelRow},${c},this.value)`, { edited })}</td>`;
             }).join('')}</tr>`).join('');
         }
+        function sadeEdit(excelRow, col, value) {
+            const r = sadeRows.find(x => x.excelRow === excelRow); if (!r) return;
+            (r.edits || (r.edits = {}))[col] = String(value);
+            applySadeFilter();
+        }
+        // Elle girilen değer: sayıysa sayı olarak yazılır
+        const sadeEditValue = v => { const t = String(v).trim(); return /^-?\d+([.,]\d+)?$/.test(t) && t.length < 16 ? Number(t.replace(',', '.')) : (t === '' ? null : t); };
         function sadeKeyToTrSafe(key) { return sadeKeyToTr(key) || '-'; }
 
         // Formül hücreleri silinen satırlara bağlı olabileceği için sonuç değeri yazılır
@@ -4739,6 +4800,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 sadeKeptRows.forEach(r => {
                     const row = (r.display || []).slice();
                     if (sadeDateCol !== -1 && r.dateKey) row[sadeDateCol] = sadeKeyToTr(r.dateKey);
+                    if (r.edits) Object.entries(r.edits).forEach(([c, v]) => { row[Number(c)] = sadeEditValue(v); });
                     aoa.push(row);
                 });
                 // Eski .xls: biçimsiz ama yazdırırken sayfa numaralı
@@ -4778,7 +4840,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
             let dst = 1;
             for (let r = 1; r <= sadeHeaderExcelRow; r++) copyRow(r, dst++);
-            sadeKeptRows.forEach(item => copyRow(item.excelRow, dst++));
+            sadeKeptRows.forEach(item => {
+                const rowNo = dst++;
+                copyRow(item.excelRow, rowNo);
+                // Elle düzenlenen hücreler (önizlemedeki sütun → Excel sütunu)
+                if (item.edits) Object.entries(item.edits).forEach(([c, v]) => { outWs.getRow(rowNo).getCell(Number(c) + sadeFirstCol).value = sadeEditValue(v); });
+            });
 
             outWs.autoFilter = { from: { row: sadeHeaderExcelRow, column: 1 }, to: { row: sadeHeaderExcelRow, column: maxCol } };
             outWs.pageSetup.printTitlesRow = `${sadeHeaderExcelRow}:${sadeHeaderExcelRow}`;
@@ -6107,7 +6174,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return `<tr class="app3-subtotal-row"><td colspan="8" style="text-align:right;">${escapeHtml(label)} TOPLAM KAP: ${totalKap}</td></tr>`;
         }
 
-        function buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH) {
+        function buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH, editable = false) {
             const plateItems = app4RowItems.filter(item => (item.plaka || '').trim() === plate);
             if (plateItems.length === 0) return '';
 
@@ -6138,7 +6205,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                         const rawRow = app4RawSheetMatrix[item.originalRowIndex] || [];
                         let cellsHtml = '';
                         for (let c = 0; c < 8; c++) {
-                            cellsHtml += `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
+                            cellsHtml += editable ? `<td>${ceInput(String(rawRow[c] ?? ''), `app4RawEdit(${item.originalRowIndex},${c},this.value)`, { edited: !!(item._edc && item._edc.has(c)) })}</td>` : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
                         }
                         groupRowsHtml += `<tr>${cellsHtml}</tr>`;
                     });
@@ -6151,7 +6218,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     const rawRow = app4RawSheetMatrix[item.originalRowIndex] || [];
                     let cellsHtml = '';
                     for (let c = 0; c < 8; c++) {
-                        cellsHtml += `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
+                        cellsHtml += editable ? `<td>${ceInput(String(rawRow[c] ?? ''), `app4RawEdit(${item.originalRowIndex},${c},this.value)`, { edited: !!(item._edc && item._edc.has(c)) })}</td>` : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
                     }
                     rowsHtml += `<tr>${cellsHtml}</tr>`;
                 });
@@ -6204,7 +6271,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
             let previewCardsHtml = '';
             selectedPlates.forEach(plate => {
-                const tableBlock = buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH);
+                const tableBlock = buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH, true);
                 if (!tableBlock) return;
                 previewCardsHtml += `
                     <div class="bg-white rounded-xl shadow-md border border-slate-300 p-5 md:p-6 min-w-[760px] mx-auto space-y-2">
@@ -6220,6 +6287,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             container.innerHTML = previewCardsHtml || '<div class="text-center py-10 text-xs font-semibold text-slate-500">Seçili plakaya ait satır bulunamadı.</div>';
         }
 
+        // A4 önizlemesinde hücre düzenleme: yazdırma bu değerlerle yapılır
+        function app4RawEdit(rowIdx, col, value) {
+            const row = app4RawSheetMatrix[rowIdx] || (app4RawSheetMatrix[rowIdx] = []);
+            row[col] = String(value).trim();
+            const item = app4RowItems.find(x => x.originalRowIndex === rowIdx);
+            if (item) (item._edc || (item._edc = new Set())).add(col);
+            updateApp4A4Preview();
+        }
         function printSelectedApp4Plates() {
             const selectedPlates = Array.from(document.querySelectorAll('#app4-plateCheckboxList input[type="checkbox"]:checked')).map(cb => cb.value);
             if (selectedPlates.length === 0) { notify('Lütfen yazdırmak için en az bir plaka seçin!'); return; }
@@ -6310,8 +6385,34 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             renderCustomerList4(filtered);
         }
 
+        // Müşteri listesini elle düzenleme (ad, şehir, KAP, plaka) — etiket ve A4 listesi bu değerleri kullanır
+        function toggleApp4CustEdit() {
+            const box = document.getElementById('app4-custEdit');
+            box.classList.toggle('hidden');
+            if (!box.classList.contains('hidden')) renderApp4CustEdit();
+        }
+        function renderApp4CustEdit() {
+            const box = document.getElementById('app4-custEdit'); if (!box || box.classList.contains('hidden')) return;
+            const plate = document.getElementById('app4-plateSelect').value;
+            const term = document.getElementById('app4-customerSearch').value.toLocaleLowerCase('tr-TR');
+            const list = app4Customers.map((c, i) => [c, i]).filter(([c]) => (!plate || c.plaka === plate) && (!term || (c.name + ' ' + c.city).toLocaleLowerCase('tr-TR').includes(term)));
+            const e = (c, i, f, o = {}) => ceInput(c[f], `app4CustEdit(${i},'${f}',this.value)`, { ...o, edited: ceIs(c, f) });
+            document.getElementById('app4-custEditBody').innerHTML = list.length ? list.map(([c, i]) => `<tr><td class="text-left">${e(c, i, 'name', { w: 220 })}</td><td>${e(c, i, 'city')}</td><td class="tabular-nums">${e(c, i, 'kap', { w: 50 })}</td><td>${e(c, i, 'plaka')}</td></tr>`).join('')
+                : '<tr><td colspan="4" class="py-6 text-slate-500">Müşteri yok.</td></tr>';
+        }
+        function app4CustEdit(i, field, value) {
+            const c = app4Customers[i]; if (!c) return;
+            value = String(value).trim();
+            if (field === 'kap') { const n = parseInt(value, 10); c.kap = n > 0 ? n : 1; } else c[field] = value;
+            ceMark(c, field);
+            if (field === 'plaka' && value) uniquePlates.add(value);
+            filterApp4Customers();
+            if (typeof updateApp4A4Preview === 'function') updateApp4A4Preview();
+            renderApp4CustEdit();
+        }
         function renderCustomerList4(list) {
             updateApp4TopKpis(list);
+            renderApp4CustEdit();
             const selectElement = document.getElementById('app4-customerSelect'); selectElement.innerHTML = '';
             if (list.length === 0) { selectElement.innerHTML = '<option value="">Sonuç bulunamadı</option>'; updateApp4LabelLivePreview(); return; }
             list.forEach((cust, index) => {
