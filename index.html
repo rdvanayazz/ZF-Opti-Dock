@@ -1484,7 +1484,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         <li><b>Yazdır</b> ile doğrudan basın ya da <b>Excel İndir</b>'e basın.</li>
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
-      <div class="note">Yazdır çıktısı ve Excel aynı görünümdedir: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası.</div>
+      <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
       <div class="note"><b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da ana sayfadaki <b>Ayarlar</b>'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
     <div>
@@ -1910,7 +1910,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="lg:col-span-3 flex gap-2">
                         <button onclick="printApp1List()" class="btn-soft flex-1" title="A4 yatay yazdırır"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
                         <button onclick="downloadFinalExcel()" class="btn-mod flex-1"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
-                        <button onclick="colwOpen('m1')" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (çıktı ve Excel)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
+                        <button onclick="colwOpen('m1p')" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (Yazdır ve Excel ayrı ayrı)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
                     </div>
                 </div>
             </div>
@@ -3215,8 +3215,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const M2_PRINT_COLS = ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight'];
         // auto: orijinalde genişlik içeriğe göre otomatik (yazdırma); ayar yapılınca sabitlenir
         const COLW_DEFS = {
-            m1:  { group: 'Modül 01', title: 'AN Eşleştirme · Yazdır ve Excel', cols: ['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon'], def: [16, 15, 16, 16, 13, 11, 30, 21],
-                   sample: () => { const r = (typeof matchedData !== 'undefined' && (matchedData.find(i => i.an && i.lokasyon) || matchedData[0])) || {}; return [r.delivery || '166444020', r.shipment || '101427504', r.billDoc || '5014034233', r.shipTo || 'D052389020', r.packages || '22', r.grossWeight != null && r.grossWeight !== '' ? parseNumberLoose(r.grossWeight).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '4.712,5', r.an || '26341200AN00286089', r.lokasyon || '13-09-02']; } },
+            m1p: { group: 'Modül 01', title: 'AN Eşleştirme · Yazdır (Lokasyon\'a kadar)', cols: ['Delivery', '# packages', 'Gross Weight', 'AN', 'Lokasyon'], def: [16, 13, 11, 30, 21],
+                   sample: () => colwM1Sample().slice(0, 5) },
+            m1:  { group: 'Modül 01', title: 'AN Eşleştirme · Excel (tüm sütunlar)', cols: ['Delivery', '# packages', 'Gross Weight', 'AN', 'Lokasyon', 'Bill.Doc.', 'Ship-To'], def: [24, 19, 16, 45, 34, 17, 17], // A–E toplamı A4 yatay sayfa genişliği
+                   sample: () => colwM1Sample() },
             m2p: { group: 'Modül 02', title: 'İl İl Yazdır (A–H)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true, sample: () => colwM2Sample().slice(0, 8) },
             m2x: { group: 'Modül 02', title: 'CD Kesilecekler Excel', cols: [...M2_PRINT_COLS, '(boş)', '(boş)', '(boş)', 'IM', 'IM TARİHİ'], def: [28, 14, 15, 16, 15, 48, 16, 18, 10, 10, 10, 20, 15], sample: () => colwM2Sample() },
             m5p: { group: 'Modül 05', title: 'Plaka bazlı A4 liste (Yazdır)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true,
@@ -3231,6 +3233,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             stArac: { group: 'İstatistik', title: 'Excel · Araçlar', cols: ['Plaka', 'Sefer', 'Kap', 'Kap/sefer', 'Ton/sefer', 'Müşteri', 'Son sevk'], def: [26, 8, 9, 10, 10, 9, 12] },
             stBek: { group: 'İstatistik', title: 'Excel · Hazırda bekleyen', cols: ['Liste', 'Bekleme (iş günü)', 'Müşteri', 'Şehir', 'Kap', 'Araç bilgisi'], def: [18, 16, 44, 14, 9, 20] }
         };
+        function colwM1Sample() {
+            const r = (typeof matchedData !== 'undefined' && (matchedData.find(i => i.an && i.lokasyon) || matchedData[0])) || {};
+            return [r.delivery || '166444020', r.packages || '22', r.grossWeight != null && r.grossWeight !== '' ? parseNumberLoose(r.grossWeight).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '4.712,5', r.an || '26341200AN00286089', r.lokasyon || '13-09-02', r.billDoc || '5014034233', r.shipTo || 'D052389020'];
+        }
         function colwM2Sample() {
             const r = (typeof finalResult !== 'undefined' && finalResult[0]) || {};
             return [r.AN || '26341200AN00274966', r.LOK || '13-09-02', r.Delivery || '166420090', r['# packages'] ?? '22', r['Ship-To'] || 'D052159010', r['Ship to Name'] || 'DÖNMEZ MOTORLU ARAÇLAR', r.City || 'İSTANBUL', r['Gross Weight'] != null ? (Number(r['Gross Weight']) || 0).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '3.933,510', '', '', '', r.IM || '26341200IM00290820', r.IM_TARIHI || '24.11.2026'];
@@ -3262,7 +3268,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Excel sütunlarına uygular (ExcelJS 9'u varsayılan sayıp yazmadığı için 9.01)
         function colwApplyExcel(id, ws, first = 1) { colwGet(id).forEach((w, i) => { ws.getColumn(first + i).width = w === 9 ? 9.01 : w; }); }
 
-        let COLW_CUR = 'm1';
+        let COLW_CUR = 'm1p';
         function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; document.getElementById('colw-panel').classList.remove('hidden'); colwRender(); }
         function colwClose() { document.getElementById('colw-panel').classList.add('hidden'); }
         function colwRender() {
@@ -3795,6 +3801,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function updatePreviewPlaka() { document.getElementById('previewPlakaLabel').innerText = document.getElementById('inputPlaka').value.trim() || '-'; }
         // Modül 1 Excel'i: "Yazdır" çıktısıyla aynı görünüm (plaka + Transport · AN sayısı · Toplam kap başlığı,
         // AN gruplarına göre sıralı, aynı AN sayfalara bölünmez, A4 yatay, küçük sayfa numarası)
+        // Başlıktaki Transport: kutudaki değer, boşsa listedeki shipment numarası (tekse)
+        function app1TransportForHeader() {
+            const v = document.getElementById('inputTransport').value.trim(); if (v) return v;
+            const sh = [...new Set(matchedData.map(i => String(i.shipment || '').trim()).filter(Boolean))];
+            return sh.length === 1 ? sh[0] : sh.join(', ');
+        }
         async function downloadFinalExcel() {
             if (!matchedData.length) return; if (!consumeUse()) return; const wb = new ExcelJS.Workbook();
             const ws = wb.addWorksheet('Sayfa1', {
@@ -3807,17 +3819,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             ws.headerFooter = { oddFooter: '&C&"Arial"&8Sayfa &P / &N', evenFooter: '&C&"Arial"&8Sayfa &P / &N' };
             const thin = { style: 'thin' }, border = { top: thin, left: thin, bottom: thin, right: thin };
             const plaka = document.getElementById('inputPlaka').value.trim() || 'PLAKA';
-            const transport = document.getElementById('inputTransport').value.trim();
+            const transport = app1TransportForHeader(); // boşsa listedeki shipment
             const totKap = matchedData.reduce((s, i) => s + parseNumberLoose(i.packages), 0);
             const anCount = new Set(matchedData.map(i => String(i.an || '').trim()).filter(Boolean)).size;
             // 1. satır: sol plaka, sağ özet
-            const r1 = ws.addRow([plaka, null, null, null, null, `${transport ? 'Transport: ' + transport + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}`]);
-            r1.height = 34; ws.mergeCells('A1:E1'); ws.mergeCells('F1:H1');
+            const r1 = ws.addRow([plaka, null, `${transport ? 'Transport: ' + transport + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}`]);
+            r1.height = 34; ws.mergeCells('A1:B1'); ws.mergeCells('C1:E1'); // başlık A–E içinde: Lokasyon'a kadar seçip basınca tam çıkar
             r1.getCell(1).font = { name: 'Arial', size: 22, bold: true }; r1.getCell(1).alignment = { vertical: 'middle', horizontal: 'left' };
-            r1.getCell(6).font = { name: 'Arial', size: 12, bold: true }; r1.getCell(6).alignment = { vertical: 'middle', horizontal: 'right' };
-            for (let c = 1; c <= 8; c++) r1.getCell(c).border = { bottom: { style: 'medium' } };
+            r1.getCell(3).font = { name: 'Arial', size: 12, bold: true }; r1.getCell(3).alignment = { vertical: 'middle', horizontal: 'right' };
+            for (let c = 1; c <= 5; c++) r1.getCell(c).border = { bottom: { style: 'medium' } };
             // 2. satır: sütun adları
-            const r2 = ws.addRow(['Delivery', 'Shipment', 'Bill.Doc.', 'Ship-To', '# packages', 'Gross Weight', 'AN', 'Lokasyon']); r2.height = 26;
+            const r2 = ws.addRow(['Delivery', '# packages', 'Gross Weight', 'AN', 'Lokasyon', 'Bill.Doc.', 'Ship-To']); // Shipment başlıkta (Transport) yazdığı için sütun yok r2.height = 26;
             r2.eachCell(c => { c.font = { name: 'Arial', size: 11, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
             // Veri: aynı AN'in satırları bir arada; sayfaya sığmayan AN grubu bütün olarak sonraki sayfaya geçer
             const anGroups = new Map();
@@ -3828,18 +3840,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             [...anGroups.values()].forEach(g => {
                 if (used > 0 && used + g.length > PER_PAGE) { ws.getRow(ws.rowCount).addPageBreak(); used = 0; }
                 g.forEach((i, gi) => {
-                    const r = ws.addRow([num(i.delivery), num(i.shipment), num(i.billDoc), i.shipTo, parseNumberLoose(i.packages), parseNumberLoose(i.grossWeight), i.an || '', i.lokasyon || '']);
+                    const r = ws.addRow([num(i.delivery), parseNumberLoose(i.packages), parseNumberLoose(i.grossWeight), i.an || '', i.lokasyon || '', num(i.billDoc), i.shipTo]);
                     r.height = ROW_H;
                     r.eachCell({ includeEmpty: true }, (c, ci) => {
                         c.font = { name: 'Arial', size: 13, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
                         c.border = gi === 0 ? { ...border, top: { style: 'medium' } } : border;
                         if (!i.an) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
                     });
-                    r.getCell(6).numFmt = '#,##0.###';
+                    r.getCell(3).numFmt = '#,##0.###';
                 });
                 used = (used + g.length) > PER_PAGE ? (used + g.length) % PER_PAGE : used + g.length;
             });
             colwApplyExcel('m1', ws); // Ayarlar > Sütun genişlikleri
+            ws.pageSetup.printArea = `A$1:E$${ws.rowCount}`; // yazdırma alanı Lokasyon'a kadar; Bill.Doc. ve Ship-To dosyada durur
             const finalTransport = transport || 'TRANSPORT';
             const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${finalTransport}-${plaka} HAZIR.xlsx`);
         }
@@ -3849,21 +3862,22 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!matchedData.length) { notify('Önce iki dosyayı yükleyin.', 'warning'); return; }
             if (!consumeUse()) return;
             const plaka = document.getElementById('inputPlaka').value.trim() || 'PLAKA';
-            const transport = document.getElementById('inputTransport').value.trim();
+            const transport = app1TransportForHeader(); // boşsa listedeki shipment
             const totKap = matchedData.reduce((s, i) => s + parseNumberLoose(i.packages), 0);
             const anCount = new Set(matchedData.map(i => String(i.an || '').trim()).filter(Boolean)).size; // farklı AN sayısı
             const fmtKg = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 3 });
             // Aynı AN'in satırları tek blok: sayfaya sığmazsa blok bütün olarak sonraki sayfaya geçer
             const anGroups = new Map();
             matchedData.forEach((i, k) => { const key = String(i.an || '').trim() || ('__' + k); if (!anGroups.has(key)) anGroups.set(key, []); anGroups.get(key).push(i); });
-            const rowHtml = i => `<tr class="${i.an ? '' : 'lp-warn'}"><td>${escapeHtml(i.delivery)}</td><td>${escapeHtml(i.shipment)}</td><td>${escapeHtml(i.billDoc)}</td><td>${escapeHtml(i.shipTo)}</td><td>${escapeHtml(i.packages)}</td><td>${fmtKg(parseNumberLoose(i.grossWeight))}</td><td>${escapeHtml(i.an || '')}</td><td>${escapeHtml(i.lokasyon || '')}</td></tr>`;
+            // Yazdır: Lokasyon'a kadar (Bill.Doc. ve Ship-To yalnız Excel'de)
+            const rowHtml = i => `<tr class="${i.an ? '' : 'lp-warn'}"><td>${escapeHtml(i.delivery)}</td><td>${escapeHtml(i.packages)}</td><td>${fmtKg(parseNumberLoose(i.grossWeight))}</td><td>${escapeHtml(i.an || '')}</td><td>${escapeHtml(i.lokasyon || '')}</td></tr>`;
             const rows = [...anGroups.values()].map(g => `<tbody class="lp-cust">${g.map(rowHtml).join('')}</tbody>`).join('');
             document.getElementById('app3-print-area').innerHTML = `
                 <div class="app3-print-page">
                     <div class="app3-print-header"><span class="lp-plate">${escapeHtml(plaka)}</span><span>${transport ? 'Transport: ' + escapeHtml(transport) + ' · ' : ''}AN sayısı: ${anCount} · Toplam kap: ${totKap}</span></div>
-                    <table class="app3-print-table lp-table" style="${colwTableStyle('m1')}">
-                        ${colwColgroup('m1')}
-                        <thead><tr><th>Delivery</th><th>Shipment</th><th>Bill.Doc.</th><th>Ship-To</th><th># packages</th><th>Gross Weight</th><th>AN</th><th>Lokasyon</th></tr></thead>
+                    <table class="app3-print-table lp-table" style="${colwTableStyle('m1p')}">
+                        ${colwColgroup('m1p')}
+                        <thead><tr><th>Delivery</th><th># packages</th><th>Gross Weight</th><th>AN</th><th>Lokasyon</th></tr></thead>
                         ${rows}
                     </table>
                 </div>`;
@@ -4008,7 +4022,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // Yazdırma: A4 yatay, yalnız A-H sütunları (IM bilgileri kopyalama/ekran içindir), başlık her sayfada
             ws.pageSetup = { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
                 margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 },
-                printArea: `A1:H${ws.rowCount}`, printTitlesRow: '1:1' };
+                printArea: `A$1:H$${ws.rowCount}`, printTitlesRow: '1:1' };
             const d = app2ListDate(); const buf = await wb.xlsx.writeBuffer(); await saveOutput(new Blob([buf]), `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}. CD KESİLECEKLER.xlsx`);
             } catch (err) { notify('Excel oluşturulamadı: ' + (err.message || err), 'error'); } finally { hideBusy(); }
         });
