@@ -729,6 +729,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .st-table tbody tr[onclick] { cursor: pointer; }
         .st-table tbody tr:hover td { background: #f5f7ff; }
         .st-table td .st-htrack { min-width: 80px; }
+        .st-note { display: flex; gap: 6px; font-size: 11.5px; font-weight: 600; color: #475569; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 7px 10px; }
         .home-stats-btn { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
         .home-stats-btn:hover { filter: brightness(1.08); }
         @media print {
@@ -1716,7 +1717,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
-  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Müşteri satırına tıklayınca o müşterinin detayı açılır. Yazdır ve Excel ile rapor alınır. Dosyada hiçbir şey değiştirmez.</div>
+  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece sevk yapıldıysa sayılır; şirkete özel kapalı günler "Tatil günleri" düğmesinden eklenir. Müşteri satırına tıklayınca o müşterinin detayı açılır. Yazdır ve Excel ile rapor alınır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -6793,6 +6794,81 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const iso = `${m[3]}-${stPad(m[2])}-${stPad(m[1])}`;
             return Number(m[2]) >= 1 && Number(m[2]) <= 12 && Number(m[1]) >= 1 && Number(m[1]) <= 31 ? iso : '';
         }
+        // ---------- İş günü ----------
+        // Resmi tatiller (tam gün). Arife ve 28 Ekim yarım gündür, iş günü sayılır.
+        const ST_HOLIDAYS = {
+            '2025-01-01': 'Yılbaşı', '2025-03-30': 'Ramazan Bayramı', '2025-03-31': 'Ramazan Bayramı', '2025-04-01': 'Ramazan Bayramı', '2025-04-23': '23 Nisan', '2025-05-01': '1 Mayıs', '2025-05-19': '19 Mayıs',
+            '2025-06-06': 'Kurban Bayramı', '2025-06-07': 'Kurban Bayramı', '2025-06-08': 'Kurban Bayramı', '2025-06-09': 'Kurban Bayramı', '2025-07-15': '15 Temmuz', '2025-08-30': 'Zafer Bayramı', '2025-10-29': 'Cumhuriyet Bayramı',
+            '2026-01-01': 'Yılbaşı', '2026-03-20': 'Ramazan Bayramı', '2026-03-21': 'Ramazan Bayramı', '2026-03-22': 'Ramazan Bayramı', '2026-04-23': '23 Nisan', '2026-05-01': '1 Mayıs', '2026-05-19': '19 Mayıs',
+            '2026-05-27': 'Kurban Bayramı', '2026-05-28': 'Kurban Bayramı', '2026-05-29': 'Kurban Bayramı', '2026-05-30': 'Kurban Bayramı', '2026-07-15': '15 Temmuz', '2026-08-30': 'Zafer Bayramı', '2026-10-29': 'Cumhuriyet Bayramı',
+            '2027-01-01': 'Yılbaşı', '2027-03-09': 'Ramazan Bayramı', '2027-03-10': 'Ramazan Bayramı', '2027-03-11': 'Ramazan Bayramı', '2027-04-23': '23 Nisan', '2027-05-01': '1 Mayıs', '2027-05-16': 'Kurban Bayramı',
+            '2027-05-17': 'Kurban Bayramı', '2027-05-18': 'Kurban Bayramı', '2027-05-19': 'Kurban Bayramı / 19 Mayıs', '2027-07-15': '15 Temmuz', '2027-08-30': 'Zafer Bayramı', '2027-10-29': 'Cumhuriyet Bayramı'
+        };
+        const ST_HOL_KEY = 'zfOptiDockTatil';
+        function stCustomHolidays() { try { return JSON.parse(localStorage.getItem(ST_HOL_KEY) || '{}'); } catch (e) { return {}; } }
+        // Sabit tarihli resmi tatiller her yıl aynıdır; bayramlar (dini) yıl yıl değişir
+        const ST_FIXED = { '01-01': 'Yılbaşı', '04-23': '23 Nisan', '05-01': '1 Mayıs', '05-19': '19 Mayıs', '07-15': '15 Temmuz', '08-30': 'Zafer Bayramı', '10-29': 'Cumhuriyet Bayramı' };
+        function stHolidayName(iso) { return stCustomHolidays()[iso] || ST_HOLIDAYS[iso] || ST_FIXED[iso.slice(5)] || ''; }
+        // Bu yıl için bayram günleri girili mi? (hazır listede ya da elle eklenenlerde)
+        function stHasBayram(y) { const c = stCustomHolidays(); return Object.keys(ST_HOLIDAYS).concat(Object.keys(c)).some(d => d.startsWith(y + '-') && /bayram/i.test(ST_HOLIDAYS[d] || c[d] || '') && !/zafer|cumhuriyet|çocuk/i.test(ST_HOLIDAYS[d] || c[d] || '')); }
+        // İş günü: Pzt–Cum ve tatil değil. Sevk yapılan her gün de (Cumartesi, tatilde çalışma) iş günü sayılır.
+        function stIsWork(iso) {
+            if (ST.workDays && ST.workDays.has(iso)) return true;
+            const w = stWd(iso);
+            return w < 5 && !stHolidayName(iso);
+        }
+        // a (liste günü) ile b arasındaki iş günü: a hariç, b dahil. Aynı gün = 0
+        function stWorkDiff(a, b) {
+            if (!a || !b) return null;
+            if (b <= a) return b === a ? 0 : null;
+            const key = a + b; ST.wdMemo = ST.wdMemo || new Map();
+            if (ST.wdMemo.has(key)) return ST.wdMemo.get(key);
+            let n = 0, cur = a;
+            for (let i = 0; i < 400 && cur < b; i++) { cur = stAdd(cur, 1); if (stIsWork(cur)) n++; }
+            ST.wdMemo.set(key, n);
+            return n;
+        }
+        const ST_WAIT_NOTE = 'Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece o gün sevk yapıldıysa sayılır (arife yarım günleri iş günüdür).';
+        function stHolidayPanel() {
+            const y = m6TodayIso().slice(0, 4), cust = stCustomHolidays();
+            const offMap = { ...ST_HOLIDAYS }; [Number(y), Number(y) + 1].forEach(yy => Object.entries(ST_FIXED).forEach(([md, n]) => { if (!offMap[`${yy}-${md}`]) offMap[`${yy}-${md}`] = n; }));
+            const official = Object.entries(offMap).filter(([d]) => d.slice(0, 4) >= String(Number(y) - 1)).sort((a, b) => a[0] < b[0] ? -1 : 1);
+            const fmt = d => `${stTr(d)} ${ST_WD[stWd(d)]}`;
+            document.getElementById('stats-custBody').innerHTML = `
+                <div class="flex items-start justify-between gap-3"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">İş günü hesabı</div><div class="text-xl font-black text-slate-900">Tatil günleri</div><div class="text-sm font-semibold text-slate-500 max-w-2xl">${ST_WAIT_NOTE}</div></div>
+                <button type="button" class="btn-soft" onclick="document.getElementById('stats-custPanel').classList.add('hidden'); stRender()">Kapat</button></div>
+                ${stHasBayram(y) ? '' : `<div class="st-note" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span><b>${y} yılının Ramazan ve Kurban Bayramı günleri girili değil.</b> Sabit tatiller (1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs, 15 Temmuz, 30 Ağustos, 29 Ekim) her yıl kendiliğinden sayılır; bayram tarihleri her yıl değiştiği için aşağıdan ekleyin (açıklamaya "Ramazan Bayramı" / "Kurban Bayramı" yazın).</span></div>`}
+                <div class="panel p-4 space-y-3">
+                    <div class="text-sm font-extrabold text-slate-800">Tatil / kapalı gün ekle <span class="font-semibold text-slate-500">(bayramlar, şirkete özel günler)</span></div>
+                    <div class="flex flex-wrap items-end gap-2">
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Başlangıç</label><input type="date" id="st-holDate" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold"></div>
+                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Bitiş (birden çok gün ise)</label><input type="date" id="st-holEnd" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold"></div>
+                        <input type="text" id="st-holName" placeholder="Açıklama (ör. Yıl sonu sayımı)" class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
+                        <button type="button" class="btn-mod" onclick="stAddHoliday()"><i data-lucide="plus" class="w-4 h-4"></i> Ekle</button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">${Object.keys(cust).sort().map(d => `<span class="m6-block" style="color:#3730a3;background:#eef2ff;border-color:#c7d2fe">${fmt(d)} · ${escapeHtml(cust[d])}<button type="button" style="color:#3730a3" onclick="stDelHoliday('${d}')">✕</button></span>`).join('') || '<span class="text-xs text-slate-400">Eklenmiş özel gün yok.</span>'}</div>
+                    <div class="text-xs text-slate-500">Özel günler bu bilgisayarda saklanır.</div>
+                </div>
+                <div class="panel p-4"><div class="text-sm font-extrabold text-slate-800 mb-2">Resmi tatiller</div>
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 text-sm">${official.map(([d, n]) => `<div class="flex justify-between gap-2 py-1 border-b border-slate-100"><span class="font-bold text-slate-700 tabular-nums">${fmt(d)}</span><span class="text-slate-500">${n}</span></div>`).join('')}</div></div>`;
+            document.getElementById('stats-custPanel').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function stHolChanged() { ST.cache = null; ST.wdMemo = null; }
+        function stAddHoliday() {
+            const d = document.getElementById('st-holDate').value; if (!d) { notify('Tarih seçin.', 'warning'); return; }
+            let e = document.getElementById('st-holEnd').value || d; if (e < d) e = d;
+            if (stDiff(d, e) > 31) { notify('En fazla 31 günlük aralık eklenebilir.', 'warning'); return; }
+            const c = stCustomHolidays(), nm = document.getElementById('st-holName').value.trim() || 'Özel tatil';
+            for (let cur = d; cur <= e; cur = stAdd(cur, 1)) c[cur] = nm;
+            try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(c)); } catch (e) {}
+            stHolChanged(); stHolidayPanel();
+        }
+        function stDelHoliday(d) {
+            const c = stCustomHolidays(); delete c[d];
+            try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(c)); } catch (e) {}
+            stHolChanged(); stHolidayPanel();
+        }
         const stIsRandevu = p => !p || /^randevu/i.test(p) || p === '-';
 
         // ---------- Veri ----------
@@ -6800,13 +6876,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (ST.cache && ST.cache.buf === M6.lastBuf) return ST.cache;
             const today = m6TodayIso(), rows = [];
             let bad = 0, total = 0;
-            m6AllShipped().forEach(o => {
+            const src = m6AllShipped();
+            // Sevk yapılan günler iş günüdür (Cumartesi mesaisi, tatilde çalışma)
+            ST.workDays = new Set(); ST.wdMemo = null;
+            src.forEach(o => { const d = stParseTr(o.tarih); if (d && d <= today) ST.workDays.add(d); });
+            src.forEach(o => {
                 total++;
                 const d = stParseTr(o.tarih);
                 if (!d || d < '2015-01-01' || d > today) { bad++; return; }
                 const l = stParseTr(o.liste);
-                let wait = l ? stDiff(l, d) : null;
-                if (wait != null && (wait < 0 || wait > 120)) wait = null;
+                const cal = l ? stDiff(l, d) : null;
+                const wait = cal == null || cal < 0 || cal > 120 ? null : stWorkDiff(l, d);
                 const plate = String(o.arac || '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
                 const name = o.name || '(adsız)';
                 rows.push({ d, l, wait, kap: o.kap || 0, kg: o.kg || 0, name, city: (o.city || '').toLocaleUpperCase('tr-TR') || '—', plate: stIsRandevu(plate) ? '' : plate, deliv: o.deliv, liste: o.liste });
@@ -6954,7 +7034,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 ${stKpi('truck', 'Sefer (araç·gün)', nf(A.trips), A.trips ? `sefer başı ${nf(A.kap / A.trips)} kap` : '', B && stDelta(A.trips, B.trips))}
                 ${stKpi('users', 'Müşteri', nf(A.cust), B ? `önceki ${nf(B.cust)}` : '', B && stDelta(A.cust, B.cust))}
                 ${stKpi('calendar-days', 'Sevk günü ortalaması', nf(perDay) + ' kap', `${A.days} gün sevk yapıldı`, B && stDelta(perDay, perDayB))}
-                ${stKpi('hourglass', 'Ort. bekleme', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'liste tarihinden sevke', B && stDelta(A.wait, B.wait, true))}
+                ${stKpi('hourglass', 'Ort. bekleme · iş günü', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'listeden sevke, tatiller hariç', B && stDelta(A.wait, B.wait, true))}
             </div>`);
 
             if (rows.length) {
@@ -6971,13 +7051,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const wdKap = Array(7).fill(0), wdDays = Array(7).fill(null).map(() => new Set());
                 rows.forEach(r => { const w = stWd(r.d); wdKap[w] += r.kap; wdDays[w].add(r.d); });
                 const wdItems = ST_WD.map((l, i) => ({ label: l, value: wdDays[i].size ? Math.round(wdKap[i] / wdDays[i].size) : 0, tip: `${l}: ortalama ${nf(wdDays[i].size ? wdKap[i] / wdDays[i].size : 0)} kap (${wdDays[i].size} gün)` }));
-                const wb = [['Aynı gün', w => w === 0], ['1 gün', w => w === 1], ['2 gün', w => w === 2], ['3–5 gün', w => w >= 3 && w <= 5], ['6–10 gün', w => w >= 6 && w <= 10], ['10+ gün', w => w > 10]];
+                const wb = [['Aynı gün', w => w === 0], ['1 iş günü', w => w === 1], ['2 iş günü', w => w === 2], ['3–5 iş günü', w => w >= 3 && w <= 5], ['6–10 iş günü', w => w >= 6 && w <= 10], ['10+ iş günü', w => w > 10]];
                 const withW = rows.filter(r => r.wait != null), wTot = withW.reduce((s, r) => s + r.kap, 0) || 1;
                 const waitItems = wb.map(([l, f], i) => { const k = withW.filter(r => f(r.wait)).reduce((s, r) => s + r.kap, 0); return { label: l, value: k, text: `${nf(k)} kap · %${nf(k / wTot * 100)}` }; });
                 const waitColors = ['#10b981', '#22c55e', '#84cc16', '#f59e0b', '#f97316', '#ef4444'];
                 H.push(`<div class="grid lg:grid-cols-2 gap-5">
                     ${stCard('Haftanın günleri (ortalama kap)', 'calendar-range', stBars(wdItems, { h: 200 }))}
-                    ${stCard('Listeden sevke geçen süre', 'hourglass', `<div class="space-y-2">${waitItems.map((it, i) => stHBars([it], waitColors[i])).join('')}</div><div class="text-xs text-slate-500 mt-3">Kap bazında. Liste tarihi okunamayan ${nf(rows.length - withW.length)} satır hariç.</div>`)}
+                    ${stCard('Listeden sevke geçen süre (iş günü)', 'hourglass', `<div class="space-y-2">${waitItems.map((it, i) => stHBars([it], waitColors[i])).join('')}</div><div class="st-note mt-3"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>${ST_WAIT_NOTE}${stHasBayram(m6TodayIso().slice(0, 4)) ? '' : ` <b style="color:#b45309">${m6TodayIso().slice(0, 4)} bayram günleri girili değil — "Tatil günleri"nden ekleyin.</b>`} Kap bazındadır; liste tarihi okunamayan ${nf(rows.length - withW.length)} satır hariç.</span></div>`, `<button type="button" class="m6-match no-print" onclick="stHolidayPanel()"><i data-lucide="calendar-off" class="w-3.5 h-3.5 inline"></i> Tatil günleri</button>`)}
                 </div>`);
 
                 // Müşteriler
@@ -6988,8 +7068,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const showAll = !!ST.allCust, q = m6Norm(ST.custQ || '');
                 const custShown = custs.map((c, i) => [c, i]).filter(([c]) => !q || m6Norm(c.name).includes(q) || m6Norm(c.city).includes(q)).slice(0, showAll || q ? 1000 : 15);
                 const cmax = custs.length ? custs[0].kap : 1;
-                const custTable = `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>#</th><th>Müşteri</th><th>Şehir</th><th class="text-right">Kap</th><th style="width:22%"></th><th class="text-right">Pay</th><th class="text-right">Ton</th><th class="text-right">Sefer</th><th class="text-right">Ort. bekleme</th><th class="text-right">Son sevk</th></tr></thead><tbody>
-                    ${custShown.map(([c, i]) => `<tr onclick="stCust(${i})" title="Detay için tıklayın"><td class="text-slate-400">${i + 1}</td><td class="font-bold text-slate-900">${escapeHtml(c.name)}</td><td>${escapeHtml(c.city)}</td><td class="text-right font-extrabold">${nf(c.kap)}</td><td><div class="st-htrack"><div class="st-hfill" style="width:${(c.kap / cmax * 100).toFixed(1)}%"></div></div></td><td class="text-right">%${nf(c.kap / (A.kap || 1) * 100, 1)}</td><td class="text-right">${ton(c.kg)}</td><td class="text-right">${c.trips.size}</td><td class="text-right">${c.wK ? nf(c.wS / c.wK, 1) + ' g' : '—'}</td><td class="text-right">${stShort(c.last)}</td></tr>`).join('')}
+                const custTable = `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>#</th><th>Müşteri</th><th>Şehir</th><th class="text-right">Kap</th><th style="width:22%"></th><th class="text-right">Pay</th><th class="text-right">Ton</th><th class="text-right">Sefer</th><th class="text-right">Ort. bekleme (iş g.)</th><th class="text-right">Son sevk</th></tr></thead><tbody>
+                    ${custShown.map(([c, i]) => `<tr onclick="stCust(${i})" title="Detay için tıklayın"><td class="text-slate-400">${i + 1}</td><td class="font-bold text-slate-900">${escapeHtml(c.name)}</td><td>${escapeHtml(c.city)}</td><td class="text-right font-extrabold">${nf(c.kap)}</td><td><div class="st-htrack"><div class="st-hfill" style="width:${(c.kap / cmax * 100).toFixed(1)}%"></div></div></td><td class="text-right">%${nf(c.kap / (A.kap || 1) * 100, 1)}</td><td class="text-right">${ton(c.kg)}</td><td class="text-right">${c.trips.size}</td><td class="text-right">${c.wK ? nf(c.wS / c.wK, 1) : '—'}</td><td class="text-right">${stShort(c.last)}</td></tr>`).join('')}
                     </tbody></table></div>`;
                 const top5 = custs.slice(0, 5).reduce((s, c) => s + c.kap, 0);
                 H.push(stCard(`Müşteriler <span class="text-slate-400 font-bold text-sm">(${custs.length})</span>`, 'users', custTable + `<div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs font-semibold text-slate-500 no-print"><span>İlk 5 müşteri toplam kapın %${nf(top5 / (A.kap || 1) * 100)}'i. Satıra tıklayınca müşteri detayı açılır.</span>${!q && custs.length > 15 ? `<button type="button" class="m6-match" onclick="ST.allCust=!ST.allCust; stRender()">${showAll ? 'İlk 15' : `Tümünü göster (${custs.length})`}</button>` : ''}</div>`,
@@ -7027,10 +7107,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
         function stWaitingCard() {
             const t = m6TodayIso(), lists = m6ParseHazir(), blocks = m6ActiveBlockMap();
-            const buckets = [['Bugünkü liste', a => a <= 0, '#10b981'], ['1 gün', a => a === 1, '#84cc16'], ['2–3 gün', a => a >= 2 && a <= 3, '#f59e0b'], ['4+ gün', a => a >= 4, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
+            const buckets = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a === 1, '#84cc16'], ['2–3 iş günü', a => a >= 2 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a >= 4, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
             const all = [], perList = [];
             lists.forEach(l => {
-                const ld = stParseTr(l.name), age = ld ? stDiff(ld, t) : null;
+                const ld = stParseTr(l.name), age = ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null;
                 const k = l.rows.reduce((s, r) => s + r.kap, 0);
                 if (k) perList.push({ name: l.name, age, kap: k });
                 l.rows.forEach(r => all.push({ ...r, age }));
@@ -7055,9 +7135,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </div>
                 ${stack}
                 <div class="grid lg:grid-cols-2 gap-5 mt-5">
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${c.age} gün` : ''}` })), '#f59e0b')}</div></div>
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : l.age + ' gün'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
-                </div>`);
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${c.age} iş g.` : ''}` })), '#f59e0b')}</div></div>
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : l.age + ' iş g.'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
+                </div>
+                <div class="st-note mt-4"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>Bekleme süreleri liste tarihinden bugüne iş günüyle hesaplanır; Pazar ve resmi tatiller sayılmaz.</span></div>`);
         }
 
         // ---------- Müşteri detayı ----------
@@ -7080,13 +7161,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
                     ${stKpi('package', 'Seçili dönem', nf(Ap.kap) + ' kap', `${Ap.trips} sefer`)}
                     ${stKpi('archive', 'Tüm kayıt', nf(A.kap) + ' kap', `${stShort(all[0] ? all[0].d : t)}'den beri`)}
-                    ${stKpi('hourglass', 'Ort. bekleme', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'tüm kayıt')}
+                    ${stKpi('hourglass', 'Ort. bekleme', A.wait != null ? nf(A.wait, 1) + ' gün' : '—', 'iş günü, tatiller hariç')}
                     ${stKpi('clock', 'Son sevk', all.length ? stTr(all[all.length - 1].d) : '—', all.length ? stDiff(all[all.length - 1].d, t) + ' gün önce' : '')}
                     ${stKpi('package-open', 'Şu an bekleyen', nf(wk) + ' kap', waiting.length ? [...new Set(waiting.map(r => r.list))].join(', ') : 'yok')}
                 </div>
                 ${stCard('Son 12 ay', 'trending-up', stBars(S.items.slice(-12), { h: 170 }))}
                 <div class="grid md:grid-cols-2 gap-4">
-                    ${stCard('Son sevkler', 'list', `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>Tarih</th><th>Plaka</th><th class="text-right">Kap</th><th class="text-right">Satır</th><th class="text-right">Bekleme</th></tr></thead><tbody>${last.map(r => `<tr><td>${stTr(r.d)}</td><td>${escapeHtml(r.plate)}</td><td class="text-right font-bold">${nf(r.kap)}</td><td class="text-right">${r.n}</td><td class="text-right">${r.wait != null ? r.wait + ' g' : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
+                    ${stCard('Son sevkler', 'list', `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>Tarih</th><th>Plaka</th><th class="text-right">Kap</th><th class="text-right">Satır</th><th class="text-right">Bekleme (iş g.)</th></tr></thead><tbody>${last.map(r => `<tr><td>${stTr(r.d)}</td><td>${escapeHtml(r.plate)}</td><td class="text-right font-bold">${nf(r.kap)}</td><td class="text-right">${r.n}</td><td class="text-right">${r.wait != null ? r.wait : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
                     ${stCard('Taşıyan araçlar (satır)', 'truck', `<div class="space-y-2">${stHBars([...vehicles.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([p, n]) => ({ label: p, value: n })))}</div>`)}
                 </div>`;
             document.getElementById('stats-custPanel').classList.remove('hidden');
@@ -7117,19 +7198,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 ['Dönem', `${stTr(P.from)} – ${stTr(P.to)}`], ['Kaynak dosya', M6.srcName],
                 ['Sevk edilen kap', A.kap], ['Toplam ağırlık (ton)', Math.round(A.kg / 100) / 10], ['Sefer (araç·gün)', A.trips],
                 ['Müşteri sayısı', A.cust], ['Sevk yapılan gün', A.days], ['Sevk günü ortalaması (kap)', A.days ? Math.round(A.kap / A.days) : 0],
-                ['Ortalama bekleme (gün, kap ağırlıklı)', A.wait != null ? Math.round(A.wait * 10) / 10 : '—']]);
+                ['Ortalama bekleme (iş günü, kap ağırlıklı)', A.wait != null ? Math.round(A.wait * 10) / 10 : '—'], ['Not', ST_WAIT_NOTE]]);
             const S = stSeries(rows, P.from, P.to);
             add({ day: 'Günlük', week: 'Haftalık', month: 'Aylık' }[S.unit], [['Dönem', 16], ['Kap', 10], ['Ton', 10, '0.0'], ['Sefer', 10]], S.items.map(i => [S.unit === 'month' ? i.label : stTr(i.key), i.value, i.kg / 1000, i.trips]));
             const group = (keyFn) => { const m = new Map(); rows.forEach(r => { const k = keyFn(r); let g = m.get(k); if (!g) m.set(k, g = { kap: 0, kg: 0, trips: new Set(), wS: 0, wK: 0, last: '', city: r.city, cust: new Set() }); g.kap += r.kap; g.kg += r.kg; g.trips.add(stTripKey(r)); g.cust.add(r.name); if (r.wait != null) { g.wS += r.wait * r.kap; g.wK += r.kap; } if (r.d > g.last) g.last = r.d; }); return [...m.entries()].sort((a, b) => b[1].kap - a[1].kap); };
-            add('Müşteriler', [['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Pay %', 9, '0.0'], ['Ton', 9, '0.0'], ['Sefer', 8], ['Ort. bekleme (gün)', 18, '0.0'], ['Son sevk', 12]],
+            add('Müşteriler', [['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Pay %', 9, '0.0'], ['Ton', 9, '0.0'], ['Sefer', 8], ['Ort. bekleme (iş günü)', 20, '0.0'], ['Son sevk', 12]],
                 group(r => r.name).map(([n, g]) => [n, g.city, g.kap, g.kap / (A.kap || 1) * 100, g.kg / 1000, g.trips.size, g.wK ? g.wS / g.wK : null, stTr(g.last)]));
             add('Şehirler', [['Şehir', 18], ['Kap', 9], ['Pay %', 9, '0.0'], ['Ton', 9, '0.0'], ['Müşteri', 9]],
                 group(r => r.city).map(([n, g]) => [n, g.kap, g.kap / (A.kap || 1) * 100, g.kg / 1000, g.cust.size]));
             add('Araçlar', [['Plaka', 26], ['Sefer', 8], ['Kap', 9], ['Kap/sefer', 10, '0'], ['Ton/sefer', 10, '0.0'], ['Müşteri', 9], ['Son sevk', 12]],
                 group(r => r.plate || 'Randevu / plakasız').sort((a, b) => b[1].trips.size - a[1].trips.size).map(([n, g]) => [n, g.trips.size, g.kap, g.kap / g.trips.size, g.kg / 1000 / g.trips.size, g.cust.size, stTr(g.last)]));
             const t = m6TodayIso();
-            add('Hazırda bekleyen', [['Liste', 18], ['Liste yaşı (gün)', 14], ['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Araç bilgisi', 20]],
-                m6ParseHazir().flatMap(l => { const ld = stParseTr(l.name); return l.rows.map(r => [l.name, ld ? stDiff(ld, t) : null, r.name, r.city, r.kap, r.arac]); }));
+            add('Hazırda bekleyen', [['Liste', 18], ['Bekleme (iş günü)', 16], ['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Araç bilgisi', 20]],
+                m6ParseHazir().flatMap(l => { const ld = stParseTr(l.name); return l.rows.map(r => [l.name, ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null, r.name, r.city, r.kap, r.arac]); }));
             const buf = await wb.xlsx.writeBuffer();
             await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `İSTATİSTİK ${stTr(P.from)}-${stTr(P.to)}.xlsx`);
         }
