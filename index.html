@@ -3316,6 +3316,36 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('colw-panel'); if (p && !p.classList.contains('hidden')) colwClose(); } });
 
+        // Excel'de kaydedilmiş bazı koşullu biçim / veri doğrulama kuralları kütüphanece eksik okunur
+        // ve dosya geri yazılırken "reading '0'" hatası verir. Yazılamayacak kuralları ayıklar; kaç tane çıkarıldığını döndürür.
+        function xlSanitize(wb) {
+            let dropped = 0;
+            const hasF = r => Array.isArray(r.formulae) && r.formulae.length > 0 && r.formulae[0] != null && r.formulae[0] !== '';
+            const hasCfvo = r => Array.isArray(r.cfvo) && r.cfvo.length > 0;
+            const ok = r => {
+                if (!r || typeof r !== 'object' || !r.type) return false;
+                switch (r.type) {
+                    case 'expression': case 'cellIs': return hasF(r);
+                    case 'colorScale': return hasCfvo(r) && Array.isArray(r.color);
+                    case 'dataBar': case 'iconSet': return hasCfvo(r);
+                    case 'containsText': case 'timePeriod': case 'top10': case 'aboveAverage': return true;
+                    default: return false;
+                }
+            };
+            (wb.worksheets || []).forEach(ws => {
+                if (Array.isArray(ws.conditionalFormattings)) {
+                    ws.conditionalFormattings = ws.conditionalFormattings.filter(cf => {
+                        if (!cf || !cf.ref || !Array.isArray(cf.rules)) { dropped++; return false; }
+                        const before = cf.rules.length; cf.rules = cf.rules.filter(ok); dropped += before - cf.rules.length;
+                        return cf.rules.length > 0;
+                    });
+                }
+                const dv = ws.dataValidations && ws.dataValidations.model;
+                if (dv) Object.keys(dv).forEach(k => { const v = dv[k]; if (v && v.type && v.type !== 'any' && !hasF(v)) { delete dv[k]; dropped++; } });
+            });
+            return dropped;
+        }
+
         function findKeyRobust(keys, keywords) {
             for (let kw of keywords) {
                 let cleanKw = normalizeHeaderName(kw);
@@ -4200,7 +4230,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
         // ---------- Dosya yükleme / kaydetme ----------
         function m6Drop(e, el) { e.preventDefault(); el.classList.remove('drag-active'); if (e.dataTransfer.files.length) m6LoadFile(e.dataTransfer.files[0]); }
-        async function m6LoadBuffer(buf) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); M6.wb = wb; }
+        async function m6LoadBuffer(buf) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); M6.cfDropped = xlSanitize(wb); M6.wb = wb; }
         async function m6LoadFile(file) {
             if (!/\.xlsx$/i.test(file.name)) { notify('Sevk Güncel .xlsx olmalıdır (Excel\'de "Farklı Kaydet > .xlsx").', 'error'); return; }
             document.getElementById('app6-fileName').innerText = file.name;
@@ -4213,6 +4243,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 if (!sevk) notify('"SEVK EDİLEN" sayfası bulunamadı. Sevk etme çalışmaz; doğru dosya mı?', 'warning');
                 M6.lastBuf = buf; M6.undo = []; M6.srcName = file.name; M6.dirty = false; M6.savedAt = ''; M6.shippedNow = new Set(); M6.open = new Set();
                 const n = m6ParseHazir().reduce((s, l) => s + l.rows.reduce((a, r) => a + r.kap, 0), 0);
+                if (M6.cfDropped) notify(`Dosyada Excel'in kaydettiği ${M6.cfDropped} biçim kuralı okunamadı; kaydederken bu kurallar çıkarılacak (veriler etkilenmez).`, 'info', 'Bilgi');
                 setDz('app6-dropZone', 'ok', `✓ ${n} kap bekliyor`);
                 document.getElementById('app6-main').classList.remove('hidden');
                 if (!document.getElementById('m6-date').value) document.getElementById('m6-date').value = m6TodayIso();
@@ -4261,6 +4292,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try {
                 await afterPaint();
                 const extra = fn() || '';
+                xlSanitize(M6.wb);
                 const buf = await M6.wb.xlsx.writeBuffer();
                 M6.undo.push({ buf: before, label }); if (M6.undo.length > 30) M6.undo.shift();
                 M6.lastBuf = buf;
@@ -5235,7 +5267,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             let srcWb = new ExcelJS.Workbook();
             let srcWs = null;
             try {
-                await srcWb.xlsx.load(sadeFileBuffer);
+                await srcWb.xlsx.load(sadeFileBuffer); xlSanitize(srcWb);
                 srcWs = srcWb.getWorksheet(sadeSheetName) || srcWb.worksheets[0];
             } catch (err) {
                 srcWs = null; // eski .xls: biçimsiz yedek yol
@@ -5623,7 +5655,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!originalFile3_1_Buffer) return null;
             const wb = new ExcelJS.Workbook();
             try {
-                await wb.xlsx.load(originalFile3_1_Buffer);
+                await wb.xlsx.load(originalFile3_1_Buffer); xlSanitize(wb);
             } catch (err) {
                 notify('Revize dosyası oluşturulamadı. Sevk güncel dosyası .xlsx formatında olmalıdır (eski .xls desteklenmez). Dosyayı Excel\'de "Farklı Kaydet > .xlsx" yapıp tekrar yükleyin.', 'error');
                 return null;
