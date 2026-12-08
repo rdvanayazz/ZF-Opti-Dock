@@ -654,6 +654,18 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .lp-doc tr { break-inside: avoid; page-break-inside: avoid; }
         .lp-doc tr.lp-warn td { background: #fef3c7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-measure { position: absolute; left: -10000px; top: 0; width: 281mm; visibility: hidden; }
+        /* Arkalı önlü boş sayfa + ölçüm alanı (yazdırma stilinin aynısı) */
+        .dx-blank { display: none; }
+        @media print {
+            .dx-blank { display: block; page: dxblank; break-before: page; break-after: page; height: 1px; }
+            @page dxblank { @bottom-center { content: none; } }
+        }
+        .dx-meas { position: absolute; left: -10000px; top: 0; width: 285mm; padding: 0 6mm; box-sizing: border-box; visibility: hidden; background: #fff; }
+        .dx-meas .app3-print-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px; font-size: 13pt; font-weight: 800; }
+        .dx-meas .app3-print-table { width: 100%; border-collapse: collapse; table-layout: auto; font-family: Arial, Helvetica, sans-serif; }
+        .dx-meas .app3-print-table th, .dx-meas .app3-print-table td { border: 1px solid #000; padding: 4px 5px; font-size: 9.5pt; line-height: 1.25; text-align: left; word-wrap: break-word; }
+        .dx-meas .app3-print-table th { font-weight: 700; text-align: center; }
+        .dx-meas .app3-subtotal-row td { font-weight: 800; }
         /* Düzenlenebilir hücre: görünüşte normal metin, üzerine gelince/tıklayınca kutu olur */
         .ce { width: 100%; min-width: 56px; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px; font: inherit; color: inherit; text-align: inherit; outline: none; }
         .ce:hover { border-color: #cbd5e1; background: #fff; }
@@ -1828,7 +1840,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
     <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
     <tr><td>Bir hücredeki bilgi yanlış</td><td>Tablolarda hücreye tıklayıp düzeltin, Enter'a basın. Elle değiştirilen hücreler sarı görünür; Excel ve yazdırma çıktısı bu değerle alınır. Modül 05'te <b>Listeyi düzenle</b> ve A4 önizlemesi, Modül 06'da kartın satırları da düzenlenebilir.</td></tr>
-    <tr><td>Arkalı önlü basınca irsaliyeler birbirinin arkasına düşüyor</td><td>Modül 05'te <b>Arkalı önlü</b> kutucuğunu işaretleyin; her nüsha ve irsaliye yeni kâğıdın önünden başlar. Seçim hatırlanır.</td></tr>
+    <tr><td>Arkalı önlü basınca belgeler birbirinin arkasına düşüyor</td><td><b>Arkalı önlü</b> kutucuğunu işaretleyin: Modül 05 irsaliye PDF'i, Modül 05 plaka bazlı A4 liste (her nüsha) ve Modül 02 İl İl Yazdır (her il sayfası) yeni kâğıdın önünden başlar; gereken yerlere boş sayfa eklenir, boş sayfada sayfa numarası basılmaz. Seçim hatırlanır ve tüm modüllerde ortaktır (birinde açınca hepsinde açık olur).</td></tr>
     <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
     <tr><td>Dosya yanlış kutuya yüklendi</td><td>Doğru kutunun üzerine dosyayı tekrar sürükleyin veya kutuya tıklayıp seçin. İsimde "güncel", "sevk", "takip", "stok" gibi kelimeler olması otomatik tanımayı kolaylaştırır.</td></tr>
@@ -2067,6 +2079,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="flex items-center gap-2">
                         <button type="button" class="btn-soft" onclick="setAllApp2Cities(true)">Tümü</button>
                         <button type="button" class="btn-soft" onclick="setAllApp2Cities(false)">Hiçbiri</button>
+                        <label class="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl cursor-pointer select-none text-xs font-bold text-slate-700" title="Yazıcıda arkalı önlü basacaksanız işaretleyin: her parça yeni kâğıdın önünden başlasın diye gereken yerlere boş sayfa eklenir. Son seçim hatırlanır ve tüm modüllerde ortaktır. İl İl Yazdır'da her il sayfası/grubu yeni kâğıttan başlar.">
+                            <input type="checkbox" class="dx-toggle w-4 h-4 rounded" onchange="setDuplex(this.checked)">
+                            <span>Arkalı önlü</span>
+                        </label>
                         <button type="button" class="btn-soft" onclick="colwOpen('m2p')" title="Yazdırma sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i> Sütunlar</button>
                         <button type="button" class="btn-mod" onclick="printApp2ByCity()"><i data-lucide="printer" class="w-4 h-4"></i> Yazdır</button>
                     </div>
@@ -2467,6 +2483,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             <input type="checkbox" id="app4-includeSummaryToggle" checked onchange="updateApp4A4Preview()" class="w-4 h-4 accent-emerald-600 rounded">
                             <span>Müşteri / Şehir Altı Toplam Satırı Ekle</span>
                         </label>
+                        <label class="inline-flex items-center gap-2 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-300 rounded-xl cursor-pointer select-none text-xs font-bold text-slate-700" title="Yazıcıda arkalı önlü basacaksanız işaretleyin: her parça yeni kâğıdın önünden başlasın diye gereken yerlere boş sayfa eklenir. Son seçim hatırlanır ve tüm modüllerde ortaktır. Her plakanın her nüshası ayrı kâğıda gelir.">
+                            <input type="checkbox" class="dx-toggle w-4 h-4 rounded" onchange="setDuplex(this.checked)">
+                            <span>Arkalı önlü</span>
+                        </label>
                         <button type="button" onclick="colwOpen('m5p')" class="btn-soft" title="A4 liste sütun genişlikleri"><i data-lucide="columns-3" class="w-4 h-4"></i> Sütun genişlikleri</button>
                         <button type="button" onclick="printSelectedApp4Plates()" class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 shadow-xs transition">
                             <i data-lucide="printer" class="w-4 h-4"></i> Seçili Plakaları Yazdır (2 Nüsha / Yatay A4)
@@ -2560,7 +2580,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                                 <input type="number" id="app4-copyCount" min="1" max="10" value="3" oninput="onApp4CopyCountChange()" class="w-12 px-1.5 py-0.5 rounded-md text-center font-black text-rose-700 bg-white outline-none focus:ring-2 focus:ring-rose-400">
                             </label>
                             <label class="inline-flex items-center gap-1.5 px-2 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-[11px] font-semibold cursor-pointer select-none" title="Yazıcıda arkalı önlü basacaksanız işaretleyin: gereken yerlere boş sayfa eklenir, her nüsha ve her irsaliye yeni bir kâğıdın önünden başlar. Son seçim hatırlanır.">
-                                <input type="checkbox" id="app4-duplexToggle" onchange="onApp4DuplexToggle()" class="w-3.5 h-3.5 accent-rose-500 rounded">
+                                <input type="checkbox" id="app4-duplexToggle" onchange="onApp4DuplexToggle()" class="dx-toggle w-3.5 h-3.5 accent-rose-500 rounded">
                                 <span>Arkalı önlü</span>
                             </label>
                             <button type="button" onclick="printApp4PreviewPdf()" class="inline-flex items-center gap-1 px-2.5 py-1 bg-rose-600 hover:bg-rose-700 rounded-lg text-[11px] font-bold text-white"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Yazdır</button>
@@ -3233,7 +3253,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const PAGE_NO_CSS = '@bottom-center { content: "Sayfa " counter(page) " / " counter(pages); font: 400 7.5pt Arial, sans-serif; color: #475569; }';
         function runPrint(bodyClass, pageCss, areaId, onDone) {
             const dynStyle = document.getElementById('dynamic-print-page-style');
-            dynStyle.textContent = `@media print { @page { ${pageCss} } }`;
+            dynStyle.textContent = `@media print { @page { ${pageCss} } @page dxblank { @bottom-center { content: none; } } }`; // arkalı önlü boş sayfada numara yok
             document.body.classList.remove('printing-app3', 'printing-app4', 'printing-pdf');
             document.body.classList.add(bodyClass);
             let cleaned = false;
@@ -3249,6 +3269,45 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             window.addEventListener('afterprint', cleanup);
             // Tarayıcının yeni DOM'u çizmesine izin ver, sonra yazdır
             setTimeout(() => { window.print(); }, 50);
+        }
+
+        // ==========================================
+        // ARKALI ÖNLÜ (tüm modüllerde ortak; son seçim hatırlanır)
+        // Her parça (nüsha / il sayfası) yeni kâğıdın önünden başlasın diye tek sayıda sayfayla biten parçadan sonra boş sayfa eklenir.
+        // ==========================================
+        const DUPLEX_KEY = 'zfOptiDockDuplex';
+        function getDuplex() { try { return localStorage.getItem(DUPLEX_KEY) === '1'; } catch (e) { return false; } }
+        function setDuplex(on) {
+            try { localStorage.setItem(DUPLEX_KEY, on ? '1' : '0'); } catch (e) {}
+            document.querySelectorAll('.dx-toggle').forEach(c => { c.checked = !!on; });
+        }
+        function dxSyncToggles() { const on = getDuplex(); document.querySelectorAll('.dx-toggle').forEach(c => { c.checked = on; }); }
+        const DX_BLANK = '<div class="dx-blank"></div>';
+        // Yazdırılınca kaç sayfa tutar? (bölünmeyen bloklar ve her sayfada tekrarlanan tablo başlığı hesaba katılır)
+        function dxCountPages(el, pageH, startY = 0) {
+            let pages = 1, cur = startY;
+            const add = (h, rep = 0) => { if (cur + h > pageH && cur > rep + 1) { pages++; cur = rep; } cur += h; };
+            const hOf = n => n.getBoundingClientRect().height;
+            const walk = node => {
+                [...node.children].forEach(ch => {
+                    if (ch.tagName === 'TABLE') {
+                        const th = ch.tHead ? hOf(ch.tHead) : 0;
+                        add(th);
+                        [...ch.tBodies].forEach(tb => {
+                            if (/app3-group-block|lp-cust/.test(tb.className)) add(hOf(tb), th);
+                            else [...tb.rows].forEach(r => add(hOf(r), th));
+                        });
+                    } else if (ch.tagName === 'DIV' && ch.querySelector('table')) walk(ch);
+                    else { const cs = getComputedStyle(ch); add(hOf(ch) + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0)); }
+                });
+            };
+            walk(el);
+            return pages;
+        }
+        // Parçaları birleştirir; arkalı önlü açıksa tek sayfalı biten parçadan sonra boş sayfa koyar (sonuncudan sonra değil)
+        function dxJoin(units) {
+            const on = getDuplex();
+            return units.map((u, i) => u.html + (on && i < units.length - 1 && u.pages % 2 === 1 ? DX_BLANK : '')).join('');
         }
 
         // ==========================================
@@ -3357,6 +3416,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!(await appConfirm('Tüm çıktıların sütun genişlikleri orijinal haline dönsün mü?', 'Hepsini döndür'))) return;
             try { localStorage.removeItem(COLW_KEY); } catch (e) {} colwRender(); colwAfterChange(); notify('Tüm sütun genişlikleri orijinal haline döndü.', 'success');
         }
+        document.addEventListener('DOMContentLoaded', dxSyncToggles); setTimeout(dxSyncToggles, 0);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('colw-panel'); if (p && !p.classList.contains('hidden')) colwClose(); } });
 
         // Excel'de kaydedilmiş bazı koşullu biçim / veri doğrulama kuralları kütüphanece eksik okunur
@@ -4181,13 +4241,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const pageH = (210 - 8 - 13) * mmPx * 0.96; // üst 8mm, alt 13mm (sayfa no), %4 pay
             const gapH = 6 * mmPx;
             const meas = document.createElement('div'); meas.className = 'lp-doc lp-measure'; document.body.appendChild(meas);
-            const blocks = cities.map(c => { meas.innerHTML = blockHtml(c); return { city: c, html: meas.innerHTML, h: meas.firstElementChild.getBoundingClientRect().height }; });
+            const blocks = cities.map(c => { meas.innerHTML = blockHtml(c); const h = meas.firstElementChild.getBoundingClientRect().height; return { city: c, html: meas.innerHTML, h, n: h > pageH ? dxCountPages(meas.firstElementChild, pageH) : 1 }; });
             meas.remove();
             // Sayfalara yerleştir
             const pages = []; let cur = [], curH = 0;
-            const flush = () => { if (cur.length) pages.push(cur.join('')); cur = []; curH = 0; };
+            const flush = () => { if (cur.length) pages.push({ html: cur.join(''), n: 1 }); cur = []; curH = 0; };
             blocks.forEach(bl => {
-                if (isIstanbul(bl.city) || bl.h > pageH) { flush(); pages.push(bl.html); return; } // kendi sayfası/sayfaları
+                if (isIstanbul(bl.city) || bl.h > pageH) { flush(); pages.push({ html: bl.html, n: bl.n }); return; } // kendi sayfası/sayfaları
                 const need = (cur.length ? gapH : 0) + bl.h;
                 if (curH + need > pageH) flush();
                 cur.push(bl.html); curH += (cur.length > 1 ? gapH : 0) + bl.h;
@@ -4195,7 +4255,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             flush();
             if (!pages.length) { notify('Seçili illerde satır yok.', 'warning'); return; }
             if (!consumeUse()) return;
-            document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${pages.map(p => `<div class="lp-page">${p}</div>`).join('')}</div>`;
+            // Arkalı önlü: her sayfa grubu yeni kâğıdın önünden başlar
+            document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${dxJoin(pages.map(p => ({ html: `<div class="lp-page">${p.html}</div>`, pages: p.n })))}</div>`;
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
 
@@ -6135,16 +6196,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // Arkalı önlü: son seçim bu bilgisayarda hatırlanır
-        const APP4_DUPLEX_KEY = 'zfOptiDockDuplex';
-        function getApp4Duplex() { const el = document.getElementById('app4-duplexToggle'); return !!(el && el.checked); }
+        function getApp4Duplex() { return getDuplex(); }
         function onApp4DuplexToggle() {
-            try { localStorage.setItem(APP4_DUPLEX_KEY, getApp4Duplex() ? '1' : '0'); } catch (e) {}
+            setDuplex(document.getElementById('app4-duplexToggle').checked);
             scheduleApp4PdfPreviewRefresh();
         }
-        (function initApp4Duplex() {
-            const el = document.getElementById('app4-duplexToggle');
-            try { if (el) el.checked = localStorage.getItem(APP4_DUPLEX_KEY) === '1'; } catch (e) {}
-        })();
 
         function onApp4CopyCountChange() {
             scheduleApp4PdfPreviewRefresh();
@@ -6830,13 +6886,21 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const headersAH = [];
             for (let c = 0; c < 8; c++) headersAH.push(String(headerRow[c] ?? '').trim());
 
-            let pagesHtml = '';
+            // Arkalı önlü: her nüsha yeni kâğıdın önünden başlar → sayfa sayısını ölç
+            const dx = getDuplex(), mm = 96 / 25.4;
+            const meas = dx ? Object.assign(document.createElement('div'), { className: 'dx-meas' }) : null;
+            if (meas) document.body.appendChild(meas);
+            const units = [];
             selectedPlates.forEach(plate => {
                 const tableBlock = buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH);
                 if (!tableBlock) return;
-                pagesHtml += `<div class="app3-print-page">${tableBlock}</div>`;
-                pagesHtml += `<div class="app3-print-page">${tableBlock}</div>`;
+                let n = 1;
+                if (meas) { meas.innerHTML = tableBlock; n = dxCountPages(meas, (210 - 6 - 11) * mm * 0.97, 4 * mm); }
+                const html = `<div class="app3-print-page">${tableBlock}</div>`;
+                units.push({ html, pages: n }, { html, pages: n });
             });
+            if (meas) meas.remove();
+            const pagesHtml = dxJoin(units);
             if (!pagesHtml) { notify('Seçili plakalara ait satır bulunamadı!'); return; }
             if (!consumeUse()) return;
 
