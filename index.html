@@ -1040,6 +1040,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .pr-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.5px; font-weight: 800; color: #0f172a; cursor: default; }
         .pr-pill.st-ok { background: #f0fdf4; border-color: #bbf7d0; }
         .pr-pill.st-part { background: #fffbeb; border-color: #fde68a; }
+        .pr-pill.st-red { background: #fef2f2; border-color: #fecaca; }
+        .pr-dot.red { background: #dc2626; }
+        .pr-chip.red { background: #fee2e2; color: #b91c1c; }
         .pr-pill .dots { display: inline-flex; gap: 3px; }
         .pr-dot { width: 11px; height: 11px; border-radius: 999px; background: #cbd5e1; cursor: pointer; border: 0; padding: 0; }
         .pr-dot:hover { outline: 2px solid #94a3b8; outline-offset: 1px; }
@@ -1057,6 +1060,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .pr-half { width: 9px; height: 9px; border-radius: 99px; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); display: inline-block; }
         .pr-chip i { font-style: normal; font-weight: 600; opacity: .8; }
         .pr-chip em { font-style: normal; font-size: 10px; font-weight: 700; opacity: .7; border-left: 1px solid currentColor; padding-left: 5px; }
+
+        /* ---------- Modül 04 canlı A4 önizleme: yazdırmayla birebir sayfa ---------- */
+        .a4-plate-cap { font-size: 12px; font-weight: 600; color: #334155; margin: 4px auto -10px; width: fit-content; }
+        .a4-sheet-wrap { display: flex; justify-content: center; }
+        .a4-sheet { width: 297mm; height: 210mm; box-sizing: border-box; padding: 10mm 12mm 11mm; background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,.18); position: relative; overflow: hidden; color: #000; }
+        .a4-sheet.is-cont { padding-top: 6mm; }
+        .a4-sheet .app3-print-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 4px; margin-bottom: 6px; font-size: 13pt; font-weight: 800; }
+        .a4-sheet .app3-print-table { width: 100%; border-collapse: collapse; table-layout: auto; font-family: Arial, Helvetica, sans-serif; }
+        .a4-sheet .app3-print-table th, .a4-sheet .app3-print-table td { border: 1px solid #000; padding: 4px 5px; font-size: 9.5pt; line-height: 1.25; text-align: left; word-wrap: break-word; color: #000; }
+        .a4-sheet .app3-print-table th { font-weight: 700; text-align: center; background: #e2e8f0; }
+        .a4-sheet .app3-subtotal-row td { font-weight: 800; }
+        .a4-sheet td[contenteditable] { outline: none; cursor: text; }
+        .a4-sheet td[contenteditable]:hover { box-shadow: inset 0 0 0 1px #94a3b8; }
+        .a4-sheet td[contenteditable]:focus { box-shadow: inset 0 0 0 2px #2563eb; background: #fff; }
+        .a4-sheet td.ce-td-ed { background: #fef9c3; }
+        .a4-sheet-no { position: absolute; left: 0; right: 0; bottom: 4mm; text-align: center; font: 400 7.5pt Arial, sans-serif; color: #475569; }
         /*#end css/app.css*/
     </style>
     <style id="dynamic-print-page-style"></style>
@@ -1899,7 +1918,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; farklı AN'ler gri-beyaz sırayla ve kalın çizgiyle ayrılır (yazdırmada araya küçük boşluk da girer); başlık koyu; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
-      <div class="note"><b>Sol menü:</b> modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda durur; bugün çıktı alınan modülün yanında saati yazar. <b>Ara (Ctrl+K):</b> müşteri, plaka, delivery, modül numarası ("04") ya da komut ("bloke koy", "tatil takvimi") yazın, Enter ile gidin. <b>Uyarılar</b> (zil): Sevk Güncel'e bakar; çift sevk riski, aynı delivery iki listede, bloke müşteriye plaka, plakası yazılı ama gitmemiş araç, 3+ iş günü bekleyen müşteri ve işaretlenmemiş bayramları listeler. <b>Göster</b> Sevk Takip'te ilgili satırı açar, <b>Yoksay</b> o uyarıyı gizler.</div>
+      <div class="note"><b>Sol menü:</b> modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda durur; bugün çıktı alınan modülün yanında saati yazar. <b>Ara (Ctrl+K):</b> müşteri, plaka, delivery, modül numarası ("04") ya da komut ("bloke koy", "tatil takvimi") yazın, Enter ile gidin. <b>Uyarılar</b> (zil): Sevk Güncel'e bakar; çift sevk riski, aynı delivery iki listede, bloke müşteriye plaka, 3+ iş günü bekleyen müşteri ve işaretlenmemiş bayramları listeler. <b>Göster</b> Sevk Takip'te ilgili satırı açar, <b>Yoksay</b> o uyarıyı gizler.</div>
       <div class="note"><b>Klasör:</b> ana klasörü (ör. Masaüstü › ZF Dosyaları) bir kez seçin; modül klasörlerini OptiDock oluşturur, "Son dosya" gereken dosyayı tüm alt klasörlerde arar.</div>
       <div class="note"><b>Ayarlar</b> (sol menü): Sütun ve satır (genişlik, satır yüksekliği, sayfa önizlemesi) · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Satır yüksekliği:</b> Modül 01, 02 (İl İl) ve 04 (A4 liste) için ayrı ayrı Sıkı / Normal / Ferah ya da ±0,5 mm; önizleme sayfa sayısını hemen gösterir. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 04 (A4 liste), Modül 05 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
@@ -2901,10 +2920,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.2.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.2.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.2.1', items: [
+                'Modül 04 canlı A4 önizleme artık yazdırmayla birebir: aynı sütun genişlikleri, aynı yazı boyu, aynı sayfa bölmesi ve "Sayfa 1 / 5" numaraları (tek yüz ve arkalı önlü).',
+                'Önizlemede hücre düzeltme sürüyor; uzun yazılar yazdırmadaki gibi alt satıra kayar.',
+                'Uyarılar: "plakası yazılı, henüz gitmedi" uyarısı kaldırıldı.',
+                'Bugün basılanlar: irsaliye artık her araç için zorunlu. Taşıma irsaliye numarası yoksa ya da PDF klasöründe o numaranın PDF\'i bulunamazsa nokta kırmızı olur ve araç "Tamam"a geçmez; üzerine gelince eksik numaralar yazar.'
+            ] },
             { v: '2.2.0', items: [
                 'Modül 04: "Bugün basılanlar" araç araç etiket · A4 liste · irsaliye durumunu gösterir (yeşil basıldı, sarı eksik, gri basılmadı). Noktaya tıklayarak elle değiştirilebilir; sayfa yenilense de o gün kalır.',
                 'Plaka gün içinde değişirse etiket kaydı yükle birlikte yeni araca geçer; liste ve irsaliye yeni plaka için ayrıca izlenir. Liste basıldıktan sonra araca yük eklenip çıkarsa "değişti" uyarısı çıkar.',
@@ -2914,7 +2939,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             { v: '2.1.0', items: [
                 'Yan menü: modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda.',
                 'Modül 03 ile 04 birleşti: "Sadeleştirme ve Plaka Eşleştirme" (evrak 04, sevk takip 05 oldu).',
-                'Uyarı merkezi (çift sevk, bloke, uzun bekleyen, gitmemiş plaka) ve Ctrl+K arama.',
+                'Uyarı merkezi (çift sevk, bloke, uzun bekleyen) ve Ctrl+K arama.',
                 'Satır yüksekliği ayarı ve sayfa önizlemesi (Ayarlar › Sütun ve satır).',
                 'Ana klasör seçimi; "Son dosya" tüm alt klasörlerde arar.',
                 'Sevk Takip: plaka Enter veya başka yere tıklayınca kaydedilir.'
@@ -4374,7 +4399,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const shipped = m6AllShipped(), shipMap = new Map();
             shipped.forEach(r => { const k = alertDelivKey(r.deliv); if (k) shipMap.set(k, r); });
             const seen = new Map(), blocks = m6ActiveBlockMap();
-            const plateOld = new Map(), waitCust = new Map();
+            const waitCust = new Map();
             lists.forEach(l => {
                 const st = m6ListStatus(l.name), lday = alertIsoOfTr(m6ListDay(l.name));
                 l.rows.forEach(r => {
@@ -4389,11 +4414,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     const b = blocks.get(m6Norm(r.name));
                     if (b && alertIsPlate(r.arac)) out.push({ lv: 'dikkat', key: 'blk:' + k + ':' + m6Norm(r.arac), t: `Bloke müşteriye plaka yazılmış`, d: `${r.name} (${m6BlockLabel(b)}${b.note ? ' · ' + b.note : ''}) → ${r.arac}, delivery ${r.deliv}.`, q: r.name });
                     if (st !== 'hazir') return;
-                    // 4) Plakası yazılmış ama önceki günden beri gitmemiş
-                    if (alertIsPlate(r.arac) && lday && lday < today) {
-                        const pk = m6PlateKey(r.arac), g = plateOld.get(pk) || { kap: 0, names: new Set(), day: lday };
-                        g.kap += r.kap; g.names.add(r.name); if (lday < g.day) g.day = lday; plateOld.set(pk, g);
-                    }
                     // 5) 3+ iş günü bekleyen
                     if (lday && typeof stWorkDiff === 'function') {
                         const w = stWorkDiff(lday, today);
@@ -4401,7 +4421,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     }
                 });
             });
-            plateOld.forEach((g, pk) => out.push({ lv: 'dikkat', key: 'plk:' + pk + ':' + g.day, t: `${pk} plakası yazılı, henüz gitmedi`, d: `${g.kap} kap · ${[...g.names].join(', ')}. Liste günü ${m6IsoToTr(g.day)}; sevk edildiyse "Sevk edildi" yapılmamış olabilir.`, q: pk }));
             [...waitCust.entries()].sort((a, b) => b[1].kap - a[1].kap).forEach(([n, g]) => out.push({ lv: 'dikkat', key: 'bek:' + m6Norm(n) + ':' + today, t: `${n}: ${nf(g.w, g.w % 1 ? 1 : 0)} iş günüdür bekliyor`, d: `${g.kap} kap hazır listede bekliyor (iş günüyle; tatiller sayılmaz).`, q: n }));
             // 6) Öğleden sonra hâlâ toplanan bugünün listesi
             if (now.getHours() >= 15) lists.filter(l => m6ListDay(l.name) === m6IsoToTr(today) && m6ListStatus(l.name) === 'toplaniyor').forEach(l =>
@@ -7210,7 +7229,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
 
         function updateApp4PdfMatchStats() {
-            app4UpdateTabInfo();
+            prRender();
             const statusBox = document.getElementById('app4-pdfStatusBox');
             const listContainer = document.getElementById('app4-waybillCheckboxList');
             const targetEntries = getFilteredApp4WaybillEntries();
@@ -7867,7 +7886,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                         const rawRow = app4RawSheetMatrix[item.originalRowIndex] || [];
                         let cellsHtml = '';
                         for (let c = 0; c < 8; c++) {
-                            cellsHtml += editable ? `<td>${ceInput(String(rawRow[c] ?? ''), `app4RawEdit(${item.originalRowIndex},${c},this.value)`, { edited: !!(item._edc && item._edc.has(c)) })}</td>` : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
+                            cellsHtml += editable ? app4EditTd(item, c, rawRow[c]) : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
                         }
                         groupRowsHtml += `<tr>${cellsHtml}</tr>`;
                     });
@@ -7880,7 +7899,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                     const rawRow = app4RawSheetMatrix[item.originalRowIndex] || [];
                     let cellsHtml = '';
                     for (let c = 0; c < 8; c++) {
-                        cellsHtml += editable ? `<td>${ceInput(String(rawRow[c] ?? ''), `app4RawEdit(${item.originalRowIndex},${c},this.value)`, { edited: !!(item._edc && item._edc.has(c)) })}</td>` : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
+                        cellsHtml += editable ? app4EditTd(item, c, rawRow[c]) : `<td>${escapeHtml(String(rawRow[c] ?? ''))}</td>`;
                     }
                     rowsHtml += `<tr>${cellsHtml}</tr>`;
                 });
@@ -7929,26 +7948,33 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 headersAH.push(String(headerRow[c] ?? '').trim());
             }
 
-            badge.textContent = `${selectedPlates.length} Plaka Seçili (${selectedPlates.length * 2} Sayfa Çıktı)`;
 
-            let previewCardsHtml = '';
+            // Yazdırmayla aynı sayfa bölme: tablo yazdırma ölçülerinde ölçülür, A4 yatay sayfalara ayrılır
+            // Arkalı önlüde yazdırma da bu bölmeyi kullanır; tek yüzde tarayıcı sayfayı tam doldurur (ilk sayfada 4 mm üst boşluk)
+            const mm = 96 / 25.4, dx = getDuplex(), pageH = dx ? (210 - 6 - 11) * mm * 0.975 : (210 - 6 - 11) * mm - 1;
+            const meas = Object.assign(document.createElement('div'), { className: 'dx-meas' }); document.body.appendChild(meas);
+            const zoom = Math.min(1, Math.max(0.4, ((container.clientWidth || 1000) - 48) / (297 * mm)));
+            let previewCardsHtml = '', totalPages = 0;
             selectedPlates.forEach(plate => {
                 const tableBlock = buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH, true);
                 if (!tableBlock) return;
-                previewCardsHtml += `
-                    <div class="bg-white rounded-xl shadow-md border border-slate-300 p-5 md:p-6 min-w-[760px] mx-auto space-y-2">
-                        <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg border border-emerald-200 mb-2">
-                            <span>A4 Yatay Sayfa Önizlemesi — ${escapeHtml(plate)}</span>
-                            <span>Yazdırmada 2 Nüsha Basılır</span>
-                        </div>
-                        <div class="a4-preview-sheet">${tableBlock}</div>
-                    </div>
-                `;
+                meas.innerHTML = (dx ? '' : '<div style="height:4mm"></div>') + tableBlock;
+                const pages = dxSplit(meas, pageH).map(h => h.replace('<div style="height:4mm"></div>', ''));
+                totalPages += pages.length;
+                previewCardsHtml += `<div class="a4-plate-cap"><b>${escapeHtml(plate)}</b> · ${pages.length} sayfa · yazdırmada 2 nüsha (${pages.length * 2} sayfa)</div>`
+                    + pages.map((h, i) => `<div class="a4-sheet-wrap" style="zoom:${zoom.toFixed(3)}"><div class="a4-sheet${i ? ' is-cont' : ''}">${h}<div class="a4-sheet-no">Sayfa ${i + 1} / ${pages.length}</div></div></div>`).join('');
             });
+            meas.remove();
+            badge.textContent = `${selectedPlates.length} plaka · ${totalPages} sayfa (2 nüsha: ${totalPages * 2})`;
 
             container.innerHTML = previewCardsHtml || '<div class="text-center py-10 text-xs font-semibold text-slate-500">Seçili plakaya ait satır bulunamadı.</div>';
         }
 
+        // Önizlemede düzenlenebilir hücre: yazdırmadaki gibi kaydırarak yazılır (genişlik ve satır yüksekliği aynı kalır)
+        function app4EditTd(item, c, v) {
+            const ed = item._edc && item._edc.has(c) ? ' class="ce-td-ed"' : '';
+            return `<td contenteditable="plaintext-only" spellcheck="false"${ed} onfocus="this.dataset.v=this.innerText" onblur="if(this.innerText!==this.dataset.v) app4RawEdit(${item.originalRowIndex},${c},this.innerText)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}">${escapeHtml(String(v ?? ''))}</td>`;
+        }
         // A4 önizlemesinde hücre düzenleme: yazdırma bu değerlerle yapılır
         function app4RawEdit(rowIdx, col, value) {
             const row = app4RawSheetMatrix[rowIdx] || (app4RawSheetMatrix[rowIdx] = []);
@@ -8157,7 +8183,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         // ==========================================
         const PR_KEY = 'zfOptiDockBasim', PR_OPEN_KEY = 'zfOptiDockBasimAcik';
         const PR = { showDone: false };
-        const PR_NEXT = { no: 'ok', ok: 'part', part: 'no', chg: 'part' };
+        const PR_NEXT = { no: 'ok', ok: 'part', part: 'no', chg: 'part', red: 'ok' };
         const PR_KINDS = [['e', 'Etiket'], ['l', 'Liste'], ['i', 'İrsaliye']];
         function prToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
         function prNow() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
@@ -8211,23 +8237,29 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const L = o.list[plate];
             res.l = { st: !L ? 'no' : L.fp === prListFp(plate) ? 'ok' : 'chg', t: L ? L.t : '' };
             const codes = prPlateCodes(plate), done = codes.filter(c => o.irs[c]);
-            res.i = { st: !codes.length ? 'na' : done.length === codes.length ? 'ok' : done.length ? 'part' : 'no', n: codes.length, d: done.length, t: done.map(c => o.irs[c]).sort().pop() || '' };
+            // Kırmızı: taşıma irsaliye numarası yok ya da PDF'ler yüklendiği halde basılmamış bir numaranın PDF'i bulunamadı
+            const noPdf = app4ZipPdfDocs.length ? codes.filter(c => !o.irs[c] && !findPdfForWaybill(c)) : [];
+            res.i = { noCode: !codes.length, noPdf, n: codes.length, d: done.length, t: done.map(c => o.irs[c]).sort().pop() || '',
+                st: !codes.length ? 'red' : done.length === codes.length ? 'ok' : noPdf.length ? 'red' : done.length ? 'part' : 'no' };
             PR_KINDS.forEach(([k]) => { if (man[k]) { res[k] = Object.assign({}, res[k], { st: man[k].st, t: man[k].t, man: true }); } });
+            // İrsaliye her araç için gerekir: numarası yoksa da basılmadı sayılır (elle yeşil yapılabilir)
             const need = PR_KINDS.map(([k]) => res[k].st).filter(x => x !== 'na');
-            res.all = need.every(x => x === 'ok') ? 'ok' : need.every(x => x === 'no') ? 'no' : 'part';
+            res.all = need.includes('red') ? 'red' : need.every(x => x === 'ok') ? 'ok' : need.every(x => x === 'no') ? 'no' : 'part';
             res.kap = custs.reduce((a, c) => a + (c.kap || 0), 0); res.cust = custs.length;
             return res;
         }
         function prChipText(k, x) {
             if (x.st === 'na') return k === 'i' ? 'irsaliye no yok' : 'müşteri yok';
             if (x.man) return x.st === 'ok' ? `basıldı ${x.t}` : x.st === 'no' ? 'basılmadı' : 'eksik var';
+            if (x.noCode) return 'no yok';
+            if (k === 'i' && x.st === 'red') return `PDF yok ${x.noPdf.length}`;
             if (k === 'l') return x.st === 'ok' ? x.t : x.st === 'chg' ? 'değişti' : '';
             if (x.st === 'part') return `${x.d}/${x.n}`;
             return x.st === 'ok' ? x.t : (x.n > 1 && k === 'i' ? `0/${x.n}` : '');
         }
         function prTooltip(plate, S) {
             const line = (k, lb) => { const x = S[k];
-                let t = x.st === 'na' ? (k === 'i' ? 'irsaliye numarası yok' : '-') : x.st === 'ok' ? `${x.t}'de basıldı` : x.st === 'no' ? 'basılmadı' : x.st === 'chg' ? `${x.t}'de basıldı, sonra liste değişti: tekrar basın` : `${x.d}/${x.n} basıldı`;
+                let t = x.st === 'na' ? '-' : (x.noCode && !x.man) ? 'YOK: Excel\'de taşıma irsaliye numarası yazılı değil' : (x.st === 'red' && !x.man) ? `PDF YOK: ${x.noPdf.slice(0, 4).join(', ')}${x.noPdf.length > 4 ? '…' : ''} (${x.d}/${x.n} basıldı)` : x.st === 'ok' ? `${x.t}'de basıldı` : x.st === 'no' ? (k === 'i' && !app4ZipPdfDocs.length ? 'basılmadı (PDF klasörü henüz yüklenmedi)' : 'basılmadı') : x.st === 'chg' ? `${x.t}'de basıldı, sonra liste değişti: tekrar basın` : `${x.d}/${x.n} basıldı`;
                 if (k === 'e' && x.st === 'part' && !x.man && x.miss.length) t += ` · eksik: ${x.miss.slice(0, 6).join(', ')}${x.miss.length > 6 ? '…' : ''}`;
                 if (x.man) t += ' (elle)';
                 return `${lb}: ${t}`; };
@@ -8255,7 +8287,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const plates = [...uniquePlates].filter(prIsPlate);
             wrap.classList.toggle('hidden', !app4RowItems.length || !plates.length);
             if (!plates.length) return;
-            const o = prLoad(), rank = { part: 0, no: 1, ok: 2 };
+            const o = prLoad(), rank = { red: 0, part: 1, no: 2, ok: 3 };
             const list = plates.map(p => ({ p, S: prPlateState(p, o) })).sort((a, b) => rank[a.S.all] - rank[b.S.all] || a.p.localeCompare(b.p, 'tr'));
             const done = list.filter(x => x.S.all === 'ok'), open = localStorage.getItem(PR_OPEN_KEY) === '1';
             const js = v => escapeHtml(JSON.stringify(v));
@@ -8264,12 +8296,12 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const shown = PR.showDone ? list : list.filter(x => x.S.all !== 'ok');
             document.getElementById('pr-strip').innerHTML = `<span class="pr-h">Bugün basılanlar</span>${shown.map(pill).join('')}`
                 + (done.length ? `<button type="button" class="pr-done" onclick="prToggleDone()" title="${escapeHtml(done.map(x => x.p).join(', '))}">✓ ${done.length} araç tamam ${PR.showDone ? '◂' : '▸'}</button>` : '')
-                + `<span class="pr-right">● etiket · liste · irsaliye <span>|</span> <b>${done.length} / ${list.length} araç tamam</b><button type="button" onclick="prToggleDetail()">${open ? 'Ayrıntıyı kapat ▴' : 'Ayrıntı ▾'}</button></span>`;
+                + `<span class="pr-right"><span title="Yeşil basıldı · sarı eksik · gri basılmadı · kırmızı irsaliye no ya da PDF'i yok">● etiket · liste · irsaliye</span> <span>|</span> <b>${done.length} / ${list.length} araç tamam</b><button type="button" onclick="prToggleDetail()">${open ? 'Ayrıntıyı kapat ▴' : 'Ayrıntı ▾'}</button></span>`;
             wrap.classList.toggle('pr-wrap-open', open);
             const det = document.getElementById('pr-detail'); det.classList.toggle('hidden', !open);
             if (!open) return;
-            const chip = (p, k, lb, x) => `<button type="button" class="pr-chip ${x.st}" ${x.st === 'na' ? 'disabled' : `onclick="prCycle(${js(p)},'${k}')"`} title="Tıklayınca: yeşil → sarı → gri">${x.st === 'ok' ? '✓' : (x.st === 'part' || x.st === 'chg') ? '<span class="pr-half"></span>' : x.st === 'na' ? '–' : '○'} ${lb} <i>${escapeHtml(prChipText(k, x))}</i>${x.man ? '<em>elle</em>' : ''}</button>`;
-            const lab = { ok: '<span style="color:#15803d">Tamam</span>', part: '<span style="color:#b45309">Eksik var</span>', no: '<span style="color:#94a3b8">Başlanmadı</span>' };
+            const chip = (p, k, lb, x) => `<button type="button" class="pr-chip ${x.st}" ${x.st === 'na' ? 'disabled' : `onclick="prCycle(${js(p)},'${k}')"`} title="Tıklayınca: yeşil → sarı → gri (kırmızı: irsaliye no ya da PDF yok)">${x.st === 'ok' ? '✓' : x.st === 'red' ? '!' : (x.st === 'part' || x.st === 'chg') ? '<span class="pr-half"></span>' : x.st === 'na' ? '–' : '○'} ${lb} <i>${escapeHtml(prChipText(k, x))}</i>${x.man ? '<em>elle</em>' : ''}</button>`;
+            const lab = { red: '<span style="color:#dc2626">İrsaliye yok</span>', ok: '<span style="color:#15803d">Tamam</span>', part: '<span style="color:#b45309">Eksik var</span>', no: '<span style="color:#94a3b8">Başlanmadı</span>' };
             det.innerHTML = `<table><thead><tr><th>Araç</th><th>Etiket</th><th>A4 liste</th><th>İrsaliye</th><th style="text-align:right">Durum</th></tr></thead><tbody>${list.map(({ p, S }) =>
                 `<tr><td style="white-space:nowrap" title="${escapeHtml(prTooltip(p, S))}"><b style="font-size:13px;font-weight:900">${escapeHtml(p)}</b> <span style="color:#64748b;font-weight:600">· ${S.cust} müşteri · ${S.kap} kap</span></td>
                  <td>${chip(p, 'e', 'Etiket', S.e)}</td><td>${chip(p, 'l', 'Liste', S.l)}</td><td>${chip(p, 'i', 'İrsaliye', S.i)}</td>
