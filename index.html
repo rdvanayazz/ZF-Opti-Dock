@@ -674,6 +674,28 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         td:has(> .ce) { padding-top: 2px !important; padding-bottom: 2px !important; }
         /* Modül 06 görseller */
         .m6-ring { width: 104px; height: 104px; flex-shrink: 0; }
+        .m6-sec-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; font-weight: 800; color: #0f172a; text-align: left; }
+        .m6-sec-mini { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .m6-sec .m6-sec-ch { transition: transform .15s; transform: rotate(180deg); }
+        .m6-sec.is-closed .m6-sec-ch { transform: none; }
+        .m6-sec.is-closed .m6-sec-b { display: none; }
+        .m6-sec:not(.is-closed) .m6-sec-mini { visibility: hidden; }
+        #m6-sec-sum .m6-sec-b { padding: 0 16px 14px; }
+        .m6-g { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 1px solid #e2e8f0; border-left: 4px solid var(--gc); border-radius: 14px; background: #fff; cursor: help; }
+        .m6-g > svg { width: 58px; height: 58px; flex-shrink: 0; }
+        .m6-g .g-s { font-size: 11.5px; font-weight: 600; color: #64748b; margin-top: 1px; font-variant-numeric: tabular-nums; }
+        .m6-g .g-t { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--gc); }
+        .m6-g .g-v { font-size: 15px; font-weight: 700; color: #334155; margin-top: 1px; font-variant-numeric: tabular-nums; }
+        .m6-g .g-v b { color: #0f172a; font-weight: 900; }
+        .m6-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 12.5px; font-weight: 600; color: #475569; padding: 2px 2px 0; }
+        .m6-chips > span { display: inline-flex; align-items: center; gap: 5px; }
+        .m6-chips b { color: #0f172a; font-weight: 900; }
+        .m6-iconbtn { width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; border: 1px solid #e2e8f0; display: inline-flex; align-items: center; justify-content: center; color: #475569; background: #fff; }
+        .m6-iconbtn:hover { border-color: #0891b2; color: #0891b2; }
+        /* Nasıl kullanılır (1-2-3) kutuları: varsayılan kapalı */
+        body.howto-hide .howto { display: none !important; }
+        .howto-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700; color: #e2e8f0; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); }
+        .howto-btn:hover { background: rgba(255,255,255,.16); color: #fff; }
         .m6-gauge { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 14px 12px 12px; border: 1px solid #e2e8f0; border-radius: 16px; background: linear-gradient(180deg,#fff,#f8fafc); }
         .m6-gauge .g-t { font-size: 12.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; margin-top: 8px; }
         .m6-gauge .g-v { font-size: 17px; font-weight: 900; color: #0f172a; margin-top: 2px; font-variant-numeric: tabular-nums; }
@@ -1004,9 +1026,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
             <div id="app6-main" class="hidden space-y-5">
                 <div class="panel p-4 flex flex-wrap items-center gap-3">
-                    <div class="min-w-0 flex-1">
-                        <div class="text-sm font-extrabold text-slate-900 truncate" id="m6-fileLabel">-</div>
-                        <div class="text-xs font-semibold" id="m6-saveState">-</div>
+                    <div class="min-w-0 flex-1 flex items-center gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-extrabold text-slate-900 truncate" id="m6-fileLabel">-</div>
+                            <div class="text-xs font-semibold" id="m6-saveState">-</div>
+                        </div>
+                        <button type="button" class="m6-iconbtn" onclick="getRecent('app6-dropZone')" title="Klasördeki en yeni Sevk Güncel'i yeniden aç"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                        <button type="button" class="m6-iconbtn" onclick="document.getElementById('app6-fileInput').click()" title="Başka bir Sevk Güncel dosyası seç"><i data-lucide="folder-open" class="w-4 h-4"></i></button>
                     </div>
                     <label class="flex items-center gap-2 text-xs font-bold text-slate-600">Sevk tarihi
                         <input type="date" id="m6-date" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold text-slate-800 bg-white">
@@ -1082,56 +1108,38 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <input type="file" id="m6-cdInput" accept=".xlsx,.xls" class="hidden" onchange="if(this.files.length) m6ReadCdFile(this.files[0]); this.value=''">
                 </div>
 
-                <div class="panel p-4 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="m6-gauge">
-                            <svg class="m6-ring" viewBox="0 0 120 120" aria-hidden="true">
-                                <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="13"></circle>
-                                <circle id="m6-g1-arc" cx="60" cy="60" r="50" fill="none" stroke="#0891b2" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)"></circle>
-                                <text id="m6-g1-pct" x="60" y="60" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text>
-                                <text x="60" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">gitti</text>
-                            </svg>
-                            <div class="g-t" style="color:#0891b2">Bugün çıkacaklar</div>
-                            <div class="g-v" id="m6-g1-val">-</div>
-                            <div class="g-d">“Hazır” işaretli listeler. Toplanıyor’daki listeler ve plakasız randevular dahil değil.</div>
+                <div class="panel m6-sec" id="m6-sec-sum">
+                    <button type="button" class="m6-sec-h" onclick="m6Sec('sum')"><span class="flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4 text-cyan-600"></i> Özet</span><span class="m6-sec-mini" id="m6-sumMini"></span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 m6-sec-ch"></i></button>
+                    <div class="m6-sec-b space-y-2.5">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div class="m6-g" title="“Hazır” işaretli listeler. Toplanıyor’daki listeler ve plakasız randevular dahil değil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#0891b2">
+                            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g1-arc" cx="60" cy="60" r="48" fill="none" stroke="#0891b2" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g1-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
+                            <div class="min-w-0"><div class="g-t">Bugün çıkacaklar <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g1-val">-</div><div class="g-s" id="m6-g1-sub"></div></div>
                         </div>
-                        <div class="m6-gauge">
-                            <svg class="m6-ring" viewBox="0 0 120 120" aria-hidden="true">
-                                <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="13"></circle>
-                                <circle id="m6-g2-arc" cx="60" cy="60" r="50" fill="none" stroke="#16a34a" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)"></circle>
-                                <text id="m6-g2-pct" x="60" y="60" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text>
-                                <text x="60" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">gitti</text>
-                            </svg>
-                            <div class="g-t" style="color:#16a34a">Hazır yükler</div>
-                            <div class="g-v" id="m6-g2-val">-</div>
-                            <div class="g-d">“Hazır” işaretli listelerin tamamı; geçmişten bekleyenler ve randevular dahil. Toplanıyor’daki listeler dahil değil.</div>
+                        <div class="m6-g" title="“Hazır” işaretli listelerin tamamı; geçmişten bekleyenler ve randevular dahil. Toplanıyor’daki listeler dahil değil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#16a34a">
+                            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g2-arc" cx="60" cy="60" r="48" fill="none" stroke="#16a34a" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g2-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
+                            <div class="min-w-0"><div class="g-t">Hazır yükler <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g2-val">-</div><div class="g-s" id="m6-g2-sub"></div></div>
                         </div>
-                        <div class="m6-gauge">
-                            <svg class="m6-ring" viewBox="0 0 120 120" aria-hidden="true">
-                                <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="13"></circle>
-                                <circle id="m6-g3-arc" cx="60" cy="60" r="50" fill="none" stroke="#7c3aed" stroke-width="13" stroke-linecap="round" stroke-dasharray="0 314.16" transform="rotate(-90 60 60)"></circle>
-                                <text id="m6-g3-pct" x="60" y="60" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text>
-                                <text x="60" y="79" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">gitti</text>
-                            </svg>
-                            <div class="g-t" style="color:#7c3aed">Tüm yükler</div>
-                            <div class="g-v" id="m6-g3-val">-</div>
-                            <div class="g-d">Listeye eklenmiş her şey: Toplanıyor’daki listeler ve randevular dahil.</div>
+                        <div class="m6-g" title="Listeye eklenmiş her şey: Toplanıyor’daki listeler ve randevular dahil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#7c3aed">
+                            <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g3-arc" cx="60" cy="60" r="48" fill="none" stroke="#7c3aed" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g3-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
+                            <div class="min-w-0"><div class="g-t">Evrakı kesilen tüm yükler <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g3-val">-</div><div class="g-s" id="m6-g3-sub"></div></div>
                         </div>
-                    </div>
-                    <div class="text-[11px] font-semibold text-slate-400 -mt-1" id="m6-gNote"></div>
-                    <div class="grid grid-cols-2 xl:grid-cols-4 gap-2.5">
-                        <div class="m6-stat"><div class="ic" style="background:#f1f5f9;color:#334155"><i data-lucide="package" class="w-5 h-5"></i></div><div><div class="v" id="m6-kRows">0</div><div class="l">Hazırda bekleyen kap</div></div></div>
-                        <div class="m6-stat"><div class="ic" style="background:#ecfeff;color:#0891b2"><i data-lucide="truck" class="w-5 h-5"></i></div><div><div class="v" id="m6-kCars">0</div><div class="l">Plakalı araç</div></div></div>
-                        <div class="m6-stat"><div class="ic" style="background:#fef3c7;color:#b45309"><i data-lucide="clock" class="w-5 h-5"></i></div><div><div class="v" id="m6-kNoPlate">0</div><div class="l">Plaka bekleyen kap</div></div></div>
-                        <div class="m6-stat"><div class="ic" style="background:#dcfce7;color:#15803d"><i data-lucide="check-check" class="w-5 h-5"></i></div><div><div class="v" id="m6-kToday">0</div><div class="l" id="m6-kTodayL">Seçili gün giden kap</div></div></div>
+                        </div>
+                        <div class="m6-chips">
+                            <span title="Hazır sayfasında bekleyen toplam kap"><i data-lucide="package" class="w-3.5 h-3.5"></i>Bekleyen <b id="m6-kRows">0</b> kap</span>
+                            <span title="Plakası yazılmış araç sayısı"><i data-lucide="truck" class="w-3.5 h-3.5"></i>Plakalı araç <b id="m6-kCars">0</b></span>
+                            <span title="Plakası henüz yazılmamış kap (randevular dahil)"><i data-lucide="clock" class="w-3.5 h-3.5"></i>Plaka bekleyen <b id="m6-kNoPlate">0</b> kap</span>
+                            <span title="Seçili günde sevk edilen"><i data-lucide="check-check" class="w-3.5 h-3.5"></i><span id="m6-kTodayL">Giden</span> <b id="m6-kToday">0</b> kap</span>
+                            <span class="ml-auto text-slate-400" id="m6-gNote"></span>
+                        </div>
                     </div>
                 </div>
 
                 <div class="panel p-4 space-y-3">
-                    <div class="flex flex-wrap items-center gap-3 justify-between">
-                        <div class="text-sm font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-cyan-600"></i> Listeler</div>
+                    <div class="m6-sec" id="m6-sec-lists">
+                        <button type="button" class="m6-sec-h" style="padding:0" onclick="m6Sec('lists')"><span class="flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-cyan-600"></i> Listeler</span><span class="m6-sec-mini" id="m6-listsMini"></span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 m6-sec-ch"></i></button>
+                        <div class="m6-sec-b pt-3"><div id="m6-lists" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div></div>
                     </div>
-                    <div id="m6-lists" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5"></div>
                     <div class="flex flex-wrap items-center gap-3 justify-between pt-2 border-t border-slate-100">
                         <div id="m6-tabs" class="flex flex-wrap gap-2"></div>
                         <input type="search" id="m6-search" placeholder="Plaka, müşteri, delivery, irsaliye ara… (sevk edilenler dahil)" oninput="clearTimeout(window.__m6s); window.__m6s = setTimeout(m6Render, 250)" class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-xl text-sm bg-white">
@@ -1934,7 +1942,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <li>Araçlar kartlar halinde görünür: plakalılar plakaya, <b>RANDEVU</b> ve plaka bekleyenler müşteriye göre. Sekmelerle süzün, arama kutusuyla Hazır'da ve <b>sevk edilenlerin tüm geçmişinde</b> arayın.</li>
     <li>Şoför gelince plakayı kontrol edip <b>Sevk edildi</b>'ye basın. Satırlar SEVK EDİLEN'e taşınır (I: plaka, J: sevk tarihi). Kartı açıp işaret kaldırarak yükün bir kısmını gönderebilirsiniz.</li>
     <li>Bir liste tamamen gidince başlığı kendiliğinden <b>sıfırlanan tarihler</b>'e taşınır.</li>
-    <li>Üstteki üç gösterge (yüzde = seçili günde sevk edilen kap): <b>Bugün çıkacaklar</b> — "Hazır" işaretli listeler, plakasız randevular hariç · <b>Hazır yükler</b> — "Hazır" işaretli listelerin tamamı (geçmişten bekleyenler, randevular dahil) · <b>Tüm yükler</b> — listeye eklenmiş her şey (Toplanıyor dahil).</li>
+    <li>Üstteki üç gösterge (yüzde = listeden hangi gün olursa olsun giden kap / toplam; ⓘ üzerine gelince açıklama): <b>Bugün çıkacaklar</b> — "Hazır" işaretli listeler, plakasız randevular hariç · <b>Hazır yükler</b> — "Hazır" işaretli listelerin tamamı (geçmişten bekleyenler, randevular dahil) · <b>Evrakı kesilen tüm yükler</b> — listeye eklenmiş her şey (Toplanıyor dahil). Özet ve Listeler başlığına tıklayınca kapanır; 1-2-3 adımları başlıktaki "Nasıl kullanılır?" ile açılır.</li>
     <li><b>Listeler</b> kutusuna tıklayınca listenin bütün satırları açılır; hücreler orada da düzenlenebilir.</li>
     <li>Gün sonunda <b>Mail hazırla</b>: Outlook'ta alıcıları, özeti ve Sevk Güncel eki hazır taslak açılır; <b>Gönder</b>'e basın. <b>Cuma günleri</b> o haftanın (Pazartesi–Cuma) istatistik raporu da PDF olarak eklenir; dosya adında hafta numarası yazar (ör. "İstatistik Raporu 2026 - 50. Hafta (07.12-11.12.2026).pdf").</li>
   </ul>
@@ -3675,6 +3683,22 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try { localStorage.removeItem(COLW_KEY); } catch (e) {} colwRender(); colwAfterChange(); notify('Tüm sütun genişlikleri orijinal haline döndü.', 'success');
         }
         document.addEventListener('DOMContentLoaded', dxSyncToggles); setTimeout(dxSyncToggles, 0);
+        // "Nasıl kullanılır" (1-2-3) kutuları varsayılan gizli; modül başlığındaki düğmeyle açılır (tercih hatırlanır)
+        const HOWTO_KEY = 'zfOptiDockHowto';
+        function howtoApply() {
+            let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; } catch (e) {}
+            document.body.classList.toggle('howto-hide', !show);
+            document.querySelectorAll('.howto-btn .howto-lbl').forEach(el => { el.textContent = show ? 'Açıklamayı gizle' : 'Nasıl kullanılır?'; });
+        }
+        function toggleHowto() { let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; localStorage.setItem(HOWTO_KEY, show ? '0' : '1'); } catch (e) {} howtoApply(); }
+        function howtoInit() {
+            document.querySelectorAll('.howto').forEach(h => {
+                const scr = h.closest('[id$="Screen"]'), act = scr && scr.querySelector('.mod-header-actions');
+                if (act && !act.querySelector('.howto-btn')) act.insertAdjacentHTML('afterbegin', '<button type="button" class="howto-btn" onclick="toggleHowto()" title="Bu modülün adım adım kullanımını göster / gizle"><i data-lucide="help-circle" class="w-4 h-4"></i><span class="howto-lbl">Nasıl kullanılır?</span></button>');
+            });
+            howtoApply(); if (window.lucide) lucide.createIcons();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', howtoInit); else setTimeout(howtoInit, 0);
         document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('colw-panel'); if (p && !p.classList.contains('hidden')) colwClose(); } });
 
         // Excel'de kaydedilmiş bazı koşullu biçim / veri doğrulama kuralları kütüphanece eksik okunur
@@ -5195,25 +5219,34 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const plainRandevu = r => m6Norm(m6PlateKey(r.arac)) === 'randevu'; // plakası yazılmamış RANDEVU
             const gauge = (id, wait, gone) => {
                 const w = sumKap(wait), g = sumKap(gone), tot = w + g, p = tot ? Math.round(g * 100 / tot) : 0;
-                document.getElementById(id + '-arc').setAttribute('stroke-dasharray', `${(314.16 * p / 100).toFixed(1)} 314.16`);
+                document.getElementById(id + '-arc').setAttribute('stroke-dasharray', `${(301.6 * p / 100).toFixed(1)} 301.6`);
                 document.getElementById(id + '-pct').textContent = p + '%';
-                document.getElementById(id + '-val').textContent = `${g} / ${tot} kap`;
+                document.getElementById(id + '-val').innerHTML = `Kalan <b>${w}</b> kap`;
+                document.getElementById(id + '-sub').textContent = `${g} kap gitti · toplam ${tot} kap`;
+                return { w, g, p };
             };
-            gauge('m6-g1', rows.filter(r => listHazir(r.liste) && !plainRandevu(r)), shipped.filter(r => listHazir(r.liste) && !plainRandevu(r)));
-            gauge('m6-g2', rows.filter(r => listHazir(r.liste)), shipped.filter(r => listHazir(r.liste)));
-            gauge('m6-g3', rows, shipped);
-            document.getElementById('m6-gNote').textContent = `${dayTr} · ${doneCars} araç çıktı · yüzdeler o gün sevk edilen kaplara göre`;
+            // Gidenler: Hazır'daki (ve seçili günde sevk yapılan) listelerden HANGİ GÜN olursa olsun sevk edilenler
+            const lnames = new Set([...lists.map(l => l.name), ...shipped.map(r => r.liste)].filter(Boolean));
+            const goneAll = m6AllShipped().filter(r => lnames.has(String(r.liste || '').trim()));
+            const G1 = gauge('m6-g1', rows.filter(r => listHazir(r.liste) && !plainRandevu(r)), goneAll.filter(r => listHazir(r.liste) && !plainRandevu(r)));
+            const G2 = gauge('m6-g2', rows.filter(r => listHazir(r.liste)), goneAll.filter(r => listHazir(r.liste)));
+            const G3 = gauge('m6-g3', rows, goneAll);
+            document.getElementById('m6-gNote').textContent = `${dayTr} · ${doneCars} araç çıktı`;
+            document.getElementById('m6-sumMini').textContent = `Bugün çıkacaklar %${G1.p} · ${G1.w} kap kaldı   ·   Hazır yükler ${G2.w} kap kaldı   ·   Tümü ${G3.w} kap kaldı`;
             document.getElementById('m6-kRows').textContent = pending;
             document.getElementById('m6-kCars').textContent = [...groups.keys()].filter(k => typeOf(k) === 'plate').length;
             document.getElementById('m6-kNoPlate').textContent = sumKap(rows.filter(r => !isReal(r.arac)));
             document.getElementById('m6-kToday').textContent = done;
-            document.getElementById('m6-kTodayL').textContent = `Seçili gün giden kap · ${doneCars} araç`;
+            document.getElementById('m6-kTodayL').textContent = `${dayTr} giden (${doneCars} araç)`;
+            document.getElementById('app6-dropZone').classList.toggle('hidden', !!M6.wb); // dosya açıkken büyük kutu gizli (üst çubukta yenile / değiştir var)
+            m6SecApply();
             document.getElementById('m6-todayLabel').textContent = dayTr;
 
             const blocks = M6.wb ? m6ActiveBlockMap() : new Map();
             const blockOf = r => blocks.get(m6Norm(r.name));
             // Liste kartları: ilerleme = SEVK EDİLEN'deki (son 4000 satır) bu listeye ait satırlar
             const shippedByList = m6ShippedByList();
+            { const nh = lists.filter(l => m6ListStatus(l.name) === 'hazir').length; document.getElementById('m6-listsMini').textContent = lists.length ? `${lists.length} liste · ${nh} hazır · ${lists.length - nh} toplanıyor · ${pending} kap kaldı` : 'Liste yok'; }
             M6.view = Object.assign(M6.view || {}, { lists });
             document.getElementById('m6-lists').innerHTML = lists.length ? lists.map((l, li) => {
                 const left = sumKap(l.rows), gone = shippedByList.get(l.name) || 0, tot = gone + left, lp = tot ? Math.round(gone * 100 / tot) : 0;
@@ -5410,6 +5443,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             } catch (e) { notify('Excel hazırlanamadı: ' + (e.message || e), 'error'); }
             finally { hideBusy(); }
         }
+        // Özet / Listeler bölümleri açılır-kapanır (seçim hatırlanır)
+        const M6_SEC_KEY = 'zfOptiDockM6Sec';
+        function m6SecState() { try { return JSON.parse(localStorage.getItem(M6_SEC_KEY) || '{}') || {}; } catch (e) { return {}; } }
+        function m6SecApply() { const st = m6SecState(); ['sum', 'lists'].forEach(k => { const el = document.getElementById('m6-sec-' + k); if (el) el.classList.toggle('is-closed', st[k] === 0); }); }
+        function m6Sec(k) { const st = m6SecState(); st[k] = st[k] === 0 ? 1 : 0; try { localStorage.setItem(M6_SEC_KEY, JSON.stringify(st)); } catch (e) {} m6SecApply(); }
+
         // Liste kartı: tıklayınca listenin bütün satırları açılır (hücreler düzenlenebilir)
         function m6ToggleList(i) {
             const l = (M6.view && M6.view.lists || [])[i]; if (!l) return;
