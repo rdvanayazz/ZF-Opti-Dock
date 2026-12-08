@@ -1840,7 +1840,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
     <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
     <tr><td>Bir hücredeki bilgi yanlış</td><td>Tablolarda hücreye tıklayıp düzeltin, Enter'a basın. Elle değiştirilen hücreler sarı görünür; Excel ve yazdırma çıktısı bu değerle alınır. Modül 05'te <b>Listeyi düzenle</b> ve A4 önizlemesi, Modül 06'da kartın satırları da düzenlenebilir.</td></tr>
-    <tr><td>Arkalı önlü basınca belgeler birbirinin arkasına düşüyor</td><td><b>Arkalı önlü</b> kutucuğunu işaretleyin: Modül 05 irsaliye PDF'i, Modül 05 plaka bazlı A4 liste (her nüsha) ve Modül 02 İl İl Yazdır (her il sayfası) yeni kâğıdın önünden başlar; gereken yerlere boş sayfa eklenir, boş sayfada sayfa numarası basılmaz. Seçim hatırlanır ve tüm modüllerde ortaktır (birinde açınca hepsinde açık olur).</td></tr>
+    <tr><td>Arkalı önlü basınca belgeler birbirinin arkasına düşüyor</td><td><b>Arkalı önlü</b> kutucuğunu işaretleyin: Modül 05 irsaliye PDF'i, Modül 05 plaka bazlı A4 liste (her nüsha) ve Modül 02 İl İl Yazdır (her il sayfası) yeni kâğıdın önünden başlar; gereken yerlere boş sayfa eklenir. Boş sayfalar numaralanmaz ve sayıya girmez (ör. 10 dolu sayfa + 3 boş → "Sayfa 1 / 10" … "Sayfa 10 / 10"). Seçim hatırlanır ve tüm modüllerde ortaktır (birinde açınca hepsinde açık olur).</td></tr>
     <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
     <tr><td>Dosya yanlış kutuya yüklendi</td><td>Doğru kutunun üzerine dosyayı tekrar sürükleyin veya kutuya tıklayıp seçin. İsimde "güncel", "sevk", "takip", "stok" gibi kelimeler olması otomatik tanımayı kolaylaştırır.</td></tr>
@@ -3310,6 +3310,67 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return units.map((u, i) => u.html + (on && i < units.length - 1 && u.pages % 2 === 1 ? DX_BLANK : '')).join('');
         }
 
+        // Ölçülmüş bir bloğu sayfa sayfa böler (tablo başlığı her sayfada tekrar eder, bölünmeyen bloklar korunur).
+        // Arkalı önlüde sayfa numarasını boş sayfaları saymadan biz yazabilmek için kullanılır.
+        function dxSplit(root, pageH, startY = 0) {
+            const pages = []; let curHtml = '', cur = startY;
+            const hOf = n => n.getBoundingClientRect().height;
+            const newPage = () => { pages.push(curHtml); curHtml = ''; cur = startY; };
+            const outerOpen = n => n.outerHTML.slice(0, n.outerHTML.indexOf('>') + 1);
+            [...root.children].forEach(ch => {
+                if (ch.tagName === 'TABLE') {
+                    const th = ch.tHead ? hOf(ch.tHead) : 0;
+                    // Sütun genişlikleri her sayfada aynı kalsın: colgroup yoksa ölçülen genişliklerden üret
+                    let cg = [...ch.children].find(c => c.tagName === 'COLGROUP');
+                    let cgHtml = cg ? cg.outerHTML : '';
+                    let tblOpen = outerOpen(ch);
+                    if (!cg) {
+                        const hdr = ch.tHead && [...ch.tHead.rows].find(r => r.cells.length > 1);
+                        if (hdr) {
+                            const tw = ch.getBoundingClientRect().width || 1;
+                            cgHtml = '<colgroup>' + [...hdr.cells].map(c => `<col style="width:${(c.getBoundingClientRect().width / tw * 100).toFixed(2)}%">`).join('') + '</colgroup>';
+                            tblOpen = tblOpen.replace(/^<table/, '<table data-dx="1" style="table-layout:fixed;width:100%;' + ((ch.getAttribute('style') || '').replace(/"/g, '&quot;')) + '"').replace(/(data-dx="1" style="[^"]*")\s+style="[^"]*"/, '$1');
+                        }
+                    }
+                    const head = tblOpen + cgHtml + (ch.tHead ? ch.tHead.outerHTML : '');
+                    const atoms = [];
+                    [...ch.tBodies].forEach(tb => {
+                        if (/app3-group-block|lp-cust/.test(tb.className)) atoms.push({ html: tb.outerHTML, h: hOf(tb) });
+                        else [...tb.rows].forEach(r => atoms.push({ html: outerOpen(tb) + r.outerHTML + '</tbody>', h: hOf(r) }));
+                    });
+                    if (atoms.length && cur + th + atoms[0].h > pageH && curHtml) newPage();
+                    let chunk = head, n = 0; cur += th;
+                    atoms.forEach(a => {
+                        if (cur + a.h > pageH && n) { curHtml += chunk + '</table>'; newPage(); chunk = head; n = 0; cur += th; }
+                        chunk += a.html; n++; cur += a.h;
+                    });
+                    curHtml += chunk + '</table>';
+                } else {
+                    const cs = getComputedStyle(ch), h = hOf(ch) + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                    if (cur + h > pageH && curHtml) newPage();
+                    curHtml += ch.outerHTML; cur += h;
+                }
+            });
+            if (curHtml) pages.push(curHtml);
+            return pages;
+        }
+        // Arkalı önlü yazdırma: units = [{ pages: [html, ...] }] (her eleman bir fiziksel sayfa).
+        // Her sayfaya kendi numarasını verir (boş sayfalar sayılmaz), tek sayfalı biten parçadan sonra boş sayfa koyar.
+        // wrap(html, pageName) → sayfa kutusu. Dönüş: { html, css } (css runPrint'ten sonra eklenir)
+        function dxBuild(units, wrap) {
+            const total = units.reduce((s, u) => s + u.pages.length, 0);
+            let n = 0, html = '';
+            units.forEach((u, i) => {
+                u.pages.forEach(pg => { n++; html += wrap(pg, `dxp${n}`); });
+                if (i < units.length - 1 && u.pages.length % 2 === 1) html += DX_BLANK;
+            });
+            const foot = PAGE_NO_CSS.replace(/content:[^;]+;/, '');
+            let css = '@media print {';
+            for (let k = 1; k <= total; k++) css += ` @page dxp${k} { ${foot.replace('@bottom-center {', `@bottom-center { content: "Sayfa ${k} / ${total}";`)} }`;
+            return { html, css: css + ' }' };
+        }
+        function dxApplyCss(css) { const st = document.getElementById('dynamic-print-page-style'); if (st && css) st.textContent += css; }
+
         // ==========================================
         // AYARLAR: ÇIKTI SÜTUN GENİŞLİKLERİ (tüm modüller)
         // ==========================================
@@ -4241,13 +4302,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const pageH = (210 - 8 - 13) * mmPx * 0.96; // üst 8mm, alt 13mm (sayfa no), %4 pay
             const gapH = 6 * mmPx;
             const meas = document.createElement('div'); meas.className = 'lp-doc lp-measure'; document.body.appendChild(meas);
-            const blocks = cities.map(c => { meas.innerHTML = blockHtml(c); const h = meas.firstElementChild.getBoundingClientRect().height; return { city: c, html: meas.innerHTML, h, n: h > pageH ? dxCountPages(meas.firstElementChild, pageH) : 1 }; });
+            const dx = getDuplex();
+            const blocks = cities.map(c => {
+                meas.innerHTML = blockHtml(c); const el = meas.firstElementChild, h = el.getBoundingClientRect().height;
+                // Arkalı önlü: büyük ili sayfa sayfa böl (numaraları biz yazacağız)
+                const chunks = dx && h > pageH ? dxSplit(el, pageH).map(x => `<div class="lp-city-block">${x}</div>`) : null;
+                return { city: c, html: meas.innerHTML, h, chunks };
+            });
             meas.remove();
             // Sayfalara yerleştir
             const pages = []; let cur = [], curH = 0;
             const flush = () => { if (cur.length) pages.push({ html: cur.join(''), n: 1 }); cur = []; curH = 0; };
             blocks.forEach(bl => {
-                if (isIstanbul(bl.city) || bl.h > pageH) { flush(); pages.push({ html: bl.html, n: bl.n }); return; } // kendi sayfası/sayfaları
+                if (isIstanbul(bl.city) || bl.h > pageH) { flush(); pages.push(bl.chunks ? { html: bl.html, list: bl.chunks } : { html: bl.html, n: 1 }); return; } // kendi sayfası/sayfaları
                 const need = (cur.length ? gapH : 0) + bl.h;
                 if (curH + need > pageH) flush();
                 cur.push(bl.html); curH += (cur.length > 1 ? gapH : 0) + bl.h;
@@ -4255,8 +4322,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             flush();
             if (!pages.length) { notify('Seçili illerde satır yok.', 'warning'); return; }
             if (!consumeUse()) return;
-            // Arkalı önlü: her sayfa grubu yeni kâğıdın önünden başlar
-            document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${dxJoin(pages.map(p => ({ html: `<div class="lp-page">${p.html}</div>`, pages: p.n })))}</div>`;
+            if (dx) {
+                // Arkalı önlü: her sayfa grubu yeni kâğıdın önünden başlar; boş sayfalar numaralanmaz
+                const built = dxBuild(pages.map(p => ({ pages: p.list || [p.html] })), (h, name) => `<div class="lp-page" style="page:${name}">${h}</div>`);
+                document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${built.html}</div>`;
+                runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
+                dxApplyCss(built.css);
+                return;
+            }
+            document.getElementById('app3-print-area').innerHTML = `<div class="lp-doc">${pages.map(p => `<div class="lp-page">${p.html}</div>`).join('')}</div>`;
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
 
@@ -6894,18 +6968,20 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             selectedPlates.forEach(plate => {
                 const tableBlock = buildApp4SinglePlateTableHtml(plate, includeSubtotals, printDateStr, headersAH);
                 if (!tableBlock) return;
-                let n = 1;
-                if (meas) { meas.innerHTML = tableBlock; n = dxCountPages(meas, (210 - 6 - 11) * mm * 0.97, 4 * mm); }
-                const html = `<div class="app3-print-page">${tableBlock}</div>`;
-                units.push({ html, pages: n }, { html, pages: n });
+                // Arkalı önlü: nüshayı sayfa sayfa böl (bölünmüş sayfalarda üst/alt iç boşluk yok)
+                let list = [tableBlock];
+                if (meas) { meas.innerHTML = tableBlock; list = dxSplit(meas, (210 - 6 - 11) * mm * 0.975); }
+                units.push({ pages: list }, { pages: list });
             });
             if (meas) meas.remove();
-            const pagesHtml = dxJoin(units);
+            const built = dx ? dxBuild(units, (h, name) => `<div class="app3-print-page" style="page:${name}; padding-top:0; padding-bottom:0">${h}</div>`) : null;
+            const pagesHtml = dx ? built.html : units.map(u => `<div class="app3-print-page">${u.pages[0]}</div>`).join('');
             if (!pagesHtml) { notify('Seçili plakalara ait satır bulunamadı!'); return; }
             if (!consumeUse()) return;
 
             document.getElementById('app3-print-area').innerHTML = pagesHtml;
             runPrint('printing-app3', 'size: A4 landscape; margin: 6mm 6mm 11mm 6mm; ' + PAGE_NO_CSS, 'app3-print-area');
+            if (built) dxApplyCss(built.css);
         }
 
         function switchApp4Tab(tabName) {
