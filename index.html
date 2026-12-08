@@ -447,7 +447,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             body.printing-app3 .lp-table th { font-size: 11pt; }
             body.printing-app3 .lp-table td.lp-left { text-align: left; }
             body.printing-app3 .lp-table tbody.lp-cust { page-break-inside: avoid !important; break-inside: avoid !important; }
-            body.printing-app3 .lp-table tbody.lp-cust tr:first-child td { border-top: 2.5px solid #000; }
+            body.printing-app3 .lp-table tbody.lp-cust tr:first-child td { border-top: 3.5px solid #000; }
+            /* AN grupları: gri-beyaz sırayla + aralarında boşluk */
+            body.printing-app3 .lp-table tbody.lp-cust:nth-of-type(even) td { background: #e5e7eb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            body.printing-app3 .lp-table tbody.lp-cust tr.lp-warn td { background: #fef3c7; }
+            body.printing-app3 .lp-table tbody.lp-cust::before { content: ''; display: table-row; height: 9px; }
+            body.printing-app3 .lp-table thead th { background: #1f2937 !important; color: #fff !important; border-color: #1f2937 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body.printing-app3 .lp-table tr.lp-warn td { background: #fef3c7 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             body.printing-app3 .lp-plate { font-size: 22pt; font-weight: 900; }
             body.printing-app3 .app3-subtotal-row td {
@@ -650,7 +655,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .lp-doc th.lp-city span { float: right; font-size: 11pt; font-weight: 700; margin-top: 6px; }
         .lp-doc td.lp-left { text-align: left; }
         .lp-doc tbody.lp-cust { break-inside: avoid; page-break-inside: avoid; }
-        .lp-doc tbody.lp-cust tr:first-child td { border-top: 2.5px solid #000; }
+        .lp-doc tbody.lp-cust tr:first-child td { border-top: 3.5px solid #000; }
+        /* Müşteriler: gri-beyaz sırayla + aralarında boşluk (göz kolayca ayırsın) */
+        .lp-doc tbody.lp-cust:nth-of-type(even) td { background: #e5e7eb; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .lp-doc tbody.lp-cust tr.lp-warn td { background: #fef3c7; }
+        .lp-doc tbody.lp-cust::before { content: ''; display: table-row; height: 9px; }
+        .lp-doc thead th:not(.lp-city) { background: #1f2937; color: #fff; border-color: #1f2937; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-doc tr { break-inside: avoid; page-break-inside: avoid; }
         .lp-doc tr.lp-warn td { background: #fef3c7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .lp-measure { position: absolute; left: -10000px; top: 0; width: 281mm; visibility: hidden; }
@@ -1112,15 +1122,15 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <button type="button" class="m6-sec-h" onclick="m6Sec('sum')"><span class="flex items-center gap-2"><i data-lucide="gauge" class="w-4 h-4 text-cyan-600"></i> Özet</span><span class="m6-sec-mini" id="m6-sumMini"></span><i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 m6-sec-ch"></i></button>
                     <div class="m6-sec-b space-y-2.5">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-                        <div class="m6-g" title="“Hazır” işaretli listeler. Toplanıyor’daki listeler ve plakasız randevular dahil değil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#0891b2">
+                        <div class="m6-g" title="“Hazır” işaretli listeler. Toplanıyor’daki listeler ve plakasız randevular dahil değil. Gitti: seçili günde sevk edilen (listenin tarihi fark etmez). Kalan: şu an Hazır’da bekleyen." style="--gc:#0891b2">
                             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g1-arc" cx="60" cy="60" r="48" fill="none" stroke="#0891b2" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g1-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
                             <div class="min-w-0"><div class="g-t">Bugün çıkacaklar <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g1-val">-</div><div class="g-s" id="m6-g1-sub"></div></div>
                         </div>
-                        <div class="m6-g" title="“Hazır” işaretli listelerin tamamı; geçmişten bekleyenler ve randevular dahil. Toplanıyor’daki listeler dahil değil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#16a34a">
+                        <div class="m6-g" title="“Hazır” işaretli listelerin tamamı; geçmişten bekleyenler ve randevular dahil. Toplanıyor’daki listeler dahil değil. Gitti: seçili günde sevk edilen (listenin tarihi fark etmez). Kalan: şu an Hazır’da bekleyen." style="--gc:#16a34a">
                             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g2-arc" cx="60" cy="60" r="48" fill="none" stroke="#16a34a" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g2-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
                             <div class="min-w-0"><div class="g-t">Hazır yükler <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g2-val">-</div><div class="g-s" id="m6-g2-sub"></div></div>
                         </div>
-                        <div class="m6-g" title="Listeye eklenmiş her şey: Toplanıyor’daki listeler ve randevular dahil. Yüzde: bu listelerden hangi gün olursa olsun sevk edilen kap / toplam." style="--gc:#7c3aed">
+                        <div class="m6-g" title="Listeye eklenmiş her şey: Toplanıyor’daki listeler ve randevular dahil. Gitti: seçili günde sevk edilen (listenin tarihi fark etmez). Kalan: şu an Hazır’da bekleyen." style="--gc:#7c3aed">
                             <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="#e2e8f0" stroke-width="16"></circle><circle id="m6-g3-arc" cx="60" cy="60" r="48" fill="none" stroke="#7c3aed" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 301.6" transform="rotate(-90 60 60)"></circle><text id="m6-g3-pct" x="60" y="69" text-anchor="middle" font-size="25" font-weight="900" fill="#0f172a">0%</text></svg>
                             <div class="min-w-0"><div class="g-t">Evrakı kesilen tüm yükler <i data-lucide="info" class="w-3.5 h-3.5 inline opacity-50"></i></div><div class="g-v" id="m6-g3-val">-</div><div class="g-s" id="m6-g3-sub"></div></div>
                         </div>
@@ -1672,7 +1682,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         <li><b>Yazdır</b> ile doğrudan basın ya da <b>Excel İndir</b>'e basın.</li>
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
-      <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
+      <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; farklı AN'ler gri-beyaz sırayla ve kalın çizgiyle ayrılır (yazdırmada araya küçük boşluk da girer); başlık koyu; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
       <div class="note"><b>Ayarlar</b> (ana sayfa üst çubuk): Sütun genişlikleri · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
     <div>
@@ -1942,7 +1952,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <li>Araçlar kartlar halinde görünür: plakalılar plakaya, <b>RANDEVU</b> ve plaka bekleyenler müşteriye göre. Sekmelerle süzün, arama kutusuyla Hazır'da ve <b>sevk edilenlerin tüm geçmişinde</b> arayın.</li>
     <li>Şoför gelince plakayı kontrol edip <b>Sevk edildi</b>'ye basın. Satırlar SEVK EDİLEN'e taşınır (I: plaka, J: sevk tarihi). Kartı açıp işaret kaldırarak yükün bir kısmını gönderebilirsiniz.</li>
     <li>Bir liste tamamen gidince başlığı kendiliğinden <b>sıfırlanan tarihler</b>'e taşınır.</li>
-    <li>Üstteki üç gösterge (yüzde = listeden hangi gün olursa olsun giden kap / toplam; ⓘ üzerine gelince açıklama): <b>Bugün çıkacaklar</b> — "Hazır" işaretli listeler, plakasız randevular hariç · <b>Hazır yükler</b> — "Hazır" işaretli listelerin tamamı (geçmişten bekleyenler, randevular dahil) · <b>Evrakı kesilen tüm yükler</b> — listeye eklenmiş her şey (Toplanıyor dahil). Özet ve Listeler başlığına tıklayınca kapanır; 1-2-3 adımları başlıktaki "Nasıl kullanılır?" ile açılır.</li>
+    <li>Üstteki üç gösterge (gitti = seçili günde sevk edilen, listenin tarihi fark etmez; kalan = Hazır'da bekleyen; ⓘ üzerine gelince açıklama): <b>Bugün çıkacaklar</b> — "Hazır" işaretli listeler, plakasız randevular hariç · <b>Hazır yükler</b> — "Hazır" işaretli listelerin tamamı (geçmişten bekleyenler, randevular dahil) · <b>Evrakı kesilen tüm yükler</b> — listeye eklenmiş her şey (Toplanıyor dahil). Özet ve Listeler başlığına tıklayınca kapanır; 1-2-3 adımları başlıktaki "Nasıl kullanılır?" ile açılır.</li>
     <li><b>Listeler</b> kutusuna tıklayınca listenin bütün satırları açılır; hücreler orada da düzenlenebilir.</li>
     <li>Gün sonunda <b>Mail hazırla</b>: Outlook'ta alıcıları, özeti ve Sevk Güncel eki hazır taslak açılır; <b>Gönder</b>'e basın. <b>Cuma günleri</b> o haftanın (Pazartesi–Cuma) istatistik raporu da PDF olarak eklenir; dosya adında hafta numarası yazar (ör. "İstatistik Raporu 2026 - 50. Hafta (07.12-11.12.2026).pdf").</li>
   </ul>
@@ -4245,22 +4255,23 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             for (let c = 1; c <= 5; c++) r1.getCell(c).border = { bottom: { style: 'medium' } };
             // 2. satır: sütun adları
             const r2 = ws.addRow(['Delivery', '# packages', 'Gross Weight', 'AN', 'Lokasyon', 'Bill.Doc.', 'Ship-To']); // Shipment başlıkta (Transport) yazdığı için sütun yok r2.height = 26;
-            r2.eachCell(c => { c.font = { name: 'Arial', size: 11, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
+            r2.eachCell(c => { c.font = { name: 'Arial', size: 11, bold: true, color: { argb: 'FFFFFFFF' } }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F2937' } }; }); // koyu başlık
             // Veri: aynı AN'in satırları bir arada; sayfaya sığmayan AN grubu bütün olarak sonraki sayfaya geçer
             const anGroups = new Map();
             matchedData.forEach((i, k) => { const key = String(i.an || '').trim() || ('__' + k); if (!anGroups.has(key)) anGroups.set(key, []); anGroups.get(key).push(i); });
             const ROW_H = 34, PER_PAGE = 13; // A4 yatay, %100 ölçek: başlıklar hariç ~14 satır sığar; 1 satır pay
             const num = v => { const t = String(v ?? '').trim(); return /^\d+$/.test(t) && t.length < 16 ? Number(t) : t; };
             let used = 0;
-            [...anGroups.values()].forEach(g => {
+            [...anGroups.values()].forEach((g, gIdx) => {
                 if (used > 0 && used + g.length > PER_PAGE) { ws.getRow(ws.rowCount).addPageBreak(); used = 0; }
                 g.forEach((i, gi) => {
                     const r = ws.addRow([num(i.delivery), parseNumberLoose(i.packages), parseNumberLoose(i.grossWeight), i.an || '', i.lokasyon || '', num(i.billDoc), i.shipTo]);
                     r.height = ROW_H;
                     r.eachCell({ includeEmpty: true }, (c, ci) => {
                         c.font = { name: 'Arial', size: 13, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
-                        c.border = gi === 0 ? { ...border, top: { style: 'medium' } } : border;
+                        c.border = gi === 0 ? { ...border, top: { style: 'thick' } } : border; // AN grupları arası kalın çizgi
                         if (!i.an) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
+                        else if (gIdx % 2 === 1) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5E7EB' } }; // gri-beyaz sırayla
                     });
                     r.getCell(3).numFmt = '#,##0.###';
                 });
@@ -5222,15 +5233,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 document.getElementById(id + '-arc').setAttribute('stroke-dasharray', `${(301.6 * p / 100).toFixed(1)} 301.6`);
                 document.getElementById(id + '-pct').textContent = p + '%';
                 document.getElementById(id + '-val').innerHTML = `Kalan <b>${w}</b> kap`;
-                document.getElementById(id + '-sub').textContent = `${g} kap gitti · toplam ${tot} kap`;
+                document.getElementById(id + '-sub').textContent = `${dayTr === m6IsoToTr(m6TodayIso()) ? 'Bugün' : dayTr} ${g} kap gitti · toplam ${tot} kap`;
                 return { w, g, p };
             };
-            // Gidenler: Hazır'daki (ve seçili günde sevk yapılan) listelerden HANGİ GÜN olursa olsun sevk edilenler
-            const lnames = new Set([...lists.map(l => l.name), ...shipped.map(r => r.liste)].filter(Boolean));
-            const goneAll = m6AllShipped().filter(r => lnames.has(String(r.liste || '').trim()));
-            const G1 = gauge('m6-g1', rows.filter(r => listHazir(r.liste) && !plainRandevu(r)), goneAll.filter(r => listHazir(r.liste) && !plainRandevu(r)));
-            const G2 = gauge('m6-g2', rows.filter(r => listHazir(r.liste)), goneAll.filter(r => listHazir(r.liste)));
-            const G3 = gauge('m6-g3', rows, goneAll);
+            // Gitti = SEÇİLİ GÜNDE sevk edilenler (listenin tarihi fark etmez); Kalan = şu an Hazır'da bekleyenler
+            const G1 = gauge('m6-g1', rows.filter(r => listHazir(r.liste) && !plainRandevu(r)), shipped.filter(r => listHazir(r.liste) && !plainRandevu(r)));
+            const G2 = gauge('m6-g2', rows.filter(r => listHazir(r.liste)), shipped.filter(r => listHazir(r.liste)));
+            const G3 = gauge('m6-g3', rows, shipped);
             document.getElementById('m6-gNote').textContent = `${dayTr} · ${doneCars} araç çıktı`;
             document.getElementById('m6-sumMini').textContent = `Bugün çıkacaklar %${G1.p} · ${G1.w} kap kaldı   ·   Hazır yükler ${G2.w} kap kaldı   ·   Tümü ${G3.w} kap kaldı`;
             document.getElementById('m6-kRows').textContent = pending;
