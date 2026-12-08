@@ -1018,6 +1018,45 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .pv-page th { background: #d9d9d9; font-size: 10pt; height: 8mm; border: 0.3mm solid #000; padding: 0 1.5mm; text-align: left; overflow: hidden; white-space: nowrap; }
         .pv-page td { border: 0.3mm solid #000; padding: 0 1.5mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: middle; }
         .pv-page .pv-foot { position: absolute; bottom: 3mm; left: 0; right: 0; text-align: center; font-size: 10pt; font-weight: 700; }
+
+        /* ---------- Modül 04: sekmeler (kart) ---------- */
+        .app4-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid #e2e8f0; padding-top: 16px !important; }
+        .app4-tab { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 16px; background: #fff; color: #0f172a; text-align: left; transition: box-shadow .15s, transform .15s, border-color .15s; }
+        .app4-tab:hover { border-color: var(--c); transform: translateY(-1px); }
+        .app4-tab .ic { width: 44px; height: 44px; border-radius: 13px; display: inline-flex; align-items: center; justify-content: center; background: var(--soft); color: var(--c); flex-shrink: 0; }
+        .app4-tab .tx { flex: 1; min-width: 0; }
+        .app4-tab .tx b { display: block; font-size: 15px; font-weight: 800; }
+        .app4-tab .tx small { display: block; font-size: 12px; font-weight: 600; color: #64748b; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .app4-tab .ar { font-size: 20px; font-weight: 800; opacity: .25; }
+        .app4-tab.is-on { background: var(--c); border-color: var(--c); color: #fff; box-shadow: 0 10px 22px color-mix(in srgb, var(--c) 35%, transparent); }
+        .app4-tab.is-on .ic { background: rgba(255,255,255,.2); color: #fff; }
+        .app4-tab.is-on .tx small { color: rgba(255,255,255,.88); }
+        .app4-tab.is-on .ar { opacity: 1; }
+        @media (max-width: 900px) { .app4-tabs { grid-template-columns: 1fr; } }
+        /* ---------- Modül 04: bugün basılanlar ---------- */
+        .pr-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 9px 12px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+        .pr-wrap-open .pr-strip { border-radius: 14px 14px 0 0; }
+        .pr-strip .pr-h { font-size: 12px; font-weight: 800; color: #0f172a; margin-right: 4px; }
+        .pr-pill { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 12px; border-radius: 999px; border: 1px solid #e2e8f0; background: #f8fafc; font-size: 12.5px; font-weight: 800; color: #0f172a; cursor: default; }
+        .pr-pill.st-ok { background: #f0fdf4; border-color: #bbf7d0; }
+        .pr-pill.st-part { background: #fffbeb; border-color: #fde68a; }
+        .pr-pill .dots { display: inline-flex; gap: 3px; }
+        .pr-dot { width: 11px; height: 11px; border-radius: 999px; background: #cbd5e1; cursor: pointer; border: 0; padding: 0; }
+        .pr-dot:hover { outline: 2px solid #94a3b8; outline-offset: 1px; }
+        .pr-dot.ok { background: #16a34a; } .pr-dot.part, .pr-dot.chg { background: #f59e0b; } .pr-dot.na { background: transparent; border: 1.5px dashed #cbd5e1; cursor: default; }
+        .pr-done { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: #16a34a; color: #fff; font-size: 12.5px; font-weight: 800; }
+        .pr-right { margin-left: auto; font-size: 11.5px; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 8px; }
+        .pr-right b { color: #15803d; }
+        .pr-right button { color: #2563eb; font-weight: 800; }
+        .pr-detail { border: 1px solid #e2e8f0; border-top: 0; border-radius: 0 0 14px 14px; max-height: 330px; overflow: auto; }
+        .pr-detail table { width: 100%; border-collapse: collapse; }
+        .pr-detail th { position: sticky; top: 0; background: #f8fafc; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; color: #64748b; text-transform: uppercase; text-align: left; padding: 7px 12px; }
+        .pr-detail td { border-top: 1px solid #f1f5f9; padding: 6px 12px; font-size: 12px; }
+        .pr-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800; white-space: nowrap; border: 0; cursor: pointer; background: #f1f5f9; color: #94a3b8; }
+        .pr-chip.ok { background: #dcfce7; color: #15803d; } .pr-chip.part, .pr-chip.chg { background: #fef3c7; color: #b45309; } .pr-chip.na { cursor: default; background: transparent; color: #cbd5e1; }
+        .pr-half { width: 9px; height: 9px; border-radius: 99px; border: 1.5px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); display: inline-block; }
+        .pr-chip i { font-style: normal; font-weight: 600; opacity: .8; }
+        .pr-chip em { font-style: normal; font-size: 10px; font-weight: 700; opacity: .7; border-left: 1px solid currentColor; padding-left: 5px; }
         /*#end css/app.css*/
     </style>
     <style id="dynamic-print-page-style"></style>
@@ -1662,7 +1701,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             </div>
             <div class="p-6 space-y-6 text-sm">
                 <dl class="grid grid-cols-[auto,1fr] gap-x-6 gap-y-2">
-                    <dt class="text-slate-500 font-semibold">Sürüm</dt><dd class="font-bold text-slate-900" id="about-version">-</dd>
+                    <dt class="text-slate-500 font-semibold">Sürüm</dt><dd class="font-bold text-slate-900"><span id="about-version">-</span><ul id="about-changes" class="mt-1.5 space-y-1 font-medium text-slate-700 text-[13px] list-disc pl-4"></ul><details id="about-older" class="mt-2"><summary class="cursor-pointer text-xs font-bold text-slate-500">Önceki sürümler</summary><div id="about-olderList" class="mt-1 space-y-2 font-medium text-slate-600 text-[12.5px]"></div></details></dd>
                     <dt class="text-slate-500 font-semibold">Derleme</dt><dd class="text-slate-800" id="about-build">-</dd>
                     <dt class="text-slate-500 font-semibold">Çalışma</dt><dd class="text-slate-800">Tek dosya, internetsiz. Veriler bu bilgisayarda kalır; hiçbir yere gönderilmez.</dd>
                     <dt class="text-slate-500 font-semibold">Geliştiren</dt><dd class="text-slate-800">Rıdvan Ayaz</dd>
@@ -2059,6 +2098,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <div class="note" style="--c:#e11d48"><b>Nüsha:</b> 1 ise irsaliye tam basılır. 2 ve üzeri ise her irsaliyenin önce yalnızca 1. sayfası, sonra kalan nüshalar tam basılır. Yazdırma penceresinde kopya sayısını <b>1</b> bırakın.</div>
     </div>
   </div>
+    <div class="note" style="margin-top:3mm"><b>Bugün basılanlar:</b> Excel yüklenince sekmelerin üstünde her araç için üç nokta çıkar: <b>etiket · A4 liste · irsaliye</b>. Yeşil basıldı, sarı eksik (ör. bazı müşterilerin etiketi) ya da liste sonradan değişti, gri basılmadı. Yazdır'a basıldığı an saatle kaydedilir; sayfa yenilense de o gün kalır, ertesi gün sıfırlanır. Noktaya tıklayarak elle değiştirebilirsiniz (yeşil → sarı → gri). Plaka değişirse etiket kaydı yükle birlikte yeni araca geçer; liste ve irsaliye yeniden basılmalıdır. Tamamlanan araçlar "✓ N araç tamam" hapında toplanır, <b>Ayrıntı</b> saatleri gösterir.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>6</span></div>
 </section>
 
@@ -2618,16 +2658,24 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     </div>
                 </div>
 
-                <!-- SEKMELER (TABS - A4 İKİNCİ SIRADA) -->
-                <div class="px-4 md:px-6 pt-2 bg-white border-t border-slate-200 flex flex-wrap gap-2">
-                    <button type="button" id="app4-tabBtn-labels" onclick="switchApp4Tab('labels')" class="px-4 py-3 text-xs md:text-sm font-extrabold border-b-2 border-orange-600 text-orange-600 flex items-center gap-2 transition">
-                        <i data-lucide="tag" class="w-4 h-4"></i> 1. Koli Etiketleri (80x100)
+                <!-- BUGÜN BASILANLAR (araç araç etiket / liste / irsaliye) -->
+                <div id="pr-wrap" class="hidden px-4 md:px-6 pt-1 pb-3 bg-white">
+                    <div id="pr-strip" class="pr-strip"></div>
+                    <div id="pr-detail" class="pr-detail hidden"></div>
+                </div>
+                <!-- SEKMELER -->
+                <div class="app4-tabs px-4 md:px-6 pt-1 pb-5 bg-white">
+                    <button type="button" id="app4-tabBtn-labels" onclick="switchApp4Tab('labels')" class="app4-tab is-on" style="--c:#ea580c;--soft:#fff7ed">
+                        <span class="ic"><i data-lucide="tag" class="w-5 h-5"></i></span>
+                        <span class="tx"><b>Koli Etiketleri</b><small id="app4-tabInfo-labels">80×100</small></span><span class="ar">›</span>
                     </button>
-                    <button type="button" id="app4-tabBtn-plates" onclick="switchApp4Tab('plates')" class="px-4 py-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition">
-                        <i data-lucide="file-text" class="w-4 h-4"></i> 2. Plaka A4 Listesi (2 Nüsha)
+                    <button type="button" id="app4-tabBtn-plates" onclick="switchApp4Tab('plates')" class="app4-tab" style="--c:#059669;--soft:#ecfdf5">
+                        <span class="ic"><i data-lucide="file-text" class="w-5 h-5"></i></span>
+                        <span class="tx"><b>Plaka A4 Listesi</b><small id="app4-tabInfo-plates">2 nüsha</small></span><span class="ar">›</span>
                     </button>
-                    <button type="button" id="app4-tabBtn-pdfs" onclick="switchApp4Tab('pdfs')" class="px-4 py-3 text-xs md:text-sm font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-800 flex items-center gap-2 transition">
-                        <i data-lucide="file-archive" class="w-4 h-4"></i> 3. İrsaliye PDF Dökümü
+                    <button type="button" id="app4-tabBtn-pdfs" onclick="switchApp4Tab('pdfs')" class="app4-tab" style="--c:#e11d48;--soft:#fff1f2">
+                        <span class="ic"><i data-lucide="file-archive" class="w-5 h-5"></i></span>
+                        <span class="tx"><b>İrsaliye PDF Dökümü</b><small id="app4-tabInfo-pdfs">PDF klasörü / ZIP</small></span><span class="ar">›</span>
                     </button>
                 </div>
             </div>
@@ -2853,8 +2901,25 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.1.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.2.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
+        // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
+        const APP_CHANGES = [
+            { v: '2.2.0', items: [
+                'Modül 04: "Bugün basılanlar" araç araç etiket · A4 liste · irsaliye durumunu gösterir (yeşil basıldı, sarı eksik, gri basılmadı). Noktaya tıklayarak elle değiştirilebilir; sayfa yenilense de o gün kalır.',
+                'Plaka gün içinde değişirse etiket kaydı yükle birlikte yeni araca geçer; liste ve irsaliye yeni plaka için ayrıca izlenir. Liste basıldıktan sonra araca yük eklenip çıkarsa "değişti" uyarısı çıkar.',
+                'Modül 04 sekmeleri büyük kart oldu; her kartta müşteri, kap, plaka ve PDF sayısı yazar.',
+                'Hakkında: sürüm notları sürüm numarasının altında listelenir.'
+            ] },
+            { v: '2.1.0', items: [
+                'Yan menü: modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda.',
+                'Modül 03 ile 04 birleşti: "Sadeleştirme ve Plaka Eşleştirme" (evrak 04, sevk takip 05 oldu).',
+                'Uyarı merkezi (çift sevk, bloke, uzun bekleyen, gitmemiş plaka) ve Ctrl+K arama.',
+                'Satır yüksekliği ayarı ve sayfa önizlemesi (Ayarlar › Sütun ve satır).',
+                'Ana klasör seçimi; "Son dosya" tüm alt klasörlerde arar.',
+                'Sevk Takip: plaka Enter veya başka yere tıklayınca kaydedilir.'
+            ] }
+        ];
         const ERR_KEY = 'zfOptiDockHatalar';
         const ERR_MAX = 60;
         let errToastAt = 0;
@@ -2932,6 +2997,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function openAbout(showLog) {
             const m = document.getElementById('aboutModal'); if (!m) return;
             document.getElementById('about-version').textContent = APP_VERSION;
+            const cur = APP_CHANGES.find(c => c.v === APP_VERSION), old = APP_CHANGES.filter(c => c.v !== APP_VERSION);
+            document.getElementById('about-changes').innerHTML = cur ? cur.items.map(t => `<li>${escapeHtml(t)}</li>`).join('') : '';
+            document.getElementById('about-older').classList.toggle('hidden', !old.length);
+            document.getElementById('about-olderList').innerHTML = old.map(c => `<div><b class="text-slate-800">${escapeHtml(c.v)}</b><ul class="list-disc pl-4">${c.items.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul></div>`).join('');
             document.getElementById('about-build').textContent = new Date(APP_BUILD_DATE + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
             renderAboutLog();
             m.classList.remove('hidden');
@@ -2939,6 +3008,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (showLog) setTimeout(() => document.getElementById('about-log').scrollIntoView({ block: 'start' }), 30);
         }
         function closeAbout() { const m = document.getElementById('aboutModal'); if (m) m.classList.add('hidden'); }
+        // Güncellemeden sonraki ilk açılışta bir kez: yenilikler Hakkında'da
+        setTimeout(() => {
+            let seen = ''; try { seen = localStorage.getItem('zfOptiDockSeenVersion') || ''; } catch (e) { /* beklenen: depolama kapalı */ }
+            if (seen === APP_VERSION) return;
+            try { localStorage.setItem('zfOptiDockSeenVersion', APP_VERSION); } catch (e) { logError('sürüm bilgisi kaydedilemedi', e); }
+            if (seen && typeof notify === 'function') notify(`OptiDock ${APP_VERSION} yüklendi. Yenilikler Hakkında'da, sürüm numarasının altında.`, 'info', 'Güncellendi', { label: 'Göster', fn: () => openAbout() });
+        }, 1500);
         function renderAboutLog() {
             const box = document.getElementById('about-logList'); if (!box) return;
             const a = errList().slice().reverse();
@@ -7134,6 +7210,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
 
         function updateApp4PdfMatchStats() {
+            app4UpdateTabInfo();
             const statusBox = document.getElementById('app4-pdfStatusBox');
             const listContainer = document.getElementById('app4-waybillCheckboxList');
             const targetEntries = getFilteredApp4WaybillEntries();
@@ -7386,7 +7463,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 const blob = new Blob([result.bytes], { type: 'application/pdf' });
                 const fileName = getApp4PdfFileName();
                 if (mode === 'download') await saveOutput(blob, fileName, `${matchedDocs.length} irsaliye`);
-                else await printApp4PdfBytes(result.bytes, fileName);
+                else { await printApp4PdfBytes(result.bytes, fileName); prMarkIrs(matchedDocs.flatMap(m => m.codes)); }
                 if (result.failed.length) notify(`Uyarı: Şu PDF'ler açılamadığı için atlandı:\n${result.failed.join('\n')}`);
             } catch (err) {
                 notify('PDF birleştirme sırasında hata oluştu: ' + (err.message || err));
@@ -7914,28 +7991,15 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             document.getElementById('app3-print-area').innerHTML = pagesHtml;
             runPrint('printing-app3', 'size: A4 landscape; margin: 6mm 6mm 11mm 6mm; ' + PAGE_NO_CSS, 'app3-print-area');
             if (built) dxApplyCss(built.css);
+            prMarkLists(selectedPlates);
         }
 
         function switchApp4Tab(tabName) {
-            const tabs = ['labels', 'pdfs', 'plates'];
-            const activeColors = {
-                labels: ['border-orange-600', 'text-orange-600'],
-                pdfs: ['border-rose-600', 'text-rose-600'],
-                plates: ['border-emerald-600', 'text-emerald-600']
-            };
-            tabs.forEach(t => {
-                const panel = document.getElementById('app4-tabPanel-' + t);
-                const btn = document.getElementById('app4-tabBtn-' + t);
+            ['labels', 'pdfs', 'plates'].forEach(t => {
+                const panel = document.getElementById('app4-tabPanel-' + t), btn = document.getElementById('app4-tabBtn-' + t);
                 if (!panel || !btn) return;
-                if (t === tabName) {
-                    panel.classList.remove('hidden');
-                    btn.classList.remove('border-transparent', 'text-slate-500', 'font-bold');
-                    btn.classList.add('font-extrabold', ...activeColors[t]);
-                } else {
-                    panel.classList.add('hidden');
-                    btn.classList.remove('font-extrabold', 'border-orange-600', 'text-orange-600', 'border-rose-600', 'text-rose-600', 'border-emerald-600', 'text-emerald-600');
-                    btn.classList.add('border-transparent', 'text-slate-500', 'font-bold');
-                }
+                panel.classList.toggle('hidden', t !== tabName);
+                btn.classList.toggle('is-on', t === tabName);
             });
             if (tabName === 'pdfs') scheduleApp4PdfPreviewRefresh(true);
         }
@@ -7966,6 +8030,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const kapEl = document.getElementById('app4-kpiKapCount');
             if (custEl) custEl.textContent = filteredCustomers.length;
             if (kapEl) kapEl.textContent = filteredCustomers.reduce((sum, c) => sum + (c.kap || 0), 0);
+            prRender();
         }
 
         function filterApp4Customers() {
@@ -8013,7 +8078,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             list.forEach((cust, index) => {
                 const option = document.createElement('option'); option.value = index; 
                 option.textContent = `${cust.name}${cust.city ? ' (' + cust.city + ')' : ''} - [${cust.kap} KAP]${cust.plaka ? ' - ' + cust.plaka : ''}`; 
-                option.setAttribute('data-name', cust.name); option.setAttribute('data-city', cust.city); option.setAttribute('data-kap', cust.kap);
+                option.setAttribute('data-name', cust.name); option.setAttribute('data-city', cust.city); option.setAttribute('data-kap', cust.kap); option.setAttribute('data-plaka', cust.plaka || '');
                 selectElement.appendChild(option);
             });
             updateApp4LabelLivePreview();
@@ -8061,7 +8126,11 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             if (!kapCount || kapCount < 1) { notify('Lütfen en az 1 kap girin!'); return; }
             if (kapCount > 500 && !(await appConfirm(`${kapCount} adet etiket basılacak.`, 'Yazdır'))) return;
             if (!consumeUse()) return;
-            buildApp4LabelPages([{ name: selectedOption.getAttribute('data-name'), city: selectedOption.getAttribute('data-city'), kap: kapCount }]);
+            const one = { name: selectedOption.getAttribute('data-name'), city: selectedOption.getAttribute('data-city'), kap: kapCount };
+            buildApp4LabelPages([one]);
+            // Kayıt: listede seçilen müşteri satırı (ad + şehir + plaka) basıldı sayılır
+            const pl = selectedOption.getAttribute('data-plaka') || '';
+            prMarkLabels(app4Customers.filter(c => c.name === one.name && (c.city || '') === (one.city || '') && (c.plaka || '') === pl));
         });
 
         // TOPLU YAZDIRMA (SEÇİLİ PLAKADAKİ TÜM MÜŞTERİLER)
@@ -8077,7 +8146,143 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             if (targetCustomers.length === 0) { notify('Seçilen plaka ve filtreye uygun müşteri bulunamadı!'); return; }
             if (!consumeUse()) return;
             buildApp4LabelPages(targetCustomers);
+            prMarkLabels(targetCustomers);
         });
+
+        // ==========================================
+        // BUGÜN BASILANLAR: araç araç etiket / A4 liste / irsaliye
+        // Yazdır'a basıldığı an kaydedilir (gün gün; ertesi gün sıfırlanır).
+        // Etiket müşteriye (ad+şehir+kap), liste plakaya (+içerik izi), irsaliye numarasına bağlıdır:
+        // plaka gün içinde değişse de etiketler yeni araçta basılmış görünür.
+        // ==========================================
+        const PR_KEY = 'zfOptiDockBasim', PR_OPEN_KEY = 'zfOptiDockBasimAcik';
+        const PR = { showDone: false };
+        const PR_NEXT = { no: 'ok', ok: 'part', part: 'no', chg: 'part' };
+        const PR_KINDS = [['e', 'Etiket'], ['l', 'Liste'], ['i', 'İrsaliye']];
+        function prToday() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+        function prNow() { const d = new Date(); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; }
+        function prLoad() {
+            let o = null;
+            try { o = JSON.parse(localStorage.getItem(PR_KEY) || 'null'); } catch (e) { /* beklenen: bozuk kayıt, sıfırdan başlanır */ }
+            if (!o || o.day !== prToday()) o = { day: prToday(), lab: {}, list: {}, irs: {}, man: {} };
+            ['lab', 'list', 'irs', 'man'].forEach(k => { o[k] = o[k] || {}; });
+            return o;
+        }
+        function prSave(o) { try { localStorage.setItem(PR_KEY, JSON.stringify(o)); } catch (e) { logError('basım kaydı yazılamadı', e); } }
+        // Etiket kaydı müşterinin o araçtaki delivery'lerine bağlıdır: yük başka plakaya geçerse kayıt onunla gider,
+        // aynı müşterinin başka araçtaki yükü ayrı sayılır
+        function prCustKey(c) {
+            const d = app4RowItems.filter(it => it.bayi === c.name && it.sehir === (c.city || '') && it.plaka === c.plaka)
+                .map(it => String((app4RawSheetMatrix[it.originalRowIndex] || [])[2] ?? '').trim()).filter(Boolean).sort().join(',');
+            return `${normalizeHeaderName(c.name)}|${normalizeHeaderName(c.city || '')}|${d || 'kap' + (c.kap || 0)}`;
+        }
+        const prIsPlate = p => { const k = String(p || '').trim(); return !!k && !/^(randevu)?$/.test(normalizeHeaderName(k)); };
+        function prPlateRows(plate) { return app4RowItems.filter(it => it.plaka === plate); }
+        // Listenin içerik izi: delivery + kap (sonradan yük eklenip çıkarsa değişir)
+        function prListFp(plate) {
+            return prPlateRows(plate).map(it => { const r = app4RawSheetMatrix[it.originalRowIndex] || []; return `${String(r[2] ?? '').trim()}:${getApp4RowKap(it)}`; }).sort().join(',');
+        }
+        function prPlateCodes(plate) { const set = new Set(); prPlateRows(plate).forEach(it => (it.tasimaIrsList || []).forEach(c => set.add(c))); return [...set]; }
+        // Kayıt noktaları (Yazdır'a basılınca)
+        function prMarkLabels(customers) {
+            const o = prLoad(), t = prNow();
+            customers.forEach(c => { o.lab[prCustKey(c)] = t; if (c.plaka && o.man[c.plaka]) delete o.man[c.plaka].e; });
+            prSave(o); prRender();
+        }
+        function prMarkLists(plates) {
+            const o = prLoad(), t = prNow();
+            plates.forEach(p => { o.list[p] = { t, fp: prListFp(p) }; if (o.man[p]) delete o.man[p].l; });
+            prSave(o); prRender();
+        }
+        function prMarkIrs(codes) {
+            const o = prLoad(), t = prNow(), touched = new Set();
+            codes.forEach(c => { o.irs[c] = t; app4RowItems.forEach(it => { if ((it.tasimaIrsList || []).includes(c)) touched.add(it.plaka); }); });
+            touched.forEach(p => { if (o.man[p]) delete o.man[p].i; });
+            prSave(o); prRender();
+        }
+        // Bir aracın durumu: { e, l, i } her biri { st: ok|part|chg|no|na, t, n, d, miss, man }
+        function prPlateState(plate, o) {
+            o = o || prLoad();
+            const res = {}, man = o.man[plate] || {};
+            const custs = app4Customers.filter(c => c.plaka === plate);
+            const lab = custs.filter(c => o.lab[prCustKey(c)]);
+            res.e = { st: !custs.length ? 'na' : lab.length === custs.length ? 'ok' : lab.length ? 'part' : 'no', n: custs.length, d: lab.length,
+                t: lab.map(c => o.lab[prCustKey(c)]).sort().pop() || '', miss: custs.filter(c => !o.lab[prCustKey(c)]).map(c => c.name) };
+            const L = o.list[plate];
+            res.l = { st: !L ? 'no' : L.fp === prListFp(plate) ? 'ok' : 'chg', t: L ? L.t : '' };
+            const codes = prPlateCodes(plate), done = codes.filter(c => o.irs[c]);
+            res.i = { st: !codes.length ? 'na' : done.length === codes.length ? 'ok' : done.length ? 'part' : 'no', n: codes.length, d: done.length, t: done.map(c => o.irs[c]).sort().pop() || '' };
+            PR_KINDS.forEach(([k]) => { if (man[k]) { res[k] = Object.assign({}, res[k], { st: man[k].st, t: man[k].t, man: true }); } });
+            const need = PR_KINDS.map(([k]) => res[k].st).filter(x => x !== 'na');
+            res.all = need.every(x => x === 'ok') ? 'ok' : need.every(x => x === 'no') ? 'no' : 'part';
+            res.kap = custs.reduce((a, c) => a + (c.kap || 0), 0); res.cust = custs.length;
+            return res;
+        }
+        function prChipText(k, x) {
+            if (x.st === 'na') return k === 'i' ? 'irsaliye no yok' : 'müşteri yok';
+            if (x.man) return x.st === 'ok' ? `basıldı ${x.t}` : x.st === 'no' ? 'basılmadı' : 'eksik var';
+            if (k === 'l') return x.st === 'ok' ? x.t : x.st === 'chg' ? 'değişti' : '';
+            if (x.st === 'part') return `${x.d}/${x.n}`;
+            return x.st === 'ok' ? x.t : (x.n > 1 && k === 'i' ? `0/${x.n}` : '');
+        }
+        function prTooltip(plate, S) {
+            const line = (k, lb) => { const x = S[k];
+                let t = x.st === 'na' ? (k === 'i' ? 'irsaliye numarası yok' : '-') : x.st === 'ok' ? `${x.t}'de basıldı` : x.st === 'no' ? 'basılmadı' : x.st === 'chg' ? `${x.t}'de basıldı, sonra liste değişti: tekrar basın` : `${x.d}/${x.n} basıldı`;
+                if (k === 'e' && x.st === 'part' && !x.man && x.miss.length) t += ` · eksik: ${x.miss.slice(0, 6).join(', ')}${x.miss.length > 6 ? '…' : ''}`;
+                if (x.man) t += ' (elle)';
+                return `${lb}: ${t}`; };
+            return `${plate} · ${S.cust} müşteri · ${S.kap} kap\n${line('e', 'Etiket')}\n${line('l', 'A4 liste')}\n${line('i', 'İrsaliye')}\n(Noktaya tıklayarak elle değiştirebilirsiniz)`;
+        }
+        function prCycle(plate, k) {
+            const o = prLoad(), S = prPlateState(plate, o), cur = S[k].st; if (cur === 'na') return;
+            const next = PR_NEXT[cur] || 'ok';
+            (o.man[plate] = o.man[plate] || {})[k] = { st: next, t: prNow() };
+            prSave(o); prRender();
+        }
+        function prResetPlate(plate) {
+            const o = prLoad(), before = JSON.stringify(o);
+            delete o.man[plate]; delete o.list[plate];
+            app4Customers.filter(c => c.plaka === plate).forEach(c => delete o.lab[prCustKey(c)]);
+            prPlateCodes(plate).forEach(c => delete o.irs[c]);
+            prSave(o); prRender();
+            notify(`${plate}: basım işaretleri temizlendi.`, 'info', 'Temizlendi', { label: 'Geri al', fn: () => { try { localStorage.setItem(PR_KEY, before); } catch (e) { logError('basım kaydı geri alınamadı', e); } prRender(); } });
+        }
+        function prToggleDetail() { const open = localStorage.getItem(PR_OPEN_KEY) !== '1'; try { localStorage.setItem(PR_OPEN_KEY, open ? '1' : '0'); } catch (e) { logError('ayrıntı tercihi', e); } prRender(); }
+        function prToggleDone() { PR.showDone = !PR.showDone; prRender(); }
+        function prRender() {
+            const wrap = document.getElementById('pr-wrap'); if (!wrap) return;
+            app4UpdateTabInfo();
+            const plates = [...uniquePlates].filter(prIsPlate);
+            wrap.classList.toggle('hidden', !app4RowItems.length || !plates.length);
+            if (!plates.length) return;
+            const o = prLoad(), rank = { part: 0, no: 1, ok: 2 };
+            const list = plates.map(p => ({ p, S: prPlateState(p, o) })).sort((a, b) => rank[a.S.all] - rank[b.S.all] || a.p.localeCompare(b.p, 'tr'));
+            const done = list.filter(x => x.S.all === 'ok'), open = localStorage.getItem(PR_OPEN_KEY) === '1';
+            const js = v => escapeHtml(JSON.stringify(v));
+            const dot = (p, k, x) => `<button type="button" class="pr-dot ${x.st}" onclick="prCycle(${js(p)},'${k}')" aria-label="${k}"></button>`;
+            const pill = ({ p, S }) => `<span class="pr-pill st-${S.all}" title="${escapeHtml(prTooltip(p, S))}">${escapeHtml(p)}<span class="dots">${PR_KINDS.map(([k]) => dot(p, k, S[k])).join('')}</span></span>`;
+            const shown = PR.showDone ? list : list.filter(x => x.S.all !== 'ok');
+            document.getElementById('pr-strip').innerHTML = `<span class="pr-h">Bugün basılanlar</span>${shown.map(pill).join('')}`
+                + (done.length ? `<button type="button" class="pr-done" onclick="prToggleDone()" title="${escapeHtml(done.map(x => x.p).join(', '))}">✓ ${done.length} araç tamam ${PR.showDone ? '◂' : '▸'}</button>` : '')
+                + `<span class="pr-right">● etiket · liste · irsaliye <span>|</span> <b>${done.length} / ${list.length} araç tamam</b><button type="button" onclick="prToggleDetail()">${open ? 'Ayrıntıyı kapat ▴' : 'Ayrıntı ▾'}</button></span>`;
+            wrap.classList.toggle('pr-wrap-open', open);
+            const det = document.getElementById('pr-detail'); det.classList.toggle('hidden', !open);
+            if (!open) return;
+            const chip = (p, k, lb, x) => `<button type="button" class="pr-chip ${x.st}" ${x.st === 'na' ? 'disabled' : `onclick="prCycle(${js(p)},'${k}')"`} title="Tıklayınca: yeşil → sarı → gri">${x.st === 'ok' ? '✓' : (x.st === 'part' || x.st === 'chg') ? '<span class="pr-half"></span>' : x.st === 'na' ? '–' : '○'} ${lb} <i>${escapeHtml(prChipText(k, x))}</i>${x.man ? '<em>elle</em>' : ''}</button>`;
+            const lab = { ok: '<span style="color:#15803d">Tamam</span>', part: '<span style="color:#b45309">Eksik var</span>', no: '<span style="color:#94a3b8">Başlanmadı</span>' };
+            det.innerHTML = `<table><thead><tr><th>Araç</th><th>Etiket</th><th>A4 liste</th><th>İrsaliye</th><th style="text-align:right">Durum</th></tr></thead><tbody>${list.map(({ p, S }) =>
+                `<tr><td style="white-space:nowrap" title="${escapeHtml(prTooltip(p, S))}"><b style="font-size:13px;font-weight:900">${escapeHtml(p)}</b> <span style="color:#64748b;font-weight:600">· ${S.cust} müşteri · ${S.kap} kap</span></td>
+                 <td>${chip(p, 'e', 'Etiket', S.e)}</td><td>${chip(p, 'l', 'Liste', S.l)}</td><td>${chip(p, 'i', 'İrsaliye', S.i)}</td>
+                 <td style="text-align:right;white-space:nowrap;font-weight:800">${lab[S.all]}${S.all !== 'no' ? ` <button type="button" class="text-slate-400 hover:text-slate-700 ml-2" title="Bu aracın basım işaretlerini temizle" onclick="prResetPlate(${js(p)})">↺</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+        }
+        // Sekme kartlarının alt satırı
+        function app4UpdateTabInfo() {
+            const set = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+            const plates = [...uniquePlates].filter(prIsPlate).length, kap = app4Customers.reduce((a, c) => a + (c.kap || 0), 0);
+            set('app4-tabInfo-labels', app4RowItems.length ? `80×100 · ${app4Customers.length} müşteri · ${kap} kap` : '80×100');
+            set('app4-tabInfo-plates', app4RowItems.length ? `2 nüsha · ${plates} plaka` : '2 nüsha');
+            set('app4-tabInfo-pdfs', app4ZipPdfDocs.length ? `${app4ZipPdfDocs.length} PDF yüklü` : 'PDF klasörü / ZIP');
+        }
         /*#end js/m05-evrak-etiket.js*/
     </script>
     <div class="fixed bottom-2 right-4 text-xs text-slate-400 font-medium z-50 no-print">ZF OptiDock v<span data-app-version></span> · Created by Rıdvan Ayaz</div>
