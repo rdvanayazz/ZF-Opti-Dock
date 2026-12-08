@@ -741,6 +741,50 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .st-table tbody tr[onclick] { cursor: pointer; }
         .st-table tbody tr:hover td { background: #f5f7ff; }
         .st-table td .st-htrack { min-width: 80px; }
+        /* Ayarlar penceresi */
+        .set-nav { background: #0f172a; color: #e2e8f0; display: flex; flex-direction: column; gap: 14px; padding: 18px 14px; flex-shrink: 0; }
+        @media (min-width: 768px) { .set-nav { width: 230px; } }
+        .set-brand { display: flex; align-items: center; gap: 10px; padding: 2px 6px 10px; border-bottom: 1px solid #1e293b; }
+        .set-brand .t { font-size: 16px; font-weight: 900; color: #fff; } .set-brand .s { font-size: 11px; color: #94a3b8; font-weight: 600; }
+        #set-navList { display: flex; flex-direction: column; gap: 4px; }
+        @media (max-width: 767px) { #set-navList { flex-direction: row; flex-wrap: wrap; } .set-nav { gap: 8px; padding: 12px; } }
+        #set-navList button { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700; color: #cbd5e1; text-align: left; transition: background .12s, color .12s; }
+        #set-navList button:hover { background: #1e293b; color: #fff; }
+        #set-navList button.is-on { background: #2563eb; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.7); }
+        .set-close { margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border-radius: 12px; font-size: 13px; font-weight: 700; color: #cbd5e1; border: 1px solid #334155; }
+        .set-close:hover { background: #1e293b; color: #fff; }
+        .set-main { flex: 1; min-width: 0; overflow-y: auto; padding: 22px 24px; background: #f8fafc; }
+        .set-pane { display: flex; flex-direction: column; gap: 14px; }
+        .set-pane.hidden { display: none; }
+        .set-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+        .set-h h2 { font-size: 20px; font-weight: 900; color: #0f172a; letter-spacing: -.01em; }
+        .set-h p { font-size: 13px; font-weight: 500; color: #64748b; margin-top: 3px; max-width: 720px; }
+        .set-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 16px; }
+        .set-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: #e2e8f0; border-radius: 12px; align-self: flex-start; }
+        .set-seg button { padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 800; color: #475569; }
+        .set-seg button.is-on { background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+        /* Tatil takvimi */
+        .hol-year { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px; }
+        .hol-year b { font-size: 16px; font-weight: 900; min-width: 52px; text-align: center; }
+        .hol-year button { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #334155; }
+        .hol-year button:hover { background: #f1f5f9; }
+        .hol-lg { display: inline-flex; align-items: center; gap: 6px; }
+        .hol-lg i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; }
+        .hol-lg i.full { background: #ef4444; } .hol-lg i.half { background: #facc15; } .hol-lg i.we { background: #e2e8f0; }
+        .hol-lg i.mine { background: #fff; border: 2px solid #2563eb; }
+        .hol-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(208px, 1fr)); gap: 12px; user-select: none; }
+        .hol-m { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 10px 8px; }
+        .hol-m .mt { font-size: 13px; font-weight: 900; color: #0f172a; margin: 0 2px 6px; display: flex; justify-content: space-between; }
+        .hol-m .mt span { font-size: 11px; font-weight: 700; color: #94a3b8; }
+        .hol-w { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+        .hol-w .wd { font-size: 10px; font-weight: 800; color: #94a3b8; text-align: center; padding-bottom: 2px; }
+        .hol-d { height: 26px; border-radius: 7px; font-size: 12px; font-weight: 700; color: #334155; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: transform .08s; }
+        .hol-d:hover { background: #eff6ff; transform: scale(1.08); }
+        .hol-d.we { color: #94a3b8; background: #f8fafc; }
+        .hol-d.full { background: #ef4444; color: #fff; }
+        .hol-d.half { background: #facc15; color: #713f12; }
+        .hol-d.today { outline: 2px solid #0f172a; outline-offset: -2px; }
+        .hol-d.mine::after { content: ""; position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 0 1.5px #fff; }
         .colw-strip { display: flex; height: 92px; border: 2px solid #0f172a; border-radius: 6px; overflow: hidden; user-select: none; touch-action: none; }
         .colw-seg { position: relative; display: flex; flex-direction: column; min-width: 0; border-right: 1px solid #0f172a; }
         .colw-seg:last-child { border-right: 0; }
@@ -1165,24 +1209,75 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         </div>
     </div>
 
-    <div id="colw-panel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) colwClose()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[92vh] overflow-y-auto p-5 space-y-4">
-            <div class="flex items-start justify-between gap-3">
-                <div><div class="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Ayarlar</div><div class="text-xl font-black text-slate-900">Sütun genişlikleri</div>
-                <div class="text-sm font-semibold text-slate-500">Çıktıyı seçin; sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın. Bir sütun genişleyince diğerleri orantılı daralır, tablo sayfadan taşmaz. Ayarlar bu bilgisayarda saklanır.</div></div>
-                <button type="button" class="btn-soft" onclick="colwClose()">Kapat</button>
-            </div>
-            <div id="colw-tabs" class="flex flex-wrap gap-1.5"></div>
-            <div class="text-sm font-extrabold text-slate-800" id="colw-title"></div>
-            <div id="colw-strip" class="colw-strip"></div>
-            <div id="colw-ctrls" class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(118px, 1fr))"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                <span id="colw-state" class="text-xs font-semibold text-slate-500"></span>
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" class="btn-soft" onclick="colwResetAll()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tümünü orijinale döndür</button>
-                    <button type="button" class="btn-mod" style="--mod:#2563eb" onclick="colwReset()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Bu çıktıyı orijinal haline döndür</button>
-                </div>
-            </div>
+    <!-- ========== AYARLAR ========== -->
+    <div id="colw-panel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this) colwClose()">
+        <div class="set-shell bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col md:flex-row overflow-hidden">
+            <aside class="set-nav">
+                <div class="set-brand"><i data-lucide="settings-2" class="w-5 h-5"></i><div><div class="t">Ayarlar</div><div class="s">Bu bilgisayarda saklanır</div></div></div>
+                <nav id="set-navList">
+                    <button type="button" data-tab="cols" onclick="setTab('cols')"><i data-lucide="columns-3" class="w-4 h-4"></i><span>Sütun genişlikleri</span></button>
+                    <button type="button" data-tab="tatil" onclick="setTab('tatil')"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Tatil takvimi</span></button>
+                    <button type="button" data-tab="print" onclick="setTab('print')"><i data-lucide="printer" class="w-4 h-4"></i><span>Yazdırma</span></button>
+                    <button type="button" data-tab="mail" onclick="setTab('mail')"><i data-lucide="mail" class="w-4 h-4"></i><span>Mail alıcıları</span></button>
+                </nav>
+                <button type="button" class="set-close" onclick="colwClose()"><i data-lucide="x" class="w-4 h-4"></i> Kapat</button>
+            </aside>
+            <main class="set-main">
+                <!-- Sütun genişlikleri -->
+                <section data-pane="cols" class="set-pane">
+                    <div class="set-h"><div><h2>Sütun genişlikleri</h2><p>Yazdırma ve Excel çıktılarında sütunlar. Çizgiyi sürükleyin ya da −/+ kullanın; bir sütun genişleyince diğerleri orantılı daralır, tablo sayfadan taşmaz.</p></div></div>
+                    <div id="colw-mods" class="set-seg"></div>
+                    <div id="colw-tabs" class="flex flex-wrap gap-1.5"></div>
+                    <div class="set-card space-y-3">
+                        <div class="text-sm font-extrabold text-slate-800" id="colw-title"></div>
+                        <div id="colw-strip" class="colw-strip"></div>
+                        <div id="colw-ctrls" class="grid gap-2" style="grid-template-columns: repeat(auto-fill, minmax(118px, 1fr))"></div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="colw-state" class="text-xs font-semibold text-slate-500"></span>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" class="btn-soft" onclick="colwResetAll()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Tümünü orijinale döndür</button>
+                            <button type="button" class="btn-mod" style="--mod:#2563eb" onclick="colwReset()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Bu çıktıyı orijinale döndür</button>
+                        </div>
+                    </div>
+                </section>
+                <!-- Tatil takvimi -->
+                <section data-pane="tatil" class="set-pane hidden">
+                    <div class="set-h">
+                        <div><h2>Tatil takvimi</h2><p>Bekleme süreleri (iş günü) bu takvime göre hesaplanır. Bir güne <b>1 kez</b> tıklayın: tam gün tatil · <b>2 kez</b>: yarım gün · <b>3 kez</b>: silinir.</p></div>
+                        <div class="hol-year"><button type="button" onclick="holYear(-1)" title="Önceki yıl"><i data-lucide="chevron-left" class="w-4 h-4"></i></button><b id="hol-yearLbl"></b><button type="button" onclick="holYear(1)" title="Sonraki yıl"><i data-lucide="chevron-right" class="w-4 h-4"></i></button></div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-slate-600">
+                        <span class="hol-lg"><i class="full"></i>Tam gün tatil</span><span class="hol-lg"><i class="half"></i>Yarım gün</span><span class="hol-lg"><i class="we"></i>Hafta sonu</span><span class="hol-lg"><i class="mine"></i>Sizin değiştirdiğiniz</span>
+                        <span id="hol-sum" class="ml-auto text-slate-500"></span>
+                    </div>
+                    <div id="hol-warn"></div>
+                    <div id="hol-grid" class="hol-grid" onclick="holClick(event)"></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500">Resmi tatiller ve arifeler hazır gelir; değiştirebilirsiniz. Cumartesi, sadece o gün sevk yapıldıysa iş günü sayılır.</span>
+                        <button type="button" class="btn-soft" onclick="holResetYear()"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Bu yılı varsayılana döndür</button>
+                    </div>
+                </section>
+                <!-- Yazdırma -->
+                <section data-pane="print" class="set-pane hidden">
+                    <div class="set-h"><div><h2>Yazdırma</h2><p>Tüm modüllerde ortak yazdırma tercihleri.</p></div></div>
+                    <label class="set-card flex items-start gap-3 cursor-pointer">
+                        <input type="checkbox" class="dx-toggle w-5 h-5 mt-0.5 rounded" onchange="setDuplex(this.checked)">
+                        <div><div class="text-sm font-extrabold text-slate-900">Arkalı önlü</div>
+                        <div class="text-sm text-slate-600 mt-1">Her parça yeni kâğıdın önünden başlasın diye gereken yerlere boş sayfa eklenir; boş sayfalar numaralanmaz ve sayıya girmez.<br>Geçerli olduğu çıktılar: Modül 02 İl İl Yazdır (her il sayfası), Modül 05 plaka bazlı A4 liste (her nüsha), Modül 05 irsaliye PDF'i.<br><span class="text-slate-500">Yazıcıda "İki taraflı yazdır" seçeneğini yazdırma penceresinden ayrıca seçin.</span></div></div>
+                    </label>
+                </section>
+                <!-- Mail -->
+                <section data-pane="mail" class="set-pane hidden">
+                    <div class="set-h"><div><h2>Mail alıcıları</h2><p>Modül 06 "Mail hazırla" taslağına yazılır. Birden çok adresi ; ile ayırın.</p></div></div>
+                    <div class="set-card space-y-3">
+                        <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">Kime</span><input type="text" id="set-mailTo" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="ornek@firma.com; ikinci@firma.com"></label>
+                        <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">Bilgi (CC)</span><input type="text" id="set-mailCc" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="isteğe bağlı"></label>
+                        <div class="flex justify-end"><button type="button" class="btn-mod" style="--mod:#2563eb" onclick="setMailSave()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button></div>
+                    </div>
+                    <div class="text-xs font-semibold text-slate-500">Cuma günleri o haftanın istatistik raporu PDF olarak otomatik eklenir.</div>
+                </section>
+            </main>
         </div>
     </div>
     <div id="homeScreen" class="min-h-screen flex flex-col bg-slate-100" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 22px 22px;">
@@ -1211,7 +1306,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <button type="button" onclick="switchApp('statsScreen')" class="home-stats-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-white text-sm font-bold shadow-sm transition">
                         <i data-lucide="bar-chart-3" class="w-4 h-4"></i> İstatistikler
                     </button>
-                    <button type="button" onclick="colwOpen()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition" title="Çıktıların sütun genişlikleri">
+                    <button type="button" onclick="setOpen()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition" title="Sütun genişlikleri, tatil takvimi, yazdırma ve mail ayarları">
                         <i data-lucide="settings-2" class="w-4 h-4"></i> Ayarlar
                     </button>
                     <button type="button" onclick="openUserGuide()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-sm transition">
@@ -1541,7 +1636,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
-      <div class="note"><b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da ana sayfadaki <b>Ayarlar</b>'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
+      <div class="note"><b>Ayarlar</b> (ana sayfa üst çubuk): Sütun genişlikleri · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
     <div>
       <div class="mock">
@@ -1814,7 +1909,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
-  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece sevk yapıldıysa sayılır; şirkete özel kapalı günler "Tatil günleri" düğmesinden eklenir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve hazırda bekleyen); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
+  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve hazırda bekleyen); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -3433,18 +3528,88 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function colwApplyExcel(id, ws, first = 1) { colwGet(id).forEach((w, i) => { ws.getColumn(first + i).width = w === 9 ? 9.01 : w; }); }
 
         let COLW_CUR = 'm1p';
-        function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; document.getElementById('colw-panel').classList.remove('hidden'); colwRender(); }
-        function colwClose() { document.getElementById('colw-panel').classList.add('hidden'); }
+        // ---------- Ayarlar penceresi (sol menü: sütunlar / tatil / yazdırma / mail) ----------
+        let SET_TAB = 'cols';
+        function setOpen(tab) {
+            document.getElementById('colw-panel').classList.remove('hidden');
+            setTab(tab || SET_TAB);
+        }
+        function setTab(tab) {
+            SET_TAB = tab;
+            document.querySelectorAll('#set-navList button').forEach(b => b.classList.toggle('is-on', b.dataset.tab === tab));
+            document.querySelectorAll('#colw-panel .set-pane').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== tab));
+            if (tab === 'cols') colwRender();
+            if (tab === 'tatil') holRender();
+            if (tab === 'print') dxSyncToggles();
+            if (tab === 'mail') { const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
+            if (window.lucide) lucide.createIcons();
+        }
+        function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; setOpen(id ? 'cols' : null); }
+        function colwClose() {
+            document.getElementById('colw-panel').classList.add('hidden');
+            // tatil değiştiyse açık istatistik ekranını yenile
+            if (HOL_DIRTY) { HOL_DIRTY = false; try { if (currentScreenId() === 'statsScreen' && M6.wb) stRender(); } catch (e) {} }
+        }
+        function setMailSave() {
+            const split = v => String(v || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+            const to = split(document.getElementById('set-mailTo').value), cc = split(document.getElementById('set-mailCc').value);
+            const bad = [...to, ...cc].filter(a => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a));
+            if (bad.length) { notify('Geçersiz adres: ' + bad.join(', '), 'warning'); return; }
+            try { localStorage.setItem('zfOptiDockMail', JSON.stringify({ to, cc })); } catch (e) {}
+            notify(`${to.length + cc.length} alıcı kaydedildi.`, 'success');
+        }
+
+        // ---------- Tatil takvimi ----------
+        let HOL_YEAR = null, HOL_DIRTY = false;
+        const HOL_MON = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        function holYear(d) { HOL_YEAR += d; holRender(); }
+        function holRender() {
+            const today = m6TodayIso();
+            if (!HOL_YEAR) HOL_YEAR = Number(today.slice(0, 4));
+            const y = HOL_YEAR, ov = stHolOverrides();
+            document.getElementById('hol-yearLbl').textContent = y;
+            let full = 0, half = 0, html = '';
+            for (let m = 0; m < 12; m++) {
+                const first = `${y}-${stPad(m + 1)}-01`, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+                let cells = ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pa'].map(d => `<div class="wd">${d}</div>`).join('') + '<div></div>'.repeat(stWd(first));
+                let mf = 0;
+                for (let d = 1; d <= days; d++) {
+                    const iso = `${y}-${stPad(m + 1)}-${stPad(d)}`, t = stDayType(iso), we = stWd(iso) >= 5, nm = stDayName(iso);
+                    if (t === 'full' && !we) { full++; mf++; } if (t === 'half' && !we) half++;
+                    const tip = `${stTr(iso)} ${ST_WD[stWd(iso)]}${nm ? ' · ' + nm : ''}${t === 'full' ? ' · tam gün tatil' : t === 'half' ? ' · yarım gün' : ''}${ov[iso] ? ' (sizin değişikliğiniz)' : ''}`;
+                    cells += `<div class="hol-d${t ? ' ' + t : we ? ' we' : ''}${iso === today ? ' today' : ''}${ov[iso] ? ' mine' : ''}" data-iso="${iso}" title="${escapeHtml(tip)}">${d}</div>`;
+                }
+                html += `<div class="hol-m"><div class="mt">${HOL_MON[m]}${mf ? `<span>${mf} tatil</span>` : ''}</div><div class="hol-w">${cells}</div></div>`;
+            }
+            document.getElementById('hol-grid').innerHTML = html;
+            document.getElementById('hol-sum').textContent = `${y}: hafta içi ${full} tam gün, ${half} yarım gün tatil`;
+            document.getElementById('hol-warn').innerHTML = stHasBayram(String(y)) ? '' : `<div class="st-note" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span><b>${y} yılının Ramazan ve Kurban Bayramı günleri işaretli değil.</b> Sabit tatiller (1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs, 15 Temmuz, 30 Ağustos, 29 Ekim) hazır; bayram günlerini takvimde tıklayarak işaretleyin.</span></div>`;
+            if (window.lucide) lucide.createIcons();
+        }
+        // 1 tık: tam gün → 2: yarım gün → 3: sil (boş)
+        function holClick(e) {
+            const el = e.target.closest('[data-iso]'); if (!el) return;
+            const iso = el.dataset.iso, cur = stDayType(iso);
+            const next = cur === '' ? 'full' : cur === 'full' ? 'half' : '';
+            stSetDayType(iso, next);
+            HOL_DIRTY = true;
+            holRender();
+        }
+        function holResetYear() {
+            const o = stHolOverrides(); Object.keys(o).filter(k => k.startsWith(HOL_YEAR + '-')).forEach(k => delete o[k]);
+            stSaveHolOverrides(o); HOL_DIRTY = true; holRender(); notify(`${HOL_YEAR} tatilleri varsayılana döndü.`, 'success');
+        }
         function colwRender() {
             const id = COLW_CUR, d = COLW_DEFS[id], w = colwGet(id), T = colwTotal(id);
             const heads = (d.head && d.head()) || d.cols;
             let sample = null; try { sample = d.sample && d.sample(); } catch (e) {}
-            let lastG = '';
-            document.getElementById('colw-tabs').innerHTML = Object.entries(COLW_DEFS).map(([k, v]) => {
-                const g = v.group !== lastG ? `<span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 self-center ml-1 mr-0.5">${v.group}</span>` : ''; lastG = v.group;
+            const groups = [...new Set(Object.values(COLW_DEFS).map(v => v.group))];
+            document.getElementById('colw-mods').innerHTML = groups.map(g => { const first = Object.keys(COLW_DEFS).find(k => COLW_DEFS[k].group === g); const nCustom = Object.keys(COLW_DEFS).filter(k => COLW_DEFS[k].group === g && colwIsCustom(k)).length; return `<button type="button" class="${g === d.group ? 'is-on' : ''}" onclick="COLW_CUR='${first}'; colwRender()">${g}${nCustom ? ` <span style="color:#2563eb">•</span>` : ''}</button>`; }).join('');
+            document.getElementById('colw-tabs').innerHTML = Object.entries(COLW_DEFS).filter(([, v]) => v.group === d.group).map(([k, v]) => {
+                const g = '';
                 return `${g}<button type="button" class="m6-tab ${k === id ? 'is-on' : ''}" onclick="COLW_CUR='${k}'; colwRender()">${escapeHtml(v.title)}${colwIsCustom(k) ? ' <span class="n" style="background:#dbeafe;color:#1d4ed8">özel</span>' : ''}</button>`;
             }).join('');
-            document.getElementById('colw-title').textContent = `${d.group} · ${d.title}`;
+            document.getElementById('colw-title').textContent = d.title;
             document.getElementById('colw-strip').innerHTML = w.map((n, i) => `<div class="colw-seg" style="width:${(n / T * 100).toFixed(3)}%">
                 <div class="h" title="${escapeHtml(heads[i])}">${escapeHtml(heads[i])}</div><div class="v">${escapeHtml(sample ? sample[i] ?? '' : '')}</div><div class="w">${Math.round(n / T * 100)}%</div>
                 ${i < w.length - 1 ? `<div class="colw-grip" onpointerdown="colwDrag(event, ${i})"></div>` : ''}</div>`).join('');
@@ -7198,19 +7363,51 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             '2027-01-01': 'Yılbaşı', '2027-03-09': 'Ramazan Bayramı', '2027-03-10': 'Ramazan Bayramı', '2027-03-11': 'Ramazan Bayramı', '2027-04-23': '23 Nisan', '2027-05-01': '1 Mayıs', '2027-05-16': 'Kurban Bayramı',
             '2027-05-17': 'Kurban Bayramı', '2027-05-18': 'Kurban Bayramı', '2027-05-19': 'Kurban Bayramı / 19 Mayıs', '2027-07-15': '15 Temmuz', '2027-08-30': 'Zafer Bayramı', '2027-10-29': 'Cumhuriyet Bayramı'
         };
-        const ST_HOL_KEY = 'zfOptiDockTatil';
-        function stCustomHolidays() { try { return JSON.parse(localStorage.getItem(ST_HOL_KEY) || '{}'); } catch (e) { return {}; } }
+        // Resmi yarım günler (arifeler; 28 Ekim her yıl)
+        const ST_HALF = {
+            '2025-03-29': 'Ramazan Bayramı arifesi', '2025-06-05': 'Kurban Bayramı arifesi',
+            '2026-03-19': 'Ramazan Bayramı arifesi', '2026-05-26': 'Kurban Bayramı arifesi',
+            '2027-03-08': 'Ramazan Bayramı arifesi', '2027-05-15': 'Kurban Bayramı arifesi'
+        };
         // Sabit tarihli resmi tatiller her yıl aynıdır; bayramlar (dini) yıl yıl değişir
         const ST_FIXED = { '01-01': 'Yılbaşı', '04-23': '23 Nisan', '05-01': '1 Mayıs', '05-19': '19 Mayıs', '07-15': '15 Temmuz', '08-30': 'Zafer Bayramı', '10-29': 'Cumhuriyet Bayramı' };
-        function stHolidayName(iso) { return stCustomHolidays()[iso] || ST_HOLIDAYS[iso] || ST_FIXED[iso.slice(5)] || ''; }
-        // Bu yıl için bayram günleri girili mi? (hazır listede ya da elle eklenenlerde)
-        function stHasBayram(y) { const c = stCustomHolidays(); return Object.keys(ST_HOLIDAYS).concat(Object.keys(c)).some(d => d.startsWith(y + '-') && /bayram/i.test(ST_HOLIDAYS[d] || c[d] || '') && !/zafer|cumhuriyet|çocuk/i.test(ST_HOLIDAYS[d] || c[d] || '')); }
-        // İş günü: Pzt–Cum ve tatil değil. Sevk yapılan her gün de (Cumartesi, tatilde çalışma) iş günü sayılır.
-        function stIsWork(iso) {
-            if (ST.workDays && ST.workDays.has(iso)) return true;
-            const w = stWd(iso);
-            return w < 5 && !stHolidayName(iso);
+        // Kullanıcı değişiklikleri (Ayarlar > Tatil takvimi): { 'YYYY-AA-GG': 'full' | 'half' | 'none' }
+        const ST_HOL_KEY = 'zfOptiDockTatil2';
+        let ST_HOL_CACHE = null;
+        function stHolOverrides() {
+            if (ST_HOL_CACHE) return ST_HOL_CACHE;
+            let o = {};
+            try { o = JSON.parse(localStorage.getItem(ST_HOL_KEY) || '{}') || {}; } catch (e) {}
+            // eski "özel tatil" listesi → tam gün
+            try { const old = JSON.parse(localStorage.getItem('zfOptiDockTatil') || 'null'); if (old && typeof old === 'object') { Object.keys(old).forEach(d => { if (!o[d]) o[d] = 'full'; }); localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); localStorage.removeItem('zfOptiDockTatil'); } } catch (e) {}
+            return (ST_HOL_CACHE = o);
         }
+        function stSaveHolOverrides(o) { ST_HOL_CACHE = o; try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); } catch (e) {} stHolChanged(); }
+        function stDefaultDayType(iso) { if (ST_HOLIDAYS[iso] || ST_FIXED[iso.slice(5)]) return 'full'; if (ST_HALF[iso] || iso.slice(5) === '10-28') return 'half'; return ''; }
+        // '' | 'full' | 'half'
+        function stDayType(iso) { const o = stHolOverrides()[iso]; return o ? (o === 'none' ? '' : o) : stDefaultDayType(iso); }
+        function stDayName(iso) { return ST_HOLIDAYS[iso] || ST_HALF[iso] || ST_FIXED[iso.slice(5)] || (iso.slice(5) === '10-28' ? 'Cumhuriyet Bayramı arifesi' : ''); }
+        function stSetDayType(iso, t) {
+            const o = { ...stHolOverrides() };
+            if (t === stDefaultDayType(iso)) delete o[iso]; else o[iso] = t || 'none';
+            stSaveHolOverrides(o);
+        }
+        function stHolidayName(iso) { return stDayType(iso) === 'full' ? (stDayName(iso) || 'Tatil') : ''; }
+        // Bu yıl için bayram günleri var mı? (hazır listede ya da sizin işaretlediğiniz hafta içi tam günler)
+        function stHasBayram(y) {
+            if (Object.keys(ST_HOLIDAYS).some(d => d.startsWith(y + '-') && /bayram/i.test(ST_HOLIDAYS[d]) && !/zafer|cumhuriyet/i.test(ST_HOLIDAYS[d]))) return true;
+            const o = stHolOverrides();
+            return Object.keys(o).some(d => d.startsWith(y + '-') && o[d] === 'full' && !ST_FIXED[d.slice(5)]);
+        }
+        // İş günü: Pzt–Cum ve tatil değil. Sevk yapılan her gün de (Cumartesi, tatilde çalışma) iş günü sayılır.
+        // İş günü ağırlığı: 1 = tam iş günü, 0,5 = yarım gün, 0 = tatil / hafta sonu
+        function stWorkWeight(iso) {
+            if (ST.workDays && ST.workDays.has(iso)) return 1;
+            if (stWd(iso) >= 5) return 0;
+            const t = stDayType(iso);
+            return t === 'full' ? 0 : t === 'half' ? 0.5 : 1;
+        }
+        const stIsWork = iso => stWorkWeight(iso) > 0;
         // a (liste günü) ile b arasındaki iş günü: a hariç, b dahil. Aynı gün = 0
         function stWorkDiff(a, b) {
             if (!a || !b) return null;
@@ -7218,51 +7415,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const key = a + b; ST.wdMemo = ST.wdMemo || new Map();
             if (ST.wdMemo.has(key)) return ST.wdMemo.get(key);
             let n = 0, cur = a;
-            for (let i = 0; i < 400 && cur < b; i++) { cur = stAdd(cur, 1); if (stIsWork(cur)) n++; }
+            for (let i = 0; i < 400 && cur < b; i++) { cur = stAdd(cur, 1); n += stWorkWeight(cur); }
             ST.wdMemo.set(key, n);
             return n;
         }
-        const ST_WAIT_NOTE = 'Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece o gün sevk yapıldıysa sayılır (arife yarım günleri iş günüdür).';
-        function stHolidayPanel() {
-            const y = m6TodayIso().slice(0, 4), cust = stCustomHolidays();
-            const offMap = { ...ST_HOLIDAYS }; [Number(y), Number(y) + 1].forEach(yy => Object.entries(ST_FIXED).forEach(([md, n]) => { if (!offMap[`${yy}-${md}`]) offMap[`${yy}-${md}`] = n; }));
-            const official = Object.entries(offMap).filter(([d]) => d.slice(0, 4) >= String(Number(y) - 1)).sort((a, b) => a[0] < b[0] ? -1 : 1);
-            const fmt = d => `${stTr(d)} ${ST_WD[stWd(d)]}`;
-            document.getElementById('stats-custBody').innerHTML = `
-                <div class="flex items-start justify-between gap-3"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">İş günü hesabı</div><div class="text-xl font-black text-slate-900">Tatil günleri</div><div class="text-sm font-semibold text-slate-500 max-w-2xl">${ST_WAIT_NOTE}</div></div>
-                <button type="button" class="btn-soft" onclick="document.getElementById('stats-custPanel').classList.add('hidden'); stRender()">Kapat</button></div>
-                ${stHasBayram(y) ? '' : `<div class="st-note" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span><b>${y} yılının Ramazan ve Kurban Bayramı günleri girili değil.</b> Sabit tatiller (1 Ocak, 23 Nisan, 1 Mayıs, 19 Mayıs, 15 Temmuz, 30 Ağustos, 29 Ekim) her yıl kendiliğinden sayılır; bayram tarihleri her yıl değiştiği için aşağıdan ekleyin (açıklamaya "Ramazan Bayramı" / "Kurban Bayramı" yazın).</span></div>`}
-                <div class="panel p-4 space-y-3">
-                    <div class="text-sm font-extrabold text-slate-800">Tatil / kapalı gün ekle <span class="font-semibold text-slate-500">(bayramlar, şirkete özel günler)</span></div>
-                    <div class="flex flex-wrap items-end gap-2">
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Başlangıç</label><input type="date" id="st-holDate" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold"></div>
-                        <div><label class="block text-xs font-bold text-slate-500 mb-1">Bitiş (birden çok gün ise)</label><input type="date" id="st-holEnd" class="px-2.5 py-2 border border-slate-300 rounded-xl text-sm font-bold"></div>
-                        <input type="text" id="st-holName" placeholder="Açıklama (ör. Yıl sonu sayımı)" class="flex-1 min-w-[200px] px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold">
-                        <button type="button" class="btn-mod" onclick="stAddHoliday()"><i data-lucide="plus" class="w-4 h-4"></i> Ekle</button>
-                    </div>
-                    <div class="flex flex-wrap gap-2">${Object.keys(cust).sort().map(d => `<span class="m6-block" style="color:#3730a3;background:#eef2ff;border-color:#c7d2fe">${fmt(d)} · ${escapeHtml(cust[d])}<button type="button" style="color:#3730a3" onclick="stDelHoliday('${d}')">✕</button></span>`).join('') || '<span class="text-xs text-slate-400">Eklenmiş özel gün yok.</span>'}</div>
-                    <div class="text-xs text-slate-500">Özel günler bu bilgisayarda saklanır.</div>
-                </div>
-                <div class="panel p-4"><div class="text-sm font-extrabold text-slate-800 mb-2">Resmi tatiller</div>
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-1 text-sm">${official.map(([d, n]) => `<div class="flex justify-between gap-2 py-1 border-b border-slate-100"><span class="font-bold text-slate-700 tabular-nums">${fmt(d)}</span><span class="text-slate-500">${n}</span></div>`).join('')}</div></div>`;
-            document.getElementById('stats-custPanel').classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-        }
-        function stHolChanged() { ST.cache = null; ST.wdMemo = null; }
-        function stAddHoliday() {
-            const d = document.getElementById('st-holDate').value; if (!d) { notify('Tarih seçin.', 'warning'); return; }
-            let e = document.getElementById('st-holEnd').value || d; if (e < d) e = d;
-            if (stDiff(d, e) > 31) { notify('En fazla 31 günlük aralık eklenebilir.', 'warning'); return; }
-            const c = stCustomHolidays(), nm = document.getElementById('st-holName').value.trim() || 'Özel tatil';
-            for (let cur = d; cur <= e; cur = stAdd(cur, 1)) c[cur] = nm;
-            try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(c)); } catch (e) {}
-            stHolChanged(); stHolidayPanel();
-        }
-        function stDelHoliday(d) {
-            const c = stCustomHolidays(); delete c[d];
-            try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(c)); } catch (e) {}
-            stHolChanged(); stHolidayPanel();
-        }
+        const ST_WAIT_NOTE = 'Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller yarım gün sayılır, Cumartesi sadece o gün sevk yapıldıysa sayılır. Tatiller: Ayarlar › Tatil takvimi.';
+        const stNum = x => nf(x, x % 1 ? 1 : 0);
+        function stHolidayPanel() { setOpen('tatil'); }
+        function stHolChanged() { if (typeof ST !== 'undefined') { ST.cache = null; ST.wdMemo = null; } }
         const stIsRandevu = p => !p || /^randevu/i.test(p) || p === '-';
 
         // ---------- Veri ----------
@@ -7466,7 +7626,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const wdKap = Array(7).fill(0), wdDays = Array(7).fill(null).map(() => new Set());
                 rows.forEach(r => { const w = stWd(r.d); wdKap[w] += r.kap; wdDays[w].add(r.d); });
                 const wdItems = ST_WD.map((l, i) => ({ label: l, value: wdDays[i].size ? Math.round(wdKap[i] / wdDays[i].size) : 0, tip: `${l}: ortalama ${nf(wdDays[i].size ? wdKap[i] / wdDays[i].size : 0)} kap (${wdDays[i].size} gün)` }));
-                const wb = [['Aynı gün', w => w === 0], ['1 iş günü', w => w === 1], ['2 iş günü', w => w === 2], ['3–5 iş günü', w => w >= 3 && w <= 5], ['6–10 iş günü', w => w >= 6 && w <= 10], ['10+ iş günü', w => w > 10]];
+                const wb = [['Aynı gün', w => w === 0], ['1 iş günü', w => w > 0 && w <= 1], ['2 iş günü', w => w > 1 && w <= 2], ['3–5 iş günü', w => w > 2 && w <= 5], ['6–10 iş günü', w => w > 5 && w <= 10], ['10+ iş günü', w => w > 10]];
                 const withW = rows.filter(r => r.wait != null), wTot = withW.reduce((s, r) => s + r.kap, 0) || 1;
                 const waitItems = wb.map(([l, f], i) => { const k = withW.filter(r => f(r.wait)).reduce((s, r) => s + r.kap, 0); return { label: l, value: k, text: `${nf(k)} kap · %${nf(k / wTot * 100)}` }; });
                 const waitColors = ['#10b981', '#22c55e', '#84cc16', '#f59e0b', '#f97316', '#ef4444'];
@@ -7522,7 +7682,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
         function stWaitingCard() {
             const t = m6TodayIso(), lists = m6ParseHazir(), blocks = m6ActiveBlockMap();
-            const buckets = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a === 1, '#84cc16'], ['2–3 iş günü', a => a >= 2 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a >= 4, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
+            const buckets = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a > 0 && a <= 1, '#84cc16'], ['2–3 iş günü', a => a > 1 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a > 3, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
             const all = [], perList = [];
             lists.forEach(l => {
                 const ld = stParseTr(l.name), age = ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null;
@@ -7550,8 +7710,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </div>
                 ${stack}
                 <div class="grid lg:grid-cols-2 gap-5 mt-5">
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${c.age} iş g.` : ''}` })), '#f59e0b')}</div></div>
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : l.age + ' iş g.'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${stNum(c.age)} iş g.` : ''}` })), '#f59e0b')}</div></div>
+                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : stNum(l.age) + ' iş g.'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
                 </div>
                 <div class="st-note mt-4"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>Bekleme süreleri liste tarihinden bugüne iş günüyle hesaplanır; Pazar ve resmi tatiller sayılmaz.</span></div>`);
         }
@@ -7582,7 +7742,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </div>
                 ${stCard('Son 12 ay', 'trending-up', stBars(S.items.slice(-12), { h: 170 }))}
                 <div class="grid md:grid-cols-2 gap-4">
-                    ${stCard('Son sevkler', 'list', `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>Tarih</th><th>Plaka</th><th class="text-right">Kap</th><th class="text-right">Satır</th><th class="text-right">Bekleme (iş g.)</th></tr></thead><tbody>${last.map(r => `<tr><td>${stTr(r.d)}</td><td>${escapeHtml(r.plate)}</td><td class="text-right font-bold">${nf(r.kap)}</td><td class="text-right">${r.n}</td><td class="text-right">${r.wait != null ? r.wait : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
+                    ${stCard('Son sevkler', 'list', `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>Tarih</th><th>Plaka</th><th class="text-right">Kap</th><th class="text-right">Satır</th><th class="text-right">Bekleme (iş g.)</th></tr></thead><tbody>${last.map(r => `<tr><td>${stTr(r.d)}</td><td>${escapeHtml(r.plate)}</td><td class="text-right font-bold">${nf(r.kap)}</td><td class="text-right">${r.n}</td><td class="text-right">${r.wait != null ? stNum(r.wait) : '—'}</td></tr>`).join('')}</tbody></table></div>`)}
                     ${stCard('Taşıyan araçlar (satır)', 'truck', `<div class="space-y-2">${stHBars([...vehicles.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([p, n]) => ({ label: p, value: n })))}</div>`)}
                 </div>`;
             document.getElementById('stats-custPanel').classList.remove('hidden');
@@ -7640,7 +7800,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             rows.forEach(r => { const w = stWd(r.d); wdKap[w] += r.kap; wdDays[w].add(r.d); });
             const wdItems = ST_WD.map((l, i) => ({ label: l, value: wdDays[i].size ? Math.round(wdKap[i] / wdDays[i].size) : 0 }));
             const withW = rows.filter(r => r.wait != null), wTot = withW.reduce((s, r) => s + r.kap, 0) || 1;
-            const wb = [['Aynı gün', w => w === 0, '#10b981'], ['1 iş günü', w => w === 1, '#22c55e'], ['2 iş günü', w => w === 2, '#84cc16'], ['3–5 iş günü', w => w >= 3 && w <= 5, '#f59e0b'], ['6–10 iş günü', w => w >= 6 && w <= 10, '#f97316'], ['10+ iş günü', w => w > 10, '#ef4444']];
+            const wb = [['Aynı gün', w => w === 0, '#10b981'], ['1 iş günü', w => w > 0 && w <= 1, '#22c55e'], ['2 iş günü', w => w > 1 && w <= 2, '#84cc16'], ['3–5 iş günü', w => w > 2 && w <= 5, '#f59e0b'], ['6–10 iş günü', w => w > 5 && w <= 10, '#f97316'], ['10+ iş günü', w => w > 10, '#ef4444']];
             const waitHtml = wb.map(([l, f, c]) => { const k = withW.filter(r => f(r.wait)).reduce((s, r) => s + r.kap, 0); return stHBars([{ label: l, value: k, text: `${nf(k)} kap · %${pct(k, wTot)}` }], c).replace('st-hrow', 'st-hrow sr-hrow'); }).join('');
             const unitTr = { day: 'Günlük', week: 'Haftalık', month: 'Aylık' }[S.unit];
             pages.push(`<section class="sr-page">${head('Özet', `Karşılaştırma: ${P.prev ? stShort(P.prev.from) + '–' + stShort(P.prev.to) : '—'}`)}
@@ -7697,7 +7857,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const tot = all.reduce((s, r) => s + r.kap, 0);
             let waitBody = '<div class="sr-foot">Hazır sayfasında bekleyen yük yok.</div>';
             if (tot) {
-                const bk = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a === 1, '#84cc16'], ['2–3 iş günü', a => a >= 2 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a >= 4, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']]
+                const bk = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a > 0 && a <= 1, '#84cc16'], ['2–3 iş günü', a => a > 1 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a > 3, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']]
                     .map(([l, f, c]) => ({ l, c, k: all.filter(r => f(r.age)).reduce((s, r) => s + r.kap, 0) })).filter(b => b.k);
                 const randevu = all.filter(r => /^randevu/i.test(r.arac || '')).reduce((s, r) => s + r.kap, 0);
                 const plated = all.filter(r => r.arac && !M6_PLAIN.test(m6Norm(r.arac))).reduce((s, r) => s + r.kap, 0);
@@ -7708,8 +7868,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 waitBody = `<div class="sr-kpis sr-kpis4">${kpi('Bekleyen', nf(tot) + ' kap', `${perList.length} liste`)}${kpi('Plakası belli', nf(plated) + ' kap', `%${pct(plated, tot)}`)}${kpi('Randevulu', nf(randevu) + ' kap', `%${pct(randevu, tot)}`)}${kpi('Blokeli', nf(blocked) + ' kap', `${blocks.size} bloke`)}</div>
                     <div class="st-stack" style="height:12px;margin-top:3mm">${bk.map(b => `<div style="width:${(b.k / tot * 100).toFixed(2)}%;background:${b.c}"></div>`).join('')}</div>
                     <div class="sr-legend">${bk.map(b => `<span><i style="background:${b.c}"></i>${b.l}: ${nf(b.k)} kap</span>`).join('')}</div>
-                    <div class="sr-sub">En çok bekleyen müşteriler</div><div class="sr-list">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${c.age} iş g.` : ''}` })), '#f59e0b').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>
-                    <div class="sr-sub">En eski listeler</div><div class="sr-list">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : l.age + ' iş g.'}` })), '#ef4444').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>`;
+                    <div class="sr-sub">En çok bekleyen müşteriler</div><div class="sr-list">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${stNum(c.age)} iş g.` : ''}` })), '#f59e0b').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>
+                    <div class="sr-sub">En eski listeler</div><div class="sr-list">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : stNum(l.age) + ' iş g.'}` })), '#ef4444').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>`;
             }
             pages.push(`<section class="sr-page">${head('Araçlar ve hazırda bekleyen', `Bekleyen durum: ${stamp}`)}
                 <div class="sr-grid2">
