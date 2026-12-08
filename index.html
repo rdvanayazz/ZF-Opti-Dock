@@ -803,19 +803,6 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .sr-page .st-bars { gap: 1.5mm; }
         .sr-page .st-bar-val { font-size: 6.5pt; } .sr-page .st-bar-lb { font-size: 6.8pt; }
         .sr-page .st-avg span { font-size: 6.8pt; }
-        .st-mov { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-        @media (max-width: 900px) { .st-mov { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        .st-mov-t { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
-        .st-mov ul, .sr-mov ul { list-style: none; margin: 0; padding: 0; }
-        .st-mov li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
-        .st-mov li span, .sr-mov li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: #1e293b; }
-        .st-mov li b, .sr-mov li b { white-space: nowrap; font-variant-numeric: tabular-nums; }
-        .st-mov li i, .sr-mov li i { font-style: normal; font-weight: 600; color: #94a3b8; }
-        .st-mov li.more, .sr-mov li.more { color: #94a3b8; font-size: 12px; font-weight: 600; justify-content: flex-start; }
-        .sr-mov { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2mm 5mm; }
-        .sr-mov-t { font-size: 7pt; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 1mm; }
-        .sr-mov li { display: flex; justify-content: space-between; gap: 1.5mm; font-size: 7.5pt; padding: .7mm 0; border-bottom: 1px solid #f1f5f9; }
-        .sr-mov li.more { font-size: 6.8pt; }
         .home-stats-btn { background: linear-gradient(135deg,#6366f1,#8b5cf6); }
         .home-stats-btn:hover { filter: brightness(1.08); }
         @media print {
@@ -1827,7 +1814,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
-  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece sevk yapıldıysa sayılır; şirkete özel kapalı günler "Tatil günleri" düğmesinden eklenir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve hazırda bekleyen); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. <b>Müşteri hareketleri</b> önceki döneme göre yeni gelen, gönderilmeyen, en çok artan ve azalan müşterileri gösterir. Dosyada hiçbir şey değiştirmez.</div>
+  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve resmi tatiller sayılmaz, Cumartesi sadece sevk yapıldıysa sayılır; şirkete özel kapalı günler "Tatil günleri" düğmesinden eklenir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve hazırda bekleyen); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -3408,7 +3395,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             stMus: { group: 'İstatistik', title: 'Excel · Müşteriler', cols: ['Müşteri', 'Şehir', 'Kap', 'Pay %', 'Ton', 'Sefer', 'Ort. bekleme', 'Son sevk'], def: [44, 14, 9, 9, 9, 8, 20, 12] },
             stSeh: { group: 'İstatistik', title: 'Excel · Şehirler', cols: ['Şehir', 'Kap', 'Pay %', 'Ton', 'Müşteri'], def: [18, 9, 9, 9, 9] },
             stArac: { group: 'İstatistik', title: 'Excel · Araçlar', cols: ['Plaka', 'Kap', 'Sefer', 'Kap/sefer', 'Ton/sefer', 'Müşteri', 'Son sevk'], def: [26, 9, 8, 10, 10, 9, 12] },
-            stHar: { group: 'İstatistik', title: 'Excel · Müşteri hareketleri', cols: ['Durum', 'Müşteri', 'Önceki dönem kap', 'Bu dönem kap', 'Fark'], def: [22, 44, 16, 14, 10] },
             stBek: { group: 'İstatistik', title: 'Excel · Hazırda bekleyen', cols: ['Liste', 'Bekleme (iş günü)', 'Müşteri', 'Şehir', 'Kap', 'Araç bilgisi'], def: [18, 16, 44, 14, 9, 20] }
         };
         function colwM1Sample() {
@@ -7359,25 +7345,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const wl = stWeekLabel(P), y = stIsoWeek(P.from).y;
             return wl ? `İstatistik Raporu ${y} - ${wl.replace('. hafta', '. Hafta')} (${stShort(P.from)}-${stTr(P.to)})` : `İstatistik Raporu ${stTr(P.from)}-${stTr(P.to)}`;
         }
-        // Müşteri hareketleri: önceki döneme göre yeni / gönderilmeyen / artan / azalan
-        function stMovements(cur, prev) {
-            const m = list => { const x = new Map(); list.forEach(r => x.set(r.name, (x.get(r.name) || 0) + r.kap)); return x; };
-            const a = m(cur), b = m(prev);
-            const neu = [...a].filter(([n]) => !b.has(n)).sort((p, q) => q[1] - p[1]);
-            const gone = [...b].filter(([n]) => !a.has(n)).sort((p, q) => q[1] - p[1]);
-            const both = [...a].filter(([n]) => b.has(n)).map(([n, k]) => [n, k - b.get(n), b.get(n), k]);
-            return { neu, gone, up: both.filter(x => x[1] > 0).sort((p, q) => q[1] - p[1]), down: both.filter(x => x[1] < 0).sort((p, q) => p[1] - q[1]) };
-        }
-        function stMovHtml(M, n, cls) {
-            const li = (arr, f) => arr.length ? arr.slice(0, n).map(f).join('') + (arr.length > n ? `<li class="more">+${arr.length - n} müşteri daha</li>` : '') : '<li class="more">—</li>';
-            const col = (t, c, body) => `<div class="${cls}-col"><div class="${cls}-t" style="color:${c}">${t}</div><ul>${body}</ul></div>`;
-            return `<div class="${cls}">
-                ${col(`Yeni gelen (${M.neu.length})`, '#047857', li(M.neu, ([nm, k]) => `<li><span>${escapeHtml(nm)}</span><b>${nf(k)}</b></li>`))}
-                ${col(`Bu dönem gönderilmeyen (${M.gone.length})`, '#b91c1c', li(M.gone, ([nm, k]) => `<li><span>${escapeHtml(nm)}</span><b>önceki ${nf(k)}</b></li>`))}
-                ${col(`En çok artan (${M.up.length})`, '#047857', li(M.up, ([nm, d, p, k]) => `<li><span>${escapeHtml(nm)}</span><b>+${nf(d)} <i>(${nf(p)}→${nf(k)})</i></b></li>`))}
-                ${col(`En çok azalan (${M.down.length})`, '#b91c1c', li(M.down, ([nm, d, p, k]) => `<li><span>${escapeHtml(nm)}</span><b>${nf(d)} <i>(${nf(p)}→${nf(k)})</i></b></li>`))}
-            </div>`;
-        }
 
         // ---------- Yükleme ----------
         async function stLoadFile(file) {
@@ -7522,9 +7489,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const top5 = custs.slice(0, 5).reduce((s, c) => s + c.kap, 0);
                 H.push(stCard(`Müşteriler <span class="text-slate-400 font-bold text-sm">(${custs.length})</span>`, 'users', custTable + `<div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs font-semibold text-slate-500 no-print"><span>İlk 5 müşteri toplam kapın %${nf(top5 / (A.kap || 1) * 100)}'i. Satıra tıklayınca müşteri detayı açılır.</span>${!q && custs.length > 15 ? `<button type="button" class="m6-match" onclick="ST.allCust=!ST.allCust; stRender()">${showAll ? 'İlk 15' : `Tümünü göster (${custs.length})`}</button>` : ''}</div>`,
                     `<input type="search" placeholder="Müşteri / şehir ara…" value="${escapeHtml(ST.custQ || '')}" oninput="ST.custQ=this.value; clearTimeout(ST.qT); ST.qT=setTimeout(()=>{stRender(); const e=document.getElementById('stats-custQ'); if(e){e.focus(); e.setSelectionRange(e.value.length,e.value.length);}},250)" id="stats-custQ" class="no-print px-3 py-1.5 border border-slate-300 rounded-xl text-sm font-semibold w-56">`));
-
-                // Müşteri hareketleri (önceki döneme göre)
-                if (P.prev) H.push(stCard(`Müşteri hareketleri <span class="text-slate-400 font-bold text-sm">(önceki dönem ${stShort(P.prev.from)}–${stShort(P.prev.to)} ile, kap)</span>`, 'arrow-left-right', stMovHtml(stMovements(rows, stIn(data.rows, P.prev.from, P.prev.to)), 8, 'st-mov')));
 
                 // Şehirler + araçlar
                 const cityM = new Map();
@@ -7699,7 +7663,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // ---- Sayfa 2: Müşteriler + Şehirler + Son 12 ay
             const cm = new Map();
             rows.forEach(r => { let c = cm.get(r.name); if (!c) cm.set(r.name, c = { name: r.name, city: r.city, kap: 0, kg: 0, trips: new Set(), wS: 0, wK: 0, last: '' }); c.kap += r.kap; c.kg += r.kg; c.trips.add(stTripKey(r)); if (r.wait != null) { c.wS += r.wait * r.kap; c.wK += r.kap; } if (r.d > c.last) c.last = r.d; });
-            const custs = [...cm.values()].sort((a, b) => b.kap - a.kap), CN = P.prev ? 12 : 22, cmax = custs.length ? custs[0].kap : 1;
+            const custs = [...cm.values()].sort((a, b) => b.kap - a.kap), CN = 22, cmax = custs.length ? custs[0].kap : 1;
             const top5 = custs.slice(0, 5).reduce((s, c) => s + c.kap, 0);
             const custTbl = `<table class="sr-table"><thead><tr><th>#</th><th>Müşteri</th><th>Şehir</th><th class="r">Kap</th><th class="bar"></th><th class="r">Pay</th><th class="r">Ton</th><th class="r">Sefer</th><th class="r">Bekl.</th><th class="r">Son</th></tr></thead><tbody>
                 ${custs.slice(0, CN).map((c, i) => `<tr><td class="mut">${i + 1}</td><td class="nm">${escapeHtml(c.name)}</td><td>${escapeHtml(c.city)}</td><td class="r b">${nf(c.kap)}</td><td class="bar"><div class="st-htrack"><div class="st-hfill" style="width:${(c.kap / cmax * 100).toFixed(1)}%"></div></div></td><td class="r">%${nf(c.kap / (A.kap || 1) * 100, 1)}</td><td class="r">${ton(c.kg)}</td><td class="r">${c.trips.size}</td><td class="r">${c.wK ? nf(c.wS / c.wK, 1) : '—'}</td><td class="r">${stShort(c.last)}</td></tr>`).join('')}
@@ -7712,10 +7676,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const S12 = stSeries(stIn(data.rows, m0, t), m0, t.slice(0, 7) + '-28', 'month').items.slice(-12);
             pages.push(`<section class="sr-page">${head('Müşteriler ve şehirler', `${nf(custs.length)} müşteri · ${cities.length} şehir`)}
                 <div class="sr-grid-62">
-                    <div class="sr-col">
-                        ${box(`Müşteriler <span>kap sırasına göre</span>`, custTbl)}
-                        ${P.prev ? box(`Müşteri hareketleri <span>önceki dönem ${stShort(P.prev.from)}–${stShort(P.prev.to)} ile, kap</span>`, stMovHtml(stMovements(rows, stIn(data.rows, P.prev.from, P.prev.to)), 3, 'sr-mov')) : ''}
-                    </div>
+                    ${box(`Müşteriler <span>kap sırasına göre</span>`, custTbl)}
                     <div class="sr-col">
                         ${box(`Şehirler <span>${cities.length > 10 ? 'ilk 10' : ''}</span>`, `<div class="sr-list">${cityHtml}</div>`)}
                         ${box('Son 12 ay (kap)', stBars(S12, { h: 150 }) + `<div class="sr-foot">${S12.map(i => `${i.label}: ${i.trips} sefer`).slice(-6).join(' · ')}</div>`)}
@@ -7811,7 +7772,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const data = stData(), P = ST.period || stPeriod(), rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
             const wb = new ExcelJS.Workbook();
             const head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } } };
-            const ST_COLW = { 'Müşteri hareketleri': 'stHar', 'Özet': 'stOzet', 'Günlük': 'stGun', 'Haftalık': 'stGun', 'Aylık': 'stGun', 'Müşteriler': 'stMus', 'Şehirler': 'stSeh', 'Araçlar': 'stArac', 'Hazırda bekleyen': 'stBek' };
+            const ST_COLW = { 'Özet': 'stOzet', 'Günlük': 'stGun', 'Haftalık': 'stGun', 'Aylık': 'stGun', 'Müşteriler': 'stMus', 'Şehirler': 'stSeh', 'Araçlar': 'stArac', 'Hazırda bekleyen': 'stBek' };
             const add = (name, cols, data, id = ST_COLW[name]) => {
                 const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, headerFooter: { oddFooter: '&CSayfa &P / &N' } });
                 ws.columns = cols.map(([h, w, fmt]) => ({ header: h, width: w, style: fmt ? { numFmt: fmt } : {} }));
@@ -7838,12 +7799,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const t = m6TodayIso();
             add('Hazırda bekleyen', [['Liste', 18], ['Bekleme (iş günü)', 16], ['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Araç bilgisi', 20]],
                 m6ParseHazir().flatMap(l => { const ld = stParseTr(l.name); return l.rows.map(r => [l.name, ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null, r.name, r.city, r.kap, r.arac]); }));
-            if (P.prev) {
-                const M = stMovements(rows, stIn(data.rows, P.prev.from, P.prev.to));
-                add('Müşteri hareketleri', [['Durum', 22], ['Müşteri', 44], ['Önceki dönem kap', 16], ['Bu dönem kap', 14], ['Fark', 10]], [
-                    ...M.neu.map(([n, k]) => ['Yeni gelen', n, 0, k, k]), ...M.gone.map(([n, k]) => ['Bu dönem gönderilmeyen', n, k, 0, -k]),
-                    ...M.up.map(([n, d, p, k]) => ['Artan', n, p, k, d]), ...M.down.map(([n, d, p, k]) => ['Azalan', n, p, k, d])]);
-            }
             const buf = await wb.xlsx.writeBuffer();
             await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${stFileBase(P)}.xlsx`);
         }
