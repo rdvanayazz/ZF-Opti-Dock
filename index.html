@@ -5085,6 +5085,39 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const m6B64Utf8 = str => m6B64(new TextEncoder().encode(str));
         const m6EncWord = str => `=?UTF-8?B?${m6B64Utf8(str)}?=`;
         const m6Wrap76 = b64 => b64.replace(/.{1,76}/g, '$&\r\n');
+        // Mail gövdesi: sade metin + basit tablolar (Outlook uyumlu)
+        function m6MailHtml(dayTr, lists, rows, shipped) {
+            const sum = a => a.reduce((x, r) => x + (r.kap || 0), 0);
+            const isT = name => m6ListStatus(name) === 'toplaniyor';
+            const cars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
+            const F = 'font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000;';
+            const T = `border-collapse:collapse;${F}`;
+            const c = (v, x = '') => `<td style="border:1px solid #999;padding:4px 10px;${F}${x}">${v}</td>`;
+            const h = (v, x = '') => `<th style="border:1px solid #999;padding:4px 10px;background:#eeeeee;text-align:left;${F}font-weight:bold;${x}" bgcolor="#eeeeee">${v}</th>`;
+            const newKap = sum(lists.filter(l => isT(l.name)).flatMap(l => l.rows)), oldKap = sum(lists.filter(l => !isT(l.name)).flatMap(l => l.rows));
+            // Bugün tamamen biten listeler (bugün sevk yapıldı, Hazır'da satırı kalmadı)
+            const inHazir = new Set(lists.filter(l => l.rows.length).map(l => l.name));
+            const todayBy = new Map(); shipped.forEach(r => { const k = String(r.liste || '').trim(); if (k) todayBy.set(k, (todayBy.get(k) || 0) + r.kap); });
+            const doneLists = [...todayBy.keys()].filter(n => !inHazir.has(n));
+            // Tarih sırası (aynı gün: 1, 2, 3… liste); tamamlananlar da yerinde
+            const lkey = n => { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})(?:\s*[\/-]\s*(\d+))?/.exec(n) || []; return m[3] ? `${m[3]}${m[2].padStart(2, '0')}${m[1].padStart(2, '0')}${String(m[4] || 1).padStart(3, '0')}` : '99999999' + n; };
+            const items = lists.filter(l => l.rows.length).map(l => ({ n: l.name, html: `<tr>${c(escapeHtml(l.name))}${c(sum(l.rows) + ' kap', 'text-align:right;')}${c(isT(l.name) ? '<b>Toplanıyor</b>' : 'Hazır')}</tr>` }))
+                .concat(doneLists.map(n => ({ n, html: `<tr>${c(escapeHtml(n))}${c('–', 'text-align:right;')}${c('<b style="color:#15803d;">✔ Liste tamamlandı</b>')}</tr>` })));
+            const listRows = items.sort((x, y) => lkey(x.n) < lkey(y.n) ? -1 : lkey(x.n) > lkey(y.n) ? 1 : 0).map(x => x.html).join('');
+            const bl = [...m6ActiveBlockMap().values()];
+            const blRows = bl.map(b => { const k = rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0); return `<tr>${c(escapeHtml(b.name))}${c(escapeHtml(m6BlockLabel(b)) + (b.note ? ' — ' + escapeHtml(b.note) : ''))}${c(k ? k + ' kap' : '–', 'text-align:right;')}</tr>`; }).join('');
+            return `<div style="${F}">
+                <p>Merhaba,</p>
+                <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
+                <table cellpadding="0" cellspacing="0" style="${T}">
+                    <tr>${h('Sevk edilen')}${c(`<b>${sum(shipped)} kap</b> · ${cars} araç`)}</tr>
+                    <tr>${h('Hazır, sevk bekleyen')}${c(`<b>${oldKap} kap</b>`)}</tr>
+                    ${newKap ? `<tr>${h('Toplanıyor')}${c(`<b>${newKap} kap</b>`)}</tr>` : ''}
+                </table>
+                ${listRows ? `<p style="margin-top:14px;"><b>Listeler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Liste')}${h('Bekleyen', 'text-align:right;')}${h('Durum')}</tr>${listRows}</table>` : '<p>Bekleyen liste yoktur.</p>'}
+                ${blRows ? `<p style="margin-top:14px;"><b>Bloke müşteriler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Müşteri')}${h('Bloke')}${h('Bekleyen', 'text-align:right;')}</tr>${blRows}</table>` : ''}
+                <p style="margin-top:14px;">İyi çalışmalar.</p></div>`;
+        }
         async function m6Mail() {
             if (!M6.wb || !M6.lastBuf) { notify('Önce Sevk Güncel\'i açın.', 'warning'); return; }
             const st = m6MailSettings();
@@ -5097,14 +5130,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // Listelerin durumu Modül 06'daki seçime göre: Toplanıyor / Hazır
             const isT = l => m6ListStatus(l.name) === 'toplaniyor';
             const newRows = lists.filter(isT).flatMap(l => l.rows), oldRows = lists.filter(l => !isT(l)).flatMap(l => l.rows);
-            const listLines = lists.filter(l => l.rows.length).map(l => `<li>${escapeHtml(l.name)}: ${sum(l.rows)} kap · ${isT(l) ? '<b>toplanıyor</b>' : 'hazır'}</li>`).join('');
-            const html = `<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000">
-                <p>Merhaba,</p>
-                <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
-                <ul><li><b>Sevk edilen:</b> ${sum(shipped)} kap · ${cars} araç</li><li><b>Hazır, sevk bekleyen:</b> ${sum(oldRows)} kap</li>${sum(newRows) ? `<li><b>Toplanıyor:</b> ${sum(newRows)} kap</li>` : ''}</ul>
-                ${listLines ? `<p><b>Bekleyen listeler</b></p><ul>${listLines}</ul>` : '<p>Bekleyen liste yoktur.</p>'}
-                ${(() => { const bl = [...m6ActiveBlockMap().values()]; if (!bl.length) return ''; return `<p><b>Bloke müşteriler</b></p><ul>${bl.map(b => { const k = rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0); return `<li>${escapeHtml(b.name)}: ${escapeHtml(m6BlockLabel(b))}${k ? ` · ${k} kap bekliyor` : ''}${b.note ? ` — ${escapeHtml(b.note)}` : ''}</li>`; }).join('')}</ul>`; })()}
-                <p>İyi çalışmalar.</p></div>`;
+            const html = m6MailHtml(dayTr, lists, rows, shipped);
             // Cuma: o haftanın istatistik raporu PDF olarak eklenir (dosya adında hafta numarası)
             let weekly = null;
             const refIso = m6ShipDateIso();
@@ -5114,7 +5140,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 catch (e) { notify('Haftalık istatistik raporu eklenemedi: ' + (e && e.message || e), 'warning'); }
                 finally { hideBusy(); }
             }
-            const htmlFinal = weekly ? html.replace('<p>İyi çalışmalar.</p>', `<p>Bu haftanın (<b>${weekly.wl}</b>, ${stTr(weekly.P.from)} – ${stTr(weekly.P.to)}) sevk istatistik raporu da PDF olarak ektedir.</p><p>İyi çalışmalar.</p>`) : html;
+            const htmlFinal = weekly ? html.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">Bu haftanın (<b>${weekly.wl}</b>, ${stTr(weekly.P.from)} – ${stTr(weekly.P.to)}) sevk istatistik raporu da PDF olarak ektedir.</p>` + m) : html;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
             const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
             const eml = [
