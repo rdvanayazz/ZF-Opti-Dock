@@ -1958,7 +1958,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   </ul>
   <div class="note">Her işlem <b>anında kaydedilir</b>; yanlışlıkta <b>Geri al</b> (son 30 işlem) ya da sevk edilen kartında <b>Hazır'a geri al</b>. Satırlarda araç bilgisi, irsaliye no, plaka ve sevk tarihi düzeltilebilir. Her kartın listesi ⬇ ile Excel olarak indirilebilir. Hesaplar <b>kap</b> üzerindendir.</div>
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
-  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve hazırda bekleyen); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
+  <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve en çok bekleyen müşteriler); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
 </section>
@@ -3539,7 +3539,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             stMus: { group: 'İstatistik', title: 'Excel · Müşteriler', cols: ['Müşteri', 'Şehir', 'Kap', 'Pay %', 'Ton', 'Sefer', 'Ort. bekleme', 'Son sevk'], def: [44, 14, 9, 9, 9, 8, 20, 12] },
             stSeh: { group: 'İstatistik', title: 'Excel · Şehirler', cols: ['Şehir', 'Kap', 'Pay %', 'Ton', 'Müşteri'], def: [18, 9, 9, 9, 9] },
             stArac: { group: 'İstatistik', title: 'Excel · Araçlar', cols: ['Plaka', 'Kap', 'Sefer', 'Kap/sefer', 'Ton/sefer', 'Müşteri', 'Son sevk'], def: [26, 9, 8, 10, 10, 9, 12] },
-            stBek: { group: 'İstatistik', title: 'Excel · Hazırda bekleyen', cols: ['Liste', 'Bekleme (iş günü)', 'Müşteri', 'Şehir', 'Kap', 'Araç bilgisi'], def: [18, 16, 44, 14, 9, 20] }
+            stBek: { group: 'İstatistik', title: 'Excel · En çok bekleyenler', cols: ['Müşteri', 'Şehir', 'Ort. bekleme (iş günü)', 'En uzun (iş günü)', 'Kap', 'Sevk sayısı'], def: [44, 14, 20, 18, 9, 12] },
         };
         function colwM1Sample() {
             const r = (typeof matchedData !== 'undefined' && (matchedData.find(i => i.an && i.lokasyon) || matchedData[0])) || {};
@@ -7801,8 +7801,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </div>`);
             }
 
-            // Hazırda bekleyen (bugünkü durum)
-            H.push(stWaitingCard());
+            // En çok bekleyen müşteriler (geçmişe göre)
+            if (rows.length) H.push(stLongWaitCard(rows));
 
             // Son 12 ay
             const t = m6TodayIso(), m0 = (() => { const d = stD(t.slice(0, 7) + '-01'); d.setUTCMonth(d.getUTCMonth() - 11); return stIso(d); })();
@@ -7814,40 +7814,25 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (window.lucide) lucide.createIcons();
         }
 
-        function stWaitingCard() {
-            const t = m6TodayIso(), lists = m6ParseHazir(), blocks = m6ActiveBlockMap();
-            const buckets = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a > 0 && a <= 1, '#84cc16'], ['2–3 iş günü', a => a > 1 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a > 3, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']];
-            const all = [], perList = [];
-            lists.forEach(l => {
-                const ld = stParseTr(l.name), age = ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null;
-                const k = l.rows.reduce((s, r) => s + r.kap, 0);
-                if (k) perList.push({ name: l.name, age, kap: k });
-                l.rows.forEach(r => all.push({ ...r, age }));
+        // En çok bekleyen müşteriler (geçmişe göre): dönemde sevk edilenlerin listeden sevke ortalama beklemesi (iş günü, kap ağırlıklı)
+        function stLongWait(rows, minKap = 3) {
+            const m = new Map();
+            rows.forEach(r => {
+                if (r.wait == null) return;
+                let c = m.get(r.name); if (!c) m.set(r.name, c = { name: r.name, city: r.city, kap: 0, wS: 0, max: 0, trips: new Set() });
+                c.kap += r.kap; c.wS += r.wait * r.kap; if (r.wait > c.max) c.max = r.wait; c.trips.add(stTripKey(r));
             });
-            const tot = all.reduce((s, r) => s + r.kap, 0);
-            if (!tot) return stCard('Şu an hazırda bekleyen', 'package-open', '<div class="text-sm text-slate-500 font-semibold">Hazır sayfasında bekleyen yük yok.</div>');
-            const bItems = buckets.map(([l, f, c]) => ({ l, c, k: all.filter(r => f(r.age)).reduce((s, r) => s + r.kap, 0) })).filter(b => b.k);
-            const stack = `<div class="st-stack">${bItems.map(b => `<div style="width:${(b.k / tot * 100).toFixed(2)}%;background:${b.c}" title="${b.l}: ${nf(b.k)} kap"></div>`).join('')}</div>
-                <div class="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-xs font-bold text-slate-600">${bItems.map(b => `<span><span class="inline-block w-2.5 h-2.5 rounded-sm align-middle mr-1" style="background:${b.c}"></span>${b.l}: ${nf(b.k)} kap</span>`).join('')}</div>`;
-            const randevu = all.filter(r => /^randevu/i.test(r.arac || '')).reduce((s, r) => s + r.kap, 0);
-            const plated = all.filter(r => r.arac && !M6_PLAIN.test(m6Norm(r.arac))).reduce((s, r) => s + r.kap, 0);
-            const blocked = all.filter(r => blocks.has(m6Norm(r.name))).reduce((s, r) => s + r.kap, 0);
-            const cm = new Map(); all.forEach(r => { let c = cm.get(r.name); if (!c) cm.set(r.name, c = { kap: 0, age: -1 }); c.kap += r.kap; if (r.age != null && r.age > c.age) c.age = r.age; });
-            const topC = [...cm.entries()].sort((a, b) => b[1].kap - a[1].kap).slice(0, 8);
-            const oldest = perList.filter(l => l.age != null).sort((a, b) => b.age - a.age).slice(0, 6);
-            return stCard(`Şu an hazırda bekleyen <span class="text-slate-400 font-bold text-sm">(${nf(tot)} kap)</span>`, 'package-open', `
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                    ${stKpi('package', 'Bekleyen', nf(tot) + ' kap', `${perList.length} liste`)}
-                    ${stKpi('truck', 'Plakası belli', nf(plated) + ' kap', `%${nf(plated / tot * 100)}`)}
-                    ${stKpi('calendar-check', 'Randevulu', nf(randevu) + ' kap', `%${nf(randevu / tot * 100)}`)}
-                    ${stKpi('shield-ban', 'Blokeli müşteri', nf(blocked) + ' kap', `${blocks.size} bloke`)}
-                </div>
-                ${stack}
-                <div class="grid lg:grid-cols-2 gap-5 mt-5">
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En çok bekleyen müşteriler</div><div class="space-y-2">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${stNum(c.age)} iş g.` : ''}` })), '#f59e0b')}</div></div>
-                    <div><div class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">En eski listeler</div><div class="space-y-2">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : stNum(l.age) + ' iş g.'}` })), '#ef4444') || '<span class="text-sm text-slate-500">—</span>'}</div></div>
-                </div>
-                <div class="st-note mt-4"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>Bekleme süreleri liste tarihinden bugüne iş günüyle hesaplanır; Pazar ve resmi tatiller sayılmaz.</span></div>`);
+            return [...m.values()].filter(c => c.kap >= minKap).map(c => ({ ...c, avg: c.wS / (c.kap || 1), n: c.trips.size }))
+                .sort((a, b) => b.avg - a.avg || b.kap - a.kap);
+        }
+        function stLongWaitCard(rows) {
+            const L = stLongWait(rows), N = ST.allWait ? 1000 : 15;
+            if (!L.length) return stCard('En çok bekleyen müşteriler', 'hourglass', '<div class="text-sm text-slate-500 font-semibold">Bu dönemde bekleme hesaplanabilen sevk yok.</div>');
+            const max = L[0].avg || 1;
+            const tbl = `<div class="overflow-x-auto"><table class="st-table"><thead><tr><th>#</th><th>Müşteri</th><th>Şehir</th><th class="text-right">Ort. bekleme</th><th style="width:22%"></th><th class="text-right">En uzun</th><th class="text-right">Kap</th><th class="text-right">Sevk</th></tr></thead><tbody>
+                ${L.slice(0, N).map((c, i) => `<tr><td class="text-slate-400">${i + 1}</td><td class="font-bold text-slate-900">${escapeHtml(c.name)}</td><td>${escapeHtml(c.city)}</td><td class="text-right font-extrabold">${nf(c.avg, 1)} iş g.</td><td><div class="st-htrack"><div class="st-hfill" style="width:${(c.avg / max * 100).toFixed(1)}%;background:linear-gradient(90deg,#fbbf24,#ef4444)"></div></div></td><td class="text-right">${stNum(c.max)} iş g.</td><td class="text-right">${nf(c.kap)}</td><td class="text-right">${c.n}</td></tr>`).join('')}
+                </tbody></table></div>`;
+            return stCard(`En çok bekleyen müşteriler <span class="text-slate-400 font-bold text-sm">(geçmişe göre · bu dönemde sevk edilenler)</span>`, 'hourglass', tbl + `<div class="flex flex-wrap items-center justify-between gap-2 mt-3"><div class="st-note"><i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i><span>Listenin tarihinden sevk edildiği güne kadar geçen ortalama süre (iş günü, kap ağırlıklı). En az 3 kap gönderilen müşteriler. ${ST_WAIT_NOTE}</span></div>${L.length > 15 ? `<button type="button" class="m6-match no-print" onclick="ST.allWait=!ST.allWait; stRender()">${ST.allWait ? 'İlk 15' : `Tümünü göster (${L.length})`}</button>` : ''}</div>`);
         }
 
         // ---------- Müşteri detayı ----------
@@ -7985,30 +7970,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const vehTbl = `<table class="sr-table"><thead><tr><th>Plaka</th><th class="r">Kap</th><th class="r">Sefer</th><th class="r">Kap/sefer</th><th class="r">Ton/sefer</th><th class="r">Müşteri</th><th class="r">Son</th></tr></thead><tbody>
                 ${veh.slice(0, VN).map(([p, v]) => `<tr><td class="nm" ${p.startsWith('Randevu') ? 'style="color:#b45309"' : ''}>${escapeHtml(p)}</td><td class="r b">${nf(v.kap)}</td><td class="r">${v.trips.size}</td><td class="r">${nf(v.kap / v.trips.size)}</td><td class="r">${ton(v.kg / v.trips.size)}</td><td class="r">${v.cust.size}</td><td class="r">${stShort(v.last)}</td></tr>`).join('')}
                 </tbody></table>${veh.length > VN ? `<div class="sr-foot">İlk ${VN} araç gösteriliyor (toplam ${veh.length}); tam liste Excel çıktısında.</div>` : ''}`;
-            // Hazırda bekleyen
-            const lists = m6ParseHazir(), blocks = m6ActiveBlockMap(), all = [], perList = [];
-            lists.forEach(l => { const ld = stParseTr(l.name), age = ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null; const k = l.rows.reduce((s, r) => s + r.kap, 0); if (k) perList.push({ name: l.name, age, kap: k }); l.rows.forEach(r => all.push({ ...r, age })); });
-            const tot = all.reduce((s, r) => s + r.kap, 0);
-            let waitBody = '<div class="sr-foot">Hazır sayfasında bekleyen yük yok.</div>';
-            if (tot) {
-                const bk = [['Bugünkü liste', a => a != null && a <= 0, '#10b981'], ['1 iş günü', a => a > 0 && a <= 1, '#84cc16'], ['2–3 iş günü', a => a > 1 && a <= 3, '#f59e0b'], ['4+ iş günü', a => a > 3, '#ef4444'], ['Tarihsiz', a => a == null, '#94a3b8']]
-                    .map(([l, f, c]) => ({ l, c, k: all.filter(r => f(r.age)).reduce((s, r) => s + r.kap, 0) })).filter(b => b.k);
-                const randevu = all.filter(r => /^randevu/i.test(r.arac || '')).reduce((s, r) => s + r.kap, 0);
-                const plated = all.filter(r => r.arac && !M6_PLAIN.test(m6Norm(r.arac))).reduce((s, r) => s + r.kap, 0);
-                const blocked = all.filter(r => blocks.has(m6Norm(r.name))).reduce((s, r) => s + r.kap, 0);
-                const wcm = new Map(); all.forEach(r => { let c = wcm.get(r.name); if (!c) wcm.set(r.name, c = { kap: 0, age: -1 }); c.kap += r.kap; if (r.age != null && r.age > c.age) c.age = r.age; });
-                const topC = [...wcm.entries()].sort((a, b) => b[1].kap - a[1].kap).slice(0, 8);
-                const oldest = perList.filter(l => l.age != null).sort((a, b) => b.age - a.age).slice(0, 6);
-                waitBody = `<div class="sr-kpis sr-kpis4">${kpi('Bekleyen', nf(tot) + ' kap', `${perList.length} liste`)}${kpi('Plakası belli', nf(plated) + ' kap', `%${pct(plated, tot)}`)}${kpi('Randevulu', nf(randevu) + ' kap', `%${pct(randevu, tot)}`)}${kpi('Blokeli', nf(blocked) + ' kap', `${blocks.size} bloke`)}</div>
-                    <div class="st-stack" style="height:12px;margin-top:3mm">${bk.map(b => `<div style="width:${(b.k / tot * 100).toFixed(2)}%;background:${b.c}"></div>`).join('')}</div>
-                    <div class="sr-legend">${bk.map(b => `<span><i style="background:${b.c}"></i>${b.l}: ${nf(b.k)} kap</span>`).join('')}</div>
-                    <div class="sr-sub">En çok bekleyen müşteriler</div><div class="sr-list">${stHBars(topC.map(([n, c]) => ({ label: n, value: c.kap, text: `${nf(c.kap)} kap${c.age > 0 ? ` · ${stNum(c.age)} iş g.` : ''}` })), '#f59e0b').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>
-                    <div class="sr-sub">En eski listeler</div><div class="sr-list">${stHBars(oldest.map(l => ({ label: l.name, value: l.kap, text: `${nf(l.kap)} kap · ${l.age <= 0 ? 'bugün' : stNum(l.age) + ' iş g.'}` })), '#ef4444').replaceAll('st-hrow', 'st-hrow sr-hrow')}</div>`;
-            }
-            pages.push(`<section class="sr-page">${head('Araçlar ve hazırda bekleyen', `Bekleyen durum: ${stamp}`)}
+            // En çok bekleyen müşteriler (geçmişe göre)
+            const LW = stLongWait(rows), LN = 20;
+            const waitTbl = LW.length ? `<table class="sr-table"><thead><tr><th>#</th><th>Müşteri</th><th class="r">Ort.</th><th class="r">En uzun</th><th class="r">Kap</th><th class="r">Sevk</th></tr></thead><tbody>
+                ${LW.slice(0, LN).map((c, i) => `<tr><td class="mut">${i + 1}</td><td class="nm">${escapeHtml(c.name)}</td><td class="r b">${nf(c.avg, 1)}</td><td class="r">${stNum(c.max)}</td><td class="r">${nf(c.kap)}</td><td class="r">${c.n}</td></tr>`).join('')}
+                </tbody></table><div class="sr-foot">İş günü; listenin tarihinden sevk gününe, kap ağırlıklı ortalama. En az 3 kap gönderilen müşteriler${LW.length > LN ? `; ilk ${LN} gösteriliyor (toplam ${LW.length}), tam liste Excel'de` : ''}.</div>` : '<div class="sr-foot">Bu dönemde bekleme hesaplanabilen sevk yok.</div>';
+            pages.push(`<section class="sr-page">${head('Araçlar ve bekleme', `${nf(veh.length)} araç · ${nf(LW.length)} müşteri`)}
                 <div class="sr-grid2">
                     ${box(`Araçlar <span>kap sırasına göre · ${veh.length} araç</span>`, vehTbl)}
-                    ${box(`Şu an hazırda bekleyen <span>${nf(tot)} kap · bugüne göre</span>`, waitBody)}
+                    ${box(`En çok bekleyen müşteriler <span>geçmişe göre · ortalama iş günü</span>`, waitTbl)}
                 </div>
                 <div class="sr-note">Kaynak: ${escapeHtml(M6.srcName)} · ${nf(data.total)} sevk satırı okundu${data.bad ? `, ${nf(data.bad)} satırın sevk tarihi yok/okunamadı (hesaba katılmadı)` : ''}. Sefer: aynı gün aynı plaka = 1 sefer; plakasız/randevulu sevklerde aynı gün aynı müşteri = 1 sefer. Hazırlanma: ${stamp}.</div>
             </section>`);
@@ -8066,7 +8036,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const data = stData(), P = ST.period || stPeriod(), rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
             const wb = new ExcelJS.Workbook();
             const head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF4F46E5' } } };
-            const ST_COLW = { 'Özet': 'stOzet', 'Günlük': 'stGun', 'Haftalık': 'stGun', 'Aylık': 'stGun', 'Müşteriler': 'stMus', 'Şehirler': 'stSeh', 'Araçlar': 'stArac', 'Hazırda bekleyen': 'stBek' };
+            const ST_COLW = { 'Özet': 'stOzet', 'Günlük': 'stGun', 'Haftalık': 'stGun', 'Aylık': 'stGun', 'Müşteriler': 'stMus', 'Şehirler': 'stSeh', 'Araçlar': 'stArac', 'En çok bekleyenler': 'stBek' };
             const add = (name, cols, data, id = ST_COLW[name]) => {
                 const ws = wb.addWorksheet(name, { views: [{ state: 'frozen', ySplit: 1 }], pageSetup: { orientation: 'landscape', paperSize: 9, fitToPage: true, fitToWidth: 1, fitToHeight: 0 }, headerFooter: { oddFooter: '&CSayfa &P / &N' } });
                 ws.columns = cols.map(([h, w, fmt]) => ({ header: h, width: w, style: fmt ? { numFmt: fmt } : {} }));
@@ -8091,8 +8061,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             add('Araçlar', [['Plaka', 26], ['Kap', 9], ['Sefer', 8], ['Kap/sefer', 10, '0'], ['Ton/sefer', 10, '0.0'], ['Müşteri', 9], ['Son sevk', 12]],
                 group(r => r.plate || 'Randevu / plakasız').map(([n, g]) => [n, g.kap, g.trips.size, g.kap / g.trips.size, g.kg / 1000 / g.trips.size, g.cust.size, stTr(g.last)]));
             const t = m6TodayIso();
-            add('Hazırda bekleyen', [['Liste', 18], ['Bekleme (iş günü)', 16], ['Müşteri', 44], ['Şehir', 14], ['Kap', 9], ['Araç bilgisi', 20]],
-                m6ParseHazir().flatMap(l => { const ld = stParseTr(l.name); return l.rows.map(r => [l.name, ld ? (ld > t ? 0 : stWorkDiff(ld, t)) : null, r.name, r.city, r.kap, r.arac]); }));
+            add('En çok bekleyenler', [['Müşteri', 44], ['Şehir', 14], ['Ort. bekleme (iş günü)', 20, '0.0'], ['En uzun (iş günü)', 18, '0.0'], ['Kap', 9], ['Sevk sayısı', 12]],
+                stLongWait(rows, 1).map(c => [c.name, c.city, c.avg, c.max, c.kap, c.n]));
             const buf = await wb.xlsx.writeBuffer();
             await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${stFileBase(P)}.xlsx`);
         }
