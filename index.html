@@ -246,6 +246,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </script>
     
     <style>
+        /*#begin css/app.css*/
         @font-face {
   font-family: 'Inter';
   font-style: normal;
@@ -603,8 +604,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         /* Veri gelince rehber kendiliğinden gizlenir */
         #app1Screen:has(#previewArea:not(.hidden)) .howto,
         #app2Screen:has(#tableBody tr) .howto,
-        #appSadeScreen:has(#sade-previewArea:not(.hidden)) .howto,
-        #app3Screen:has(#app3-previewArea:not(.hidden)) .howto,
+        #app3Screen:has(#app3-previewArea:not(.hidden)) .howto, #app3Screen:has(#sade-actionArea:not(.hidden)) .howto,
         #app2Screen:has(#tableBody tr) #app2-empty { display: none; }
         /* Ana ekran kartındaki "bugün yapıldı" rozeti */
         .step-pill .step-time { font-size: 10.5px; font-weight: 700; opacity: .75; margin-left: 4px; font-variant-numeric: tabular-nums; }
@@ -682,7 +682,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .ce:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 2px rgba(37,99,235,.15); }
         .ce.ce-edited { background: #fef9c3; border-color: #fde047; }
         td:has(> .ce) { padding-top: 2px !important; padding-bottom: 2px !important; }
-        /* Modül 06 görseller */
+        /* Modül 05 görseller */
         .m6-ring { width: 104px; height: 104px; flex-shrink: 0; }
         .m6-sec-h { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 14px; font-weight: 800; color: #0f172a; text-align: left; }
         .m6-sec-mini { flex: 1; min-width: 0; font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -942,6 +942,83 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .dz .dz-recent + .dz-state { margin-left: 8px; }
         .fs-off .dz-recent, .fs-off .fs-only { display: none !important; }
         @media print { #toastStack, #busyBar, #confirmModal, #pickModal, .mod-header { display: none !important; } }
+        /* Hakkında → hata günlüğü */
+        .about-log-item { padding: .6rem .75rem; border-radius: .75rem; background: #fff1f2; border: 1px solid #ffe4e6; font-size: .8rem; }
+
+        /* ---------- Yan menü (geniş ekranda) ---------- */
+        #appSide { display: none; }
+        @media screen and (min-width: 1100px) {
+            body.side-on { padding-left: 236px; }
+            body.side-on #appSide { display: flex; }
+            body.side-on #homeScreen > header { display: none; }
+            body.side-on .mod-home-btn, body.side-on [data-stepper] { display: none !important; }
+            body.side-on .mod-header-actions [data-license-slot]:empty { display: none; }
+        }
+        #appSide { position: fixed; left: 0; top: 0; bottom: 0; width: 236px; z-index: 60; flex-direction: column; gap: 2px; padding: 14px 10px 12px; background: #0b1220; color: #cbd5e1; overflow-y: auto; border-right: 1px solid #1e293b; }
+        #appSide .side-brand { display: flex; flex-direction: column; gap: 8px; padding: 2px 6px 12px; cursor: pointer; }
+        #appSide .side-logos { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 12px; padding: 6px 10px; align-self: flex-start; }
+        #appSide .side-logos img { height: 26px !important; width: auto !important; }
+        #appSide .side-logos span { width: 1px; height: 22px; background: #e2e8f0; }
+        #appSide .side-title { font-weight: 900; font-size: 15px; color: #fff; letter-spacing: -.01em; }
+        #appSide .side-title b { color: #60a5fa; }
+        #appSide .side-date { font-size: 11px; font-weight: 600; color: #64748b; }
+        #appSide .side-search { display: flex; align-items: center; gap: 8px; margin: 0 2px 10px; padding: 8px 10px; border-radius: 10px; border: 1px solid #1e293b; color: #64748b; font-size: 12.5px; font-weight: 600; background: transparent; text-align: left; }
+        #appSide .side-search:hover { border-color: #334155; color: #94a3b8; }
+        #appSide kbd { margin-left: auto; font: 700 10px Inter, sans-serif; background: #1e293b; color: #94a3b8; border-radius: 5px; padding: 2px 5px; }
+        #appSide .side-sec { font-size: 10px; font-weight: 800; letter-spacing: .15em; color: #475569; padding: 10px 10px 4px; text-transform: uppercase; }
+        #appSide .side-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 11px; font-size: 13px; font-weight: 700; color: #cbd5e1; text-align: left; transition: background .12s; }
+        #appSide .side-item:hover { background: #111c31; color: #fff; }
+        #appSide .side-item.is-current { background: #1e293b; color: #fff; box-shadow: inset 3px 0 0 var(--c, #60a5fa); }
+        #appSide .side-item .no { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
+        #appSide .side-item.is-done .no { background: var(--c); color: #fff; }
+        #appSide .side-item .ic { width: 26px; display: inline-flex; justify-content: center; flex-shrink: 0; color: #94a3b8; }
+        #appSide .side-item .tm { margin-left: auto; font-size: 10.5px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
+        #appSide .side-item .cnt { margin-left: auto; min-width: 20px; height: 18px; padding: 0 6px; border-radius: 999px; background: #f43f5e; color: #fff; font-size: 10.5px; font-weight: 800; line-height: 18px; text-align: center; }
+        #appSide .side-item .cnt.is-warn { background: #f59e0b; }
+        #appSide .side-bottom { margin-top: auto; padding-top: 10px; border-top: 1px solid #1e293b; display: flex; flex-direction: column; gap: 2px; }
+        #appSide .side-slot { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 6px 0; }
+        #appSide .side-slot .folder-pill, #appSide .side-slot .license-pill { font-size: 11.5px; }
+
+        /* ---------- Uyarı merkezi (sağ çekmece) ---------- */
+        #alertPanel { position: fixed; inset: 0; z-index: 85; }
+        #alertPanel .al-back { position: absolute; inset: 0; background: rgba(15,23,42,.35); }
+        #alertPanel .al-box { position: absolute; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); background: #f8fafc; box-shadow: -12px 0 40px rgba(15,23,42,.25); display: flex; flex-direction: column; }
+        #alertPanel .al-head { display: flex; align-items: center; gap: 10px; padding: 16px 18px; background: #fff; border-bottom: 1px solid #e2e8f0; }
+        #alertPanel .al-body { flex: 1; overflow-y: auto; padding: 12px 14px 20px; }
+        .al-grp { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; margin: 12px 4px 6px; display: flex; align-items: center; gap: 6px; }
+        .al-card { background: #fff; border: 1px solid #e2e8f0; border-left: 4px solid var(--c); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+        .al-card .t { font-size: 13px; font-weight: 800; color: #0f172a; }
+        .al-card .d { font-size: 12px; color: #475569; margin-top: 2px; line-height: 1.45; }
+        .al-card .a { display: flex; gap: 6px; margin-top: 8px; }
+        .al-card .a button { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; color: #334155; }
+        .al-card .a button.go { background: var(--c); border-color: var(--c); color: #fff; }
+        /* ---------- Komut çubuğu (Ctrl+K) ---------- */
+        #cmdPanel { position: fixed; inset: 0; z-index: 90; }
+        #cmdPanel .cm-back { position: absolute; inset: 0; background: rgba(15,23,42,.45); }
+        #cmdPanel .cm-box { position: relative; margin: 11vh auto 0; width: min(640px, 94vw); background: #fff; border-radius: 16px; box-shadow: 0 24px 60px rgba(15,23,42,.35); overflow: hidden; }
+        #cmdPanel input { width: 100%; padding: 16px 18px 16px 46px; font-size: 16px; font-weight: 600; border: 0; border-bottom: 1px solid #e2e8f0; outline: none; }
+        #cmdPanel .cm-ic { position: absolute; left: 16px; top: 17px; color: #94a3b8; }
+        #cmdPanel .cm-list { max-height: 56vh; overflow-y: auto; padding: 6px; }
+        #cmdPanel .cm-sec { font-size: 10.5px; font-weight: 800; letter-spacing: .12em; color: #94a3b8; text-transform: uppercase; padding: 8px 10px 4px; }
+        #cmdPanel .cm-it { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; cursor: pointer; }
+        #cmdPanel .cm-it.on { background: #eff6ff; }
+        #cmdPanel .cm-it .k { width: 30px; height: 30px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; background: #f1f5f9; color: #475569; }
+        #cmdPanel .cm-it .m { flex: 1; min-width: 0; }
+        #cmdPanel .cm-it .m b { display: block; font-size: 13.5px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #cmdPanel .cm-it .m span { display: block; font-size: 11.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        #cmdPanel .cm-it .r { font-size: 11px; font-weight: 700; color: #94a3b8; }
+        #cmdPanel .cm-foot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid #f1f5f9; font-size: 11px; color: #94a3b8; }
+        #cmdPanel kbd { font: 700 10px Inter, sans-serif; background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 5px; padding: 1px 5px; color: #475569; }
+
+        /* ---------- Ayarlar › sayfa önizlemesi ---------- */
+        .pv-wrap { display: flex; justify-content: center; background: #e2e8f0; border-radius: 12px; padding: 14px; overflow: hidden; }
+        .pv-page { width: 297mm; height: 210mm; background: #fff; box-shadow: 0 6px 18px rgba(15,23,42,.18); padding: 8mm 8mm 10mm; box-sizing: border-box; transform-origin: top left; position: relative; overflow: hidden; font-family: Calibri, Arial, sans-serif; color: #000; }
+        .pv-page .pv-title { font-size: 15pt; font-weight: 800; padding-bottom: 2mm; border-bottom: 0.6mm solid #000; margin-bottom: 2mm; display: flex; justify-content: space-between; }
+        .pv-page table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .pv-page th { background: #d9d9d9; font-size: 10pt; height: 8mm; border: 0.3mm solid #000; padding: 0 1.5mm; text-align: left; overflow: hidden; white-space: nowrap; }
+        .pv-page td { border: 0.3mm solid #000; padding: 0 1.5mm; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; vertical-align: middle; }
+        .pv-page .pv-foot { position: absolute; bottom: 3mm; left: 0; right: 0; text-align: center; font-size: 10pt; font-weight: 700; }
+        /*#end css/app.css*/
     </style>
     <style id="dynamic-print-page-style"></style>
 <script type="text/plain" id="pdfjs-worker-src">/**
@@ -969,6 +1046,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen relative font-sans">
 
+    <!--#begin html/ortak-kilit-bildirim.html-->
     <!-- ========================================== -->
     <!-- LİSANS / KULLANIM HAKKI KİLİT EKRANI       -->
     <!-- ========================================== -->
@@ -996,6 +1074,53 @@ https://github.com/nodeca/pako/blob/main/LICENSE
     <!-- BİLDİRİMLER / MEŞGUL / ONAY -->
     <div id="toastStack" class="no-print" aria-live="polite"></div>
     <div id="busyBar" class="no-print" role="status"><span class="spinner"></span><span id="busyText">İşleniyor…</span></div>
+
+    <!-- YAN MENÜ (geniş ekranda tüm ekranlarda görünür) -->
+    <aside id="appSide" class="no-print" aria-label="Menü">
+        <div class="side-brand" onclick="switchApp('homeScreen')" title="Ana ekran">
+            <div class="side-logos" id="side-logos"></div>
+            <div><div class="side-title">ZF <b>OptiDock</b></div><div class="side-date" id="side-date"></div></div>
+        </div>
+        <button type="button" class="side-search" onclick="cmdOpen()" title="Müşteri, plaka, delivery, modül veya komut arayın"><i data-lucide="search" class="w-3.5 h-3.5"></i> Ara… <kbd>Ctrl K</kbd></button>
+        <button type="button" class="side-item" data-side="homeScreen" onclick="switchApp('homeScreen')"><span class="ic"><i data-lucide="layout-grid" class="w-4 h-4"></i></span>Ana ekran</button>
+        <div class="side-sec">Günlük akış</div>
+        <nav id="side-mods" class="flex flex-col gap-0.5"></nav>
+        <div class="side-sec">Rapor</div>
+        <button type="button" class="side-item" data-side="statsScreen" onclick="switchApp('statsScreen')"><span class="ic"><i data-lucide="bar-chart-3" class="w-4 h-4"></i></span>İstatistikler</button>
+        <div class="side-bottom">
+            <button type="button" class="side-item" onclick="alertOpen()" title="Çift sevk, bloke, uzun bekleyen gibi dikkat edilecekler"><span class="ic"><i data-lucide="bell" class="w-4 h-4"></i></span>Uyarılar<span id="side-alertCount" class="cnt hidden"></span></button>
+            <button type="button" class="side-item" onclick="setOpen()"><span class="ic"><i data-lucide="settings-2" class="w-4 h-4"></i></span>Ayarlar</button>
+            <button type="button" class="side-item" onclick="openUserGuide()"><span class="ic"><i data-lucide="book-open" class="w-4 h-4"></i></span>Kullanım Kılavuzu</button>
+            <button type="button" class="side-item" onclick="openAbout()"><span class="ic"><i data-lucide="info" class="w-4 h-4"></i></span>Hakkında<span data-err-count class="cnt hidden" title="Kayıtlı hata sayısı"></span></button>
+            <div class="side-slot" id="side-slot"></div>
+        </div>
+    </aside>
+
+    <!-- UYARI MERKEZİ -->
+    <div id="alertPanel" class="hidden no-print" role="dialog" aria-label="Uyarılar">
+        <div class="al-back" onclick="alertClose()"></div>
+        <div class="al-box">
+            <div class="al-head">
+                <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="bell" class="w-5 h-5"></i></div>
+                <div class="flex-1"><div class="font-extrabold text-slate-900">Uyarılar</div><div class="text-xs text-slate-500" id="alertSub">Sevk Güncel'e göre</div></div>
+                <button type="button" class="btn-soft" style="padding:6px 10px" onclick="alertResetIgnored()" title="Yoksaydıklarınızı yeniden göster">Yoksayılanlar</button>
+                <button type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center" onclick="alertClose()" title="Kapat (Esc)"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="al-body" id="alertBody"></div>
+        </div>
+    </div>
+    <!-- KOMUT ÇUBUĞU (Ctrl+K) -->
+    <div id="cmdPanel" class="hidden no-print" role="dialog" aria-label="Ara">
+        <div class="cm-back" onclick="cmdClose()"></div>
+        <div class="cm-box">
+            <i data-lucide="search" class="w-5 h-5 cm-ic"></i>
+            <input type="text" id="cmdInput" placeholder="Müşteri, plaka, delivery, modül ya da komut yazın…" autocomplete="off" oninput="cmdRender()" onkeydown="cmdKey(event)">
+            <div class="cm-list" id="cmdList"></div>
+            <div class="cm-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></div>
+        </div>
+    </div>
+    <!--#end html/ortak-kilit-bildirim.html-->
+    <!--#begin html/m06-sevk-takip.html-->
     <!-- ========================================== -->
     <!-- MODÜL 06: SEVK TAKİP                       -->
     <!-- ========================================== -->
@@ -1006,9 +1131,9 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
                     <div class="mod-icon"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div>
                     <div class="min-w-0">
-                        <div class="mod-kicker">Modül <b>06</b></div>
+                        <div class="mod-kicker">Modül <b>05</b></div>
                         <h1 class="mod-title">Sevk Takip</h1>
-                        <p class="mod-sub">Evrakını alan aracı "Sevk edildi" yapın: satırlar Hazır'dan SEVK EDİLEN'e taşınır, biten listenin başlığı sıfırlanan tarihlere gider. Her işlem anında kaydedilir, geri alınabilir.</p>
+                        <p class="mod-sub">Araç evrakını alıp çıkınca "Sevk edildi"ye basın; o yük "gidenler" sayfasına taşınır. Her işlem anında kaydedilir, yanlışlık olursa geri alınır.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
@@ -1029,7 +1154,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             </div>
 
             <div class="howto">
-                <div class="howto-step"><b>1</b><div><strong>Sevk Güncel'i açın</strong>"Son dosya" klasördeki en yeni Sevk Güncel'i (Modül 04'ün revizesi dahil) getirir.</div></div>
+                <div class="howto-step"><b>1</b><div><strong>Sevk Güncel'i açın</strong>"Son dosya" klasördeki en yeni Sevk Güncel'i (Modül 03'ün revizesi dahil) getirir.</div></div>
                 <div class="howto-step"><b>2</b><div><strong>Günün listesini ekleyin</strong>Modül 02'de hazırlanan liste tek tuşla Hazır sayfasının sonuna eklenir.</div></div>
                 <div class="howto-step"><b>3</b><div><strong>Şoför gelince "Sevk edildi"</strong>Plaka ve tarih yazılır, anında kaydedilir. Yanlışlıkta "Geri al".</div></div>
             </div>
@@ -1198,9 +1323,8 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         </div>
     </div>
 
-    <!-- ========================================== -->
-    <!-- ANA MENÜ / KARŞILAMA EKRANI                -->
-    <!-- ========================================== -->
+    <!--#end html/m06-sevk-takip.html-->
+    <!--#begin html/istatistik.html-->
     <!-- ========================================== -->
     <!-- İSTATİSTİKLER (Sevk Güncel'den)            -->
     <!-- ========================================== -->
@@ -1213,7 +1337,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div class="min-w-0">
                         <div class="mod-kicker">Rapor</div>
                         <h1 class="mod-title">İstatistikler</h1>
-                        <p class="mod-sub">Sevk Güncel'deki SEVK EDİLEN ve Hazır sayfalarından hesaplanır. Dosyayı değiştirmez, sadece okur.</p>
+                        <p class="mod-sub">Sevk Güncel dosyasındaki gidenler ve bekleyenlerden hesaplanır. Dosyayı değiştirmez, sadece okur.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
@@ -1255,14 +1379,16 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div id="stats-custBody" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl p-5 my-8 space-y-4"></div>
         </div>
     </div>
+    <!--#end html/istatistik.html-->
 
+    <!--#begin html/ayarlar.html-->
     <!-- ========== AYARLAR ========== -->
     <div id="colw-panel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 md:p-6" onclick="if(event.target===this) colwClose()">
         <div class="set-shell bg-white rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] flex flex-col md:flex-row overflow-hidden">
             <aside class="set-nav">
                 <div class="set-brand"><i data-lucide="settings-2" class="w-5 h-5"></i><div><div class="t">Ayarlar</div><div class="s">Bu bilgisayarda saklanır</div></div></div>
                 <nav id="set-navList">
-                    <button type="button" data-tab="cols" onclick="setTab('cols')"><i data-lucide="columns-3" class="w-4 h-4"></i><span>Sütun genişlikleri</span></button>
+                    <button type="button" data-tab="cols" onclick="setTab('cols')"><i data-lucide="columns-3" class="w-4 h-4"></i><span>Sütun ve satır</span></button>
                     <button type="button" data-tab="tatil" onclick="setTab('tatil')"><i data-lucide="calendar-days" class="w-4 h-4"></i><span>Tatil takvimi</span></button>
                     <button type="button" data-tab="print" onclick="setTab('print')"><i data-lucide="printer" class="w-4 h-4"></i><span>Yazdırma</span></button>
                     <button type="button" data-tab="mail" onclick="setTab('mail')"><i data-lucide="mail" class="w-4 h-4"></i><span>Mail alıcıları</span></button>
@@ -1272,6 +1398,22 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <main class="set-main">
                 <!-- Sütun genişlikleri -->
                 <section data-pane="cols" class="set-pane">
+                    <div class="set-card space-y-2" id="rowh-card">
+                        <div><div class="text-sm font-extrabold text-slate-900">Satır yüksekliği</div><div class="text-xs font-semibold text-slate-500">Her modülün liste çıktısı için ayrı. "Varsayılan" şimdiki görünümdür; hazır ayarı seçip −/+ ile ince ayar yapabilirsiniz.</div></div>
+                        <div id="rowh-rows" class="divide-y divide-slate-100"></div>
+                    </div>
+                    <div class="set-card" id="pv-card">
+                        <div class="flex flex-wrap items-center gap-3 mb-3">
+                            <div class="flex-1 min-w-[200px]"><div class="text-sm font-extrabold text-slate-900">Sayfa önizlemesi</div><div class="text-xs font-semibold text-slate-500">Satır yüksekliği ve sütun genişlikleriyle A4 yatay sayfa (yaklaşık). Modülde veri varsa gerçek satırlar gösterilir.</div></div>
+                            <div id="pv-tabs" class="set-seg"></div>
+                        </div>
+                        <div class="pv-wrap"><div id="pv-page" class="pv-page"></div></div>
+                        <div class="flex items-center justify-center gap-3 mt-2 text-sm font-bold text-slate-700">
+                            <button type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200" onclick="pvMove(-1)" title="Önceki sayfa">‹</button>
+                            <span id="pv-info">-</span>
+                            <button type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200" onclick="pvMove(1)" title="Sonraki sayfa">›</button>
+                        </div>
+                    </div>
                     <div class="set-h"><div><h2>Sütun genişlikleri</h2><p>Yazdırma ve Excel çıktılarında sütunlar. Çizgiyi sürükleyin ya da −/+ kullanın; bir sütun genişleyince diğerleri orantılı daralır, tablo sayfadan taşmaz.</p></div></div>
                     <div id="colw-mods" class="set-seg"></div>
                     <div id="colw-tabs" class="flex flex-wrap gap-1.5"></div>
@@ -1311,12 +1453,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <label class="set-card flex items-start gap-3 cursor-pointer">
                         <input type="checkbox" class="dx-toggle w-5 h-5 mt-0.5 rounded" onchange="setDuplex(this.checked)">
                         <div><div class="text-sm font-extrabold text-slate-900">Arkalı önlü</div>
-                        <div class="text-sm text-slate-600 mt-1">Her parça yeni kâğıdın önünden başlasın diye gereken yerlere boş sayfa eklenir; boş sayfalar numaralanmaz ve sayıya girmez.<br>Geçerli olduğu çıktılar: Modül 02 İl İl Yazdır (her il sayfası), Modül 05 plaka bazlı A4 liste (her nüsha), Modül 05 irsaliye PDF'i.<br><span class="text-slate-500">Yazıcıda "İki taraflı yazdır" seçeneğini yazdırma penceresinden ayrıca seçin.</span></div></div>
+                        <div class="text-sm text-slate-600 mt-1">Her parça yeni kâğıdın önünden başlasın diye gereken yerlere boş sayfa eklenir; boş sayfalar numaralanmaz ve sayıya girmez.<br>Geçerli olduğu çıktılar: Modül 02 İl İl Yazdır (her il sayfası), Modül 04 plaka bazlı A4 liste (her nüsha), Modül 04 irsaliye PDF'i.<br><span class="text-slate-500">Yazıcıda "İki taraflı yazdır" seçeneğini yazdırma penceresinden ayrıca seçin.</span></div></div>
                     </label>
                 </section>
                 <!-- Mail -->
                 <section data-pane="mail" class="set-pane hidden">
-                    <div class="set-h"><div><h2>Mail alıcıları</h2><p>Modül 06 "Mail hazırla" taslağına yazılır. Birden çok adresi ; ile ayırın.</p></div></div>
+                    <div class="set-h"><div><h2>Mail alıcıları</h2><p>Modül 05 "Mail hazırla" taslağına yazılır. Birden çok adresi ; ile ayırın.</p></div></div>
                     <div class="set-card space-y-3">
                         <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">Kime</span><input type="text" id="set-mailTo" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="ornek@firma.com; ikinci@firma.com"></label>
                         <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">Bilgi (CC)</span><input type="text" id="set-mailCc" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="isteğe bağlı"></label>
@@ -1327,6 +1469,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             </main>
         </div>
     </div>
+    <!--#end html/ayarlar.html-->
+    <!--#begin html/ana-ekran.html-->
+    <!-- ========================================== -->
+    <!-- ANA MENÜ / KARŞILAMA EKRANI                -->
+    <!-- ========================================== -->
     <div id="homeScreen" class="min-h-screen flex flex-col bg-slate-100" style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 22px 22px;">
 
         <!-- ÜST BAR -->
@@ -1359,6 +1506,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <button type="button" onclick="openUserGuide()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold shadow-sm transition">
                         <i data-lucide="book-open" class="w-4 h-4"></i> Kullanım Kılavuzu
                     </button>
+                    <button type="button" onclick="openAbout()" class="relative inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-bold transition" title="Sürüm bilgisi ve hata günlüğü">
+                        <i data-lucide="info" class="w-4 h-4"></i> Hakkında
+                        <span data-err-count class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] leading-[18px] text-center font-black" title="Kayıtlı hata sayısı"></span>
+                    </button>
                     <span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span>
                 </div>
             </div>
@@ -1378,14 +1529,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                 <div class="flex items-start gap-3">
                     <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i data-lucide="folder-cog" class="w-5 h-5"></i></div>
                     <div>
-                        <div class="font-bold text-slate-900">Çalışma klasörünü bir kez seçin: Masaüstü → ZF Dosyaları</div>
-                        <div class="text-sm text-slate-600">Çıktılar her modülün kendi klasörüne kaydedilir; "Son dosya" butonları dosyaları buradan bulur.</div>
+                        <div class="font-bold text-slate-900">Ana klasörü bir kez seçin (ör. Masaüstü → ZF Dosyaları)</div>
+                        <div class="text-sm text-slate-600">Modül klasörlerini OptiDock kendisi oluşturur; "Son dosya" gereken dosyayı ana klasörün tüm alt klasörlerinde arayıp bulur.</div>
                     </div>
                 </div>
                 <button type="button" onclick="pickWorkFolder()" class="btn-mod shrink-0" style="--mod:#0f172a"><i data-lucide="folder-open" class="w-4 h-4"></i> Klasörü Seç</button>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5 xl:gap-6">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-5 xl:gap-6">
                 <button onclick="switchApp('app1Screen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-blue-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
                     <div class="h-1.5 w-full bg-blue-500"></div>
                     <div class="p-5 flex flex-col flex-1">
@@ -1395,7 +1546,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         </div>
                         <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Araç Giriş Delivery &amp; AN Eşleştirme</h2>
                         
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">SAP sevkiyat listesi ile Antrepo beyanname listesini eşleştirip plaka bazlı yükleme tablosu oluşturur.</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Gümrükçünün listesiyle ZF'nin listesini birleştirir, her teslimatın AN numarasını bulur ve boşaltma listesi hazırlar.</p>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 2 Excel</span>
                             <span class="text-sm font-bold text-blue-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -1411,26 +1562,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         </div>
                         <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Listesi Oluşturma</h2>
                         <div class="text-sm font-bold text-emerald-700 mt-0.5">CrossDock Kesilecekler</div>
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">CD Kesilecekler, Çıkış ve ZF Stok listelerini harmanlayıp şehir ve alıcı bazlı liste çıkarır.</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">ZF'nin kesilecekler listesini gümrükçünün çıkış listesi ve depodaki lokasyonlarla birleştirir; operasyon ekibine şehir şehir hazırlık listesi verir.</p>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 3 Excel</span>
                             <span class="text-sm font-bold text-emerald-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
-                        </div>
-                    </div>
-                </button>
-                <button onclick="switchApp('appSadeScreen')" class="group relative text-left bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-teal-400 transition-all duration-200 flex flex-col overflow-hidden min-h-[290px]">
-                    <div class="h-1.5 w-full bg-teal-500"></div>
-                    <div class="p-5 flex flex-col flex-1">
-                        <div class="flex items-start justify-between mb-5">
-                            <div class="w-12 h-12 bg-teal-50 text-teal-600 ring-1 ring-teal-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-teal-600 group-hover:text-white transition-colors"><i data-lucide="list-filter" class="w-6 h-6"></i></div>
-                            <span class="text-3xl font-black text-slate-200 group-hover:text-teal-200 tabular-nums leading-none transition-colors">03</span>
-                        </div>
-                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Liste Sadeleştirme</h2>
-                        
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Sipariş-Takip listesinde bugünün, Planda ve Beklemede olan Antrepo satırlarını bırakır.</p>
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 1 Excel</span>
-                            <span class="text-sm font-bold text-teal-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                         </div>
                     </div>
                 </button>
@@ -1439,11 +1574,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div class="p-5 flex flex-col flex-1">
                         <div class="flex items-start justify-between mb-5">
                             <div class="w-12 h-12 bg-violet-50 text-violet-600 ring-1 ring-violet-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-violet-600 group-hover:text-white transition-colors"><i data-lucide="car" class="w-6 h-6"></i></div>
-                            <span class="text-3xl font-black text-slate-200 group-hover:text-violet-200 tabular-nums leading-none transition-colors">04</span>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-violet-200 tabular-nums leading-none transition-colors">03</span>
                         </div>
-                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Plaka Eşleştirme</h2>
+                        <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sadeleştirme ve Plaka Eşleştirme</h2>
                         
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Delivery ile İrsaliye Referans eşleştirilip araç plakası ve taşıma irsaliye no doldurulur.</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Nakliye ekibinden gelen listeyi sadeleştirir (seçtiğiniz gün, "PLANDA" veya "BEKLEMEDE", Yükleme Yeri'nde "ANTREPO") ve aynı ekranda sevk listesine araç plakalarını ve irsaliye numaralarını yazar.</p>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 2 Excel</span>
                             <span class="text-sm font-bold text-violet-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -1455,11 +1590,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div class="p-5 flex flex-col flex-1">
                         <div class="flex items-start justify-between mb-5">
                             <div class="w-12 h-12 bg-orange-50 text-orange-600 ring-1 ring-orange-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-orange-600 group-hover:text-white transition-colors"><i data-lucide="printer" class="w-6 h-6"></i></div>
-                            <span class="text-3xl font-black text-slate-200 group-hover:text-orange-200 tabular-nums leading-none transition-colors">05</span>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-orange-200 tabular-nums leading-none transition-colors">04</span>
                         </div>
                         <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevkiyat Evrak &amp; Etiket Merkezi</h2>
                         
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">80x100 koli etiketi, plaka bazlı A4 liste ve KAP damgalı birleşik irsaliye PDF üretir.</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Koli etiketlerini, araç listesini ve irsaliyeleri yazdırmaya hazır hale getirir.</p>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> Excel + PDF</span>
                             <span class="text-sm font-bold text-orange-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -1471,10 +1606,10 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div class="p-5 flex flex-col flex-1">
                         <div class="flex items-start justify-between mb-5">
                             <div class="w-12 h-12 bg-cyan-50 text-cyan-600 ring-1 ring-cyan-100 rounded-xl flex items-center justify-center shrink-0 group-hover:bg-cyan-600 group-hover:text-white transition-colors"><i data-lucide="clipboard-check" class="w-6 h-6"></i></div>
-                            <span class="text-3xl font-black text-slate-200 group-hover:text-cyan-200 tabular-nums leading-none transition-colors">06</span>
+                            <span class="text-3xl font-black text-slate-200 group-hover:text-cyan-200 tabular-nums leading-none transition-colors">05</span>
                         </div>
                         <h2 class="text-[15px] font-extrabold text-slate-900 leading-snug tracking-tight">Sevk Takip</h2>
-                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Günün listesini Sevk Güncel'e ekler; evrakını alan aracı tek tuşla SEVK EDİLEN'e taşır, anında kaydeder, geri alınabilir.</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed mt-2 flex-1">Günün listesini takibe ekler; araç çıkınca tek tuşla "gitti" olarak işaretlenir. Yanlışlık olursa geri alınır.</p>
                         <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
                             <span class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5"><i data-lucide="paperclip" class="w-3.5 h-3.5"></i> 1 Excel</span>
                             <span class="text-sm font-bold text-cyan-600 flex items-center gap-1 group-hover:gap-2 transition-all">Aç <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
@@ -1484,13 +1619,17 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             </div>
         </main>
     </div>
+    <!--#end html/ana-ekran.html-->
     <script>
+        /*#begin js/ana-ekran.js*/
         (function () {
             const el = document.getElementById('home-today');
             if (el) el.textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
         })();
+        /*#end js/ana-ekran.js*/
     </script>
 
+    <!--#begin html/kilavuz-pencere.html-->
 
     <!-- ========================================== -->
     <!-- KULLANIM KILAVUZU PENCERESİ                -->
@@ -1507,7 +1646,47 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <iframe id="guideFrame" class="flex-1 w-full bg-slate-600" title="Kullanım Kılavuzu"></iframe>
         </div>
     </div>
-    <script type="text/plain" id="guideSource"><!DOCTYPE html>
+    <!--#end html/kilavuz-pencere.html-->
+    <!--#begin html/hakkinda.html-->
+    <!-- ========================================== -->
+    <!-- HAKKINDA + HATA GÜNLÜĞÜ                    -->
+    <!-- ========================================== -->
+    <div id="aboutModal" class="hidden fixed inset-0 z-[110] bg-slate-900/60 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto no-print" role="dialog" aria-modal="true" aria-labelledby="about-title" onclick="if(event.target===this) closeAbout()">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xl my-10 overflow-hidden">
+            <div class="px-6 py-5 bg-slate-900 text-white flex items-start justify-between gap-4">
+                <div>
+                    <h2 id="about-title" class="text-xl font-black tracking-tight">ZF OptiDock</h2>
+                    <p class="text-sm text-slate-300 mt-1">Lojistik &amp; Operasyon Merkezi</p>
+                </div>
+                <button type="button" onclick="closeAbout()" class="p-2 -m-1 rounded-lg hover:bg-white/10" aria-label="Kapat"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 space-y-6 text-sm">
+                <dl class="grid grid-cols-[auto,1fr] gap-x-6 gap-y-2">
+                    <dt class="text-slate-500 font-semibold">Sürüm</dt><dd class="font-bold text-slate-900" id="about-version">-</dd>
+                    <dt class="text-slate-500 font-semibold">Derleme</dt><dd class="text-slate-800" id="about-build">-</dd>
+                    <dt class="text-slate-500 font-semibold">Çalışma</dt><dd class="text-slate-800">Tek dosya, internetsiz. Veriler bu bilgisayarda kalır; hiçbir yere gönderilmez.</dd>
+                    <dt class="text-slate-500 font-semibold">Geliştiren</dt><dd class="text-slate-800">Rıdvan Ayaz</dd>
+                </dl>
+
+                <section id="about-log" class="border-t border-slate-200 pt-5">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <h3 class="font-extrabold text-slate-900 flex items-center gap-2"><i data-lucide="bug" class="w-4 h-4 text-rose-500"></i> Hata günlüğü</h3>
+                        <div id="about-logActions" class="flex gap-2">
+                            <button type="button" onclick="copyErrReport()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">Kopyala</button>
+                            <button type="button" onclick="downloadErrReport()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">İndir (.txt)</button>
+                            <button type="button" onclick="clearErrors()" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">Temizle</button>
+                        </div>
+                    </div>
+                    <p id="about-logEmpty" class="text-slate-500">Kayıtlı hata yok. 👍</p>
+                    <p class="text-xs text-slate-500 mb-2">Bir şey ters giderse raporu kopyalayıp geliştiriciye gönderin; sorunun nerede olduğu buradan görülür.</p>
+                    <ul id="about-logList" class="space-y-2 max-h-72 overflow-y-auto"></ul>
+                </section>
+            </div>
+        </div>
+    </div>
+    <!--#end html/hakkinda.html-->
+    <script type="text/plain" id="guideSource"><!--#begin kilavuz/kilavuz.html-->
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -1604,10 +1783,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <div class="flow">
       <div class="st"><i style="background:#3b82f6"></i><b>01</b><span>Araç Giriş Delivery &amp; AN Eşleştirme</span></div>
       <div class="st"><i style="background:#10b981"></i><b>02</b><span>Sevkiyat Listesi Oluşturma</span></div>
-      <div class="st"><i style="background:#14b8a6"></i><b>03</b><span>Sevkiyat Liste Sadeleştirme</span></div>
-      <div class="st"><i style="background:#8b5cf6"></i><b>04</b><span>Sevkiyat Plaka Eşleştirme</span></div>
-      <div class="st"><i style="background:#f97316"></i><b>05</b><span>Sevkiyat Evrak &amp; Etiket Merkezi</span></div>
-      <div class="st"><i style="background:#0891b2"></i><b>06</b><span>Sevk Takip</span></div>
+      <div class="st"><i style="background:#8b5cf6"></i><b>03</b><span>Sadeleştirme ve Plaka Eşleştirme</span></div>
+      <div class="st"><i style="background:#f97316"></i><b>04</b><span>Sevkiyat Evrak &amp; Etiket Merkezi</span></div>
+      <div class="st"><i style="background:#0891b2"></i><b>05</b><span>Sevk Takip</span></div>
     </div>
   </div>
   <div style="font-size:9pt; color:#64748b;">Created by Rıdvan Ayaz</div>
@@ -1642,14 +1820,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
           <div class="home-cards">
             <div style="--k:#3b82f6"><i></i><b>01</b>ARAÇ GİRİŞ</div>
             <div style="--k:#10b981"><i></i><b>02</b>SEVKİYAT LİSTESİ</div>
-            <div style="--k:#14b8a6"><i></i><b>03</b>SADELEŞTİRME</div>
-            <div style="--k:#8b5cf6"><i></i><b>04</b>PLAKA EŞLEŞTİRME</div>
-            <div style="--k:#f97316"><i></i><b>05</b>EVRAK &amp; ETİKET</div>
-            <div style="--k:#0891b2"><i></i><b>06</b>SEVK TAKİP</div>
+            <div style="--k:#8b5cf6"><i></i><b>03</b>SADELEŞTİR + PLAKA</div>
+            <div style="--k:#f97316"><i></i><b>04</b>EVRAK &amp; ETİKET</div>
+            <div style="--k:#0891b2"><i></i><b>05</b>SEVK TAKİP</div>
           </div>
         </div>
       </div>
-      <p class="small muted" style="margin-top:2mm">Ana ekran: modüller iş sırasına göre 01–06 numaralıdır. Karta tıklayarak modüle girilir, modül içindeki <b>ev simgesi</b> ile ana ekrana dönülür.</p>
+      <p class="small muted" style="margin-top:2mm">Ana ekran: modüller iş sırasına göre 01–05 numaralıdır. Karta ya da soldaki menüden modüle girilir; soldaki menüden istediğiniz modüle veya ana ekrana geçebilirsiniz.</p>
 
       <h3>Dosya yükleme</h3>
       <div class="mock" style="--c:#2563eb">
@@ -1683,7 +1860,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       </ul>
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; farklı AN'ler gri-beyaz sırayla ve kalın çizgiyle ayrılır (yazdırmada araya küçük boşluk da girer); başlık koyu; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
-      <div class="note"><b>Ayarlar</b> (ana sayfa üst çubuk): Sütun genişlikleri · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 05 (A4 liste), Modül 06 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
+      <div class="note"><b>Sol menü:</b> modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda durur; bugün çıktı alınan modülün yanında saati yazar. <b>Ara (Ctrl+K):</b> müşteri, plaka, delivery, modül numarası ("04") ya da komut ("bloke koy", "tatil takvimi") yazın, Enter ile gidin. <b>Uyarılar</b> (zil): Sevk Güncel'e bakar; çift sevk riski, aynı delivery iki listede, bloke müşteriye plaka, plakası yazılı ama gitmemiş araç, 3+ iş günü bekleyen müşteri ve işaretlenmemiş bayramları listeler. <b>Göster</b> Sevk Takip'te ilgili satırı açar, <b>Yoksay</b> o uyarıyı gizler.</div>
+      <div class="note"><b>Klasör:</b> ana klasörü (ör. Masaüstü › ZF Dosyaları) bir kez seçin; modül klasörlerini OptiDock oluşturur, "Son dosya" gereken dosyayı tüm alt klasörlerde arar.</div>
+      <div class="note"><b>Ayarlar</b> (sol menü): Sütun ve satır (genişlik, satır yüksekliği, sayfa önizlemesi) · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Satır yüksekliği:</b> Modül 01, 02 (İl İl) ve 04 (A4 liste) için ayrı ayrı Sıkı / Normal / Ferah ya da ±0,5 mm; önizleme sayfa sayısını hemen gösterir. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 04 (A4 liste), Modül 05 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
     <div>
       <div class="mock">
@@ -1762,66 +1941,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 </section>
 
 <!-- ===================== 03 ===================== -->
-<section class="page" style="--c:#0d9488; --soft:#ccfbf1">
-  <div class="band">
-    <div class="num" style="background:#0d9488">03</div>
-    <div><h2>Sevkiyat Liste Sadeleştirme</h2><div class="muted small">Büyük Sipariş-Takip listesini o günün Antrepo yüklemelerine indirir</div></div>
-  </div>
-  <p><span class="tag" style="background:#ccfbf1;color:#0f766e">Giriş: 1 Excel (ZF Alım-Sipariş-Takip)</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: Sade Antrepo listesi</span></p>
-
-  <div class="grid2">
-    <div>
-      <h3>Adımlar</h3>
-      <ul class="steps">
-        <li><b>ZF Alım-Sipariş-Takip</b> Excel'ini yükleyin. SEVK TARİHİ ve YÜKLEME YERİ sütunları otomatik bulunur.</li>
-        <li><b>Sevk Tarihi</b> kutusu bugünün tarihiyle gelir. Başka bir gün için tarihi değiştirin.</li>
-        <li>Sayaçları ve önizlemeyi kontrol edin.</li>
-        <li><b>Sade Excel'i İndir</b>'e basın.</li>
-      </ul>
-      <div class="out">Çıktı: <code>GG.AA.YYYY_SEVKIYAT_ANTREPO_SADE.xlsx</code></div>
-
-      <h3>Hangi satırlar kalır?</h3>
-      <div class="card" style="padding:3mm">
-        <div style="display:flex;align-items:center;gap:2mm;font-size:9pt">
-          <div class="box" style="text-align:center"><b>Tüm liste</b><br><span class="small muted">~12.000 satır</span></div>
-          <b>→</b>
-          <div class="box" style="text-align:center;border-color:#06b6d4"><b>Sevk Tarihi</b><br><span class="small">Seçili gün<br>+ PLANDA + BEKLEMEDE</span></div>
-          <b>→</b>
-          <div class="box" style="text-align:center;border-color:#0d9488;background:#f0fdfa"><b>Yükleme Yeri</b><br><span class="small">içinde<br>"ANTREPO" geçen</span></div>
-        </div>
-      </div>
-      <div class="note">"SİRİUS ANTREPO", "SİRİUS-ANTREPO" gibi farklı yazılışların hepsi yakalanır. Diğer tüm satırlar dosyadan silinir; hücre biçimleri ve sütun genişlikleri korunur.</div>
-    </div>
-    <div>
-      <div class="mock">
-        <div class="bar"><span>SEVKİYAT LİSTE SADELEŞTİRME</span><span class="pill">Kalan Hak</span></div>
-        <div class="body">
-          <div class="drop"><div class="ic"></div>✓ ZF_ALIM-Sipariş-Takip_Listesi.xlsx</div>
-          <div class="row">
-            <div class="box"><div class="lbl">Sevk Tarihi</div><div class="val">20.11.2026</div></div>
-            <div class="box"><div class="lbl">Toplam</div><div class="val">12.330</div></div>
-            <div class="box"><div class="lbl">Gün+Planda+Bekl.</div><div class="val" style="color:#0e7490">276</div></div>
-            <div class="box" style="background:#f0fdfa"><div class="lbl">Antrepo (Kalan)</div><div class="val" style="color:#0f766e">45</div></div>
-          </div>
-          <div class="row"><div class="btn" style="flex:1">Sade Excel'i İndir</div></div>
-          <table class="tbl">
-            <tr><th>SEVK TARİHİ</th><th class="hl">YÜKLEME YERİ</th><th>İRSALİYE REF.</th><th>BAYİ ADI</th></tr>
-            <tr><td>20.11.2026</td><td class="hl">SİRİUS ANTREPO</td><td>166123456</td><td>ÖRNEK OTO</td></tr>
-            <tr><td>PLANDA-CUMA</td><td class="hl">SİRİUS ANTREPO</td><td>166123460</td><td>DEMO PARÇA</td></tr>
-            <tr><td>BEKLEMEDE</td><td class="hl">SİRİUS-ANTREPO</td><td>166123471</td><td>TEST LTD</td></tr>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>5</span></div>
-</section>
-
-<!-- ===================== 04 ===================== -->
 <section class="page" style="--c:#7c3aed; --soft:#ede9fe">
   <div class="band">
-    <div class="num" style="background:#7c3aed">04</div>
-    <div><h2>Sevkiyat Plaka Eşleştirme</h2><div class="muted small">Sevk güncel dosyasına araç plakası ve taşıma irsaliye numarası işler</div></div>
+    <div class="num" style="background:#7c3aed">03</div>
+    <div><h2>Sadeleştirme ve Plaka Eşleştirme</h2><div class="muted small">Nakliye listesini sadeleştirir, Sevk Güncel'e araç plakası ve taşıma irsaliye numarası işler</div></div>
   </div>
   <p><span class="tag" style="background:#ede9fe;color:#6d28d9">Giriş: 2 Excel</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: Revize Sevk Güncel</span></p>
 
@@ -1829,11 +1952,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <div>
       <h3>Adımlar</h3>
       <ul class="steps">
-        <li><b>1. Dosya:</b> Sevk Güncel dosyası ("Son dosya" ortak Sevk Güncel'i getirir). <b>2. Dosya:</b> ZF Alım-Sipariş-Takip listesi (Modül 03'ün sade çıktısı da olur).</li>
+        <li><b>1. Dosya:</b> Sevk Güncel dosyası ("Son dosya" ortak Sevk Güncel'i getirir). <b>2. Dosya:</b> nakliye ekibinden gelen ZF Alım-Sipariş-Takip listesi, olduğu gibi.</li>
+        <li><b>Sadeleştirme</b> kendiliğinden yapılır: seçili günün, Sevk Tarihi'nde "PLANDA" veya "BEKLEMEDE" yazan satırlarından Yükleme Yeri'nde "ANTREPO" geçenler kalır. <b>Sevk günü</b> kutusu bugünle gelir; değiştirirseniz eşleştirme yeniden yapılır. <b>Kalan satırları göster</b> ile sadeleşen listeyi görüp düzeltebilir, <b>Sade Excel</b> ile ayrıca indirebilirsiniz.</li>
         <li>Program <b>Delivery</b> ile <b>İrsaliye Referans</b>'ı eşleştirir; plakayı <b>I sütununa</b>, taşıma irsaliye numarasını <b>N sütununa</b> yazar.</li>
         <li>Tabloda <b>Durum</b> sütununa bakın: <span style="color:#059669;font-weight:700">Eşleşti</span>, <span style="color:#64748b;font-weight:700">Eski Bilgi Korundu</span> veya <span style="color:#dc2626;font-weight:700">Bulunamadı</span>.</li>
         <li>Plaka, irsaliye no, bayi, şehir ve delivery hücreleri <b>elle düzeltilebilir</b>. Başlıklara tıklayarak sıralayın, alttaki kutularla filtreleyin.</li>
-        <li><b>Sevk Güncel'e işle</b>: plaka ve irsaliye no doğrudan ortak Sevk Güncel'e (Modül 06) yazılır. Ayrı dosya isterseniz <b>Revize Excel'i İndir</b>.</li>
+        <li><b>Sevk Güncel'e işle</b>: plaka ve irsaliye no doğrudan ortak Sevk Güncel'e (Modül 05) yazılır. Ayrı dosya isterseniz <b>Revize Excel'i İndir</b>.</li>
       </ul>
       <div class="out">Çıktı: ortak <code>SEVK GÜNCEL.xlsx</code> ya da <code>GG.AA.YYYY_REVIZE_SEVK_GUNCEL.xlsx</code></div>
       <div class="note">Sevk Güncel dosyası <b>.xlsx</b> olmalıdır. Eski <b>.xls</b> ise Excel'de "Farklı Kaydet → .xlsx" yapıp tekrar yükleyin. Orijinal dosyanın biçimi korunur, sadece ilgili hücreler güncellenir.</div>
@@ -1861,13 +1985,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       </div>
     </div>
   </div>
-  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>6</span></div>
+  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>5</span></div>
 </section>
 
-<!-- ===================== 05 ===================== -->
+<!-- ===================== 04 ===================== -->
 <section class="page" style="--c:#ea580c; --soft:#ffedd5">
   <div class="band">
-    <div class="num" style="background:#ea580c">05</div>
+    <div class="num" style="background:#ea580c">04</div>
     <div><h2>Sevkiyat Evrak &amp; Etiket Merkezi</h2><div class="muted small">Koli etiketi, plaka A4 listesi ve KAP damgalı taşıma irsaliyeleri</div></div>
   </div>
   <p><span class="tag" style="background:#ffedd5;color:#c2410c">Giriş: Revize Sevk Güncel Excel (+ PDF klasörü / ZIP)</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: Etiket / A4 liste / Birleşik PDF</span></p>
@@ -1875,7 +1999,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="grid2" style="grid-template-columns: 1.05fr 0.95fr;">
     <div>
       <h3 style="margin-top:0">Ortak adım</h3>
-      <p>Modül 04'ten çıkan <b>Revize Sevk Güncel</b> Excel'ini üstteki kaynak alanına yükleyin. Üstten <b>Araç Plakası</b> seçerek veya <b>Müşteri/Şehir</b> yazarak üç sekmeyi birden filtreleyebilirsiniz.</p>
+      <p>Modül 03'ten çıkan <b>Revize Sevk Güncel</b> Excel'ini üstteki kaynak alanına yükleyin. Üstten <b>Araç Plakası</b> seçerek veya <b>Müşteri/Şehir</b> yazarak üç sekmeyi birden filtreleyebilirsiniz.</p>
 
       <h3>Sekme 1 — Koli Etiketleri (80×100)</h3>
       <ul class="steps">
@@ -1935,16 +2059,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <div class="note" style="--c:#e11d48"><b>Nüsha:</b> 1 ise irsaliye tam basılır. 2 ve üzeri ise her irsaliyenin önce yalnızca 1. sayfası, sonra kalan nüshalar tam basılır. Yazdırma penceresinde kopya sayısını <b>1</b> bırakın.</div>
     </div>
   </div>
-  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>7</span></div>
+  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>6</span></div>
 </section>
 
-<!-- ===================== 06 ===================== -->
+<!-- ===================== 05 ===================== -->
 <section class="page" style="--c:#0891b2; --soft:#cffafe">
   <div class="band">
-    <div class="num" style="background:#0891b2">06</div>
+    <div class="num" style="background:#0891b2">05</div>
     <div><h2>Sevk Takip</h2><div class="muted small">Ortak Sevk Güncel: listeyi ekle, aracı sevk et, günü kapat</div></div>
   </div>
-  <p><span class="tag" style="background:#cffafe;color:#0e7490">Giriş: Sevk Güncel</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: 06 - Sevk Takip\SEVK GÜNCEL.xlsx</span></p>
+  <p><span class="tag" style="background:#cffafe;color:#0e7490">Giriş: Sevk Güncel</span><span class="tag" style="background:#f1f5f9;color:#334155">Çıkış: 05 - Sevk Takip\SEVK GÜNCEL.xlsx</span></p>
   <h3>Adımlar</h3>
   <ul class="steps">
     <li><b>Sevk Güncel</b>'i yükleyin ya da <b>Son dosya</b>'ya basın (klasördeki en yeni Sevk Güncel gelir).</li>
@@ -1960,7 +2084,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
   <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve en çok bekleyen müşteriler); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
-  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>8</span></div>
+  <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>7</span></div>
 </section>
 
 <!-- ===================== İPUÇLARI ===================== -->
@@ -1974,37 +2098,37 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="card" style="display:flex; gap:2.5mm; align-items:center; font-size:8.5pt; font-weight:700; text-align:center;">
     <div class="box" style="border-top:1mm solid #3b82f6">01<br><span class="small muted">AN eşleştir</span></div><b>→</b>
     <div class="box" style="border-top:1mm solid #10b981">02<br><span class="small muted">CD listesi</span></div><b>→</b>
-    <div class="box" style="border-top:1mm solid #14b8a6">03<br><span class="small muted">Takip listesini sadeleştir</span></div><b>→</b>
-    <div class="box" style="border-top:1mm solid #8b5cf6">04<br><span class="small muted">Plaka + irsaliye işle</span></div><b>→</b>
-    <div class="box" style="border-top:1mm solid #f97316">05<br><span class="small muted">Etiket, A4, PDF bas</span></div><b>→</b>
-    <div class="box" style="border-top:1mm solid #0891b2">06<br><span class="small muted">Sevk et, mail at</span></div>
+    <div class="box" style="border-top:1mm solid #8b5cf6">03<br><span class="small muted">Sadeleştir, plaka + irsaliye işle</span></div><b>→</b>
+    <div class="box" style="border-top:1mm solid #f97316">04<br><span class="small muted">Etiket, A4, PDF bas</span></div><b>→</b>
+    <div class="box" style="border-top:1mm solid #0891b2">05<br><span class="small muted">Sevk et, mail at</span></div>
   </div>
 
   <h3>Sık karşılaşılan durumlar</h3>
   <table class="faq">
     <tr><td>Sayfa düzensiz görünüyor, butonlar çalışmıyor</td><td>Sayfayı Ctrl+F5 ile yenileyin. Güncel Chrome veya Edge kullanın; çalışma klasörü özellikleri yalnızca bu tarayıcılarda çalışır.</td></tr>
-    <tr><td>"Kaydedilemedi" (Modül 06)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 06'da <b>Kaydet</b>'e basın.</td></tr>
-    <tr><td>Bir hücredeki bilgi yanlış</td><td>Tablolarda hücreye tıklayıp düzeltin, Enter'a basın. Elle değiştirilen hücreler sarı görünür; Excel ve yazdırma çıktısı bu değerle alınır. Modül 05'te <b>Listeyi düzenle</b> ve A4 önizlemesi, Modül 06'da kartın satırları da düzenlenebilir.</td></tr>
-    <tr><td>Arkalı önlü basınca belgeler birbirinin arkasına düşüyor</td><td><b>Arkalı önlü</b> kutucuğunu işaretleyin: Modül 05 irsaliye PDF'i, Modül 05 plaka bazlı A4 liste (her nüsha) ve Modül 02 İl İl Yazdır (her il sayfası) yeni kâğıdın önünden başlar; gereken yerlere boş sayfa eklenir. Boş sayfalar numaralanmaz ve sayıya girmez (ör. 10 dolu sayfa + 3 boş → "Sayfa 1 / 10" … "Sayfa 10 / 10"). Seçim hatırlanır ve tüm modüllerde ortaktır (birinde açınca hepsinde açık olur).</td></tr>
-    <tr><td>Yanlış aracı sevk ettim</td><td>Modül 06'da <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
+    <tr><td>"Kaydedilemedi" (Modül 05)</td><td>Sevk Güncel Excel'de açıktır. Excel'i kapatıp Modül 05'te <b>Kaydet</b>'e basın.</td></tr>
+    <tr><td>Bir hücredeki bilgi yanlış</td><td>Tablolarda hücreye tıklayıp düzeltin, Enter'a basın. Elle değiştirilen hücreler sarı görünür; Excel ve yazdırma çıktısı bu değerle alınır. Modül 04'te <b>Listeyi düzenle</b> ve A4 önizlemesi, Modül 05'te kartın satırları da düzenlenebilir.</td></tr>
+    <tr><td>Arkalı önlü basınca belgeler birbirinin arkasına düşüyor</td><td><b>Arkalı önlü</b> kutucuğunu işaretleyin: Modül 04 irsaliye PDF'i, Modül 04 plaka bazlı A4 liste (her nüsha) ve Modül 02 İl İl Yazdır (her il sayfası) yeni kâğıdın önünden başlar; gereken yerlere boş sayfa eklenir. Boş sayfalar numaralanmaz ve sayıya girmez (ör. 10 dolu sayfa + 3 boş → "Sayfa 1 / 10" … "Sayfa 10 / 10"). Seçim hatırlanır ve tüm modüllerde ortaktır (birinde açınca hepsinde açık olur).</td></tr>
+    <tr><td>Yanlış aracı sevk ettim</td><td>Modül 05'te <b>Geri al</b>'a basın ya da Sevk edilenler kartında <b>Hazır'a geri al</b>.</td></tr>
     <tr><td>Şifre ekranı çıktı</td><td>Kullanım hakkı bitmiştir. Şifreyi girince 200 hak yeniden tanımlanır.</td></tr>
     <tr><td>Dosya yanlış kutuya yüklendi</td><td>Doğru kutunun üzerine dosyayı tekrar sürükleyin veya kutuya tıklayıp seçin. İsimde "güncel", "sevk", "takip", "stok" gibi kelimeler olması otomatik tanımayı kolaylaştırır.</td></tr>
-    <tr><td>"Revize dosyası oluşturulamadı" (Modül 04)</td><td>Dosya eski .xls formatındadır. Excel'de Farklı Kaydet → .xlsx yapıp tekrar yükleyin.</td></tr>
-    <tr><td>Sadeleştirmede 0 satır kaldı (Modül 03)</td><td>Sevk Tarihi kutusundaki günü kontrol edin; o gün için Yükleme Yeri'nde "ANTREPO" geçen satır olmayabilir.</td></tr>
-    <tr><td>İrsaliyede "PDF Yok" yazıyor (Modül 05)</td><td>Yüklenen klasörde / ZIP içinde o numaralı PDF yoktur ya da N sütunundaki numara hatalıdır. Modül 04'te irsaliye numarasını kontrol edin. ZIP dosyası .zip olmalıdır (RAR/7z desteklenmez).</td></tr>
+    <tr><td>"Revize dosyası oluşturulamadı" (Modül 03)</td><td>Dosya eski .xls formatındadır. Excel'de Farklı Kaydet → .xlsx yapıp tekrar yükleyin.</td></tr>
+    <tr><td>Sadeleştirmede 0 satır kaldı (Modül 03)</td><td>Sevk günü kutusundaki günü kontrol edin; o gün için Yükleme Yeri'nde "ANTREPO" geçen satır olmayabilir.</td></tr>
+    <tr><td>İrsaliyede "PDF Yok" yazıyor (Modül 04)</td><td>Yüklenen klasörde / ZIP içinde o numaralı PDF yoktur ya da N sütunundaki numara hatalıdır. Modül 03'te irsaliye numarasını kontrol edin. ZIP dosyası .zip olmalıdır (RAR/7z desteklenmez).</td></tr>
     <tr><td>Etiket kağıda sığmıyor</td><td>Yazdırma penceresinde termal yazıcıyı ve 80×100 mm kağıdı seçin, ölçeği "Varsayılan / %100" bırakın.</td></tr>
     <tr><td>PDF çok nüsha basıyor</td><td>Nüsha sayısı programda ayarlanır; yazdırma penceresindeki kopya sayısını 1 bırakın.</td></tr>
   </table>
 
-  <div class="note" style="margin-top:6mm">Gizli (filtrelenmiş) satırlar Excel'de gizliyse Modül 01, 02, 04 ve 05 bu satırları dikkate almaz. Tüm satırların işlenmesi için yüklemeden önce filtreleri kaldırın.</div>
+  <div class="note" style="margin-top:6mm">Gizli (filtrelenmiş) satırlar Excel'de gizliyse Modül 01, 02, 03 ve 04 bu satırları dikkate almaz. Tüm satırların işlenmesi için yüklemeden önce filtreleri kaldırın.</div>
 
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu · Created by Rıdvan Ayaz</span><span>9</span></div>
 </section>
 
 </body>
 </html>
-</script>
+<!--#end kilavuz/kilavuz.html--></script>
     <script>
+        /*#begin js/kilavuz.js*/
         let userGuideUrl = null;
         function openUserGuide() {
             const frame = document.getElementById('guideFrame');
@@ -2021,9 +2145,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try { frame.contentWindow.focus(); frame.contentWindow.print(); }
             catch (e) { if (userGuideUrl) window.open(userGuideUrl, '_blank'); }
         }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeUserGuide(); });
+        // Esc ile kapatma: cekirdek/klavye.js
+        /*#end js/kilavuz.js*/
     </script>
 
+    <!--#begin html/m01-an-eslestirme.html-->
     <!-- ========================================== -->
     <!-- MODÜL 1: ARAÇ GİRİŞ DELİVERY & AN EŞLEŞTİRME -->
     <!-- ========================================== -->
@@ -2036,7 +2162,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="min-w-0">
                         <div class="mod-kicker">Modül <b>01</b></div>
                         <h1 class="mod-title">Araç Giriş Delivery &amp; AN Eşleştirme</h1>
-                        <p class="mod-sub">SAP sevkiyat listesine Antrepo beyanname (AN) numaralarını ekler, plaka bazlı yükleme tablosu üretir.</p>
+                        <p class="mod-sub">Gümrükçünün listesiyle ZF'nin listesini birleştirir, her teslimatın AN numarasını bulur ve boşaltma listesi hazırlar.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
@@ -2134,8 +2260,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             </div>
         </div>
     </div>
+    <!--#end html/m01-an-eslestirme.html-->
 
 
+    <!--#begin html/m02-sevkiyat-listesi.html-->
     <!-- ========================================== -->
     <!-- MODÜL 2: SEVKİYAT LİSTESİ OLUŞTURMA (CrossDock) -->
     <!-- ========================================== -->
@@ -2148,7 +2276,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="min-w-0">
                         <div class="mod-kicker">Modül <b>02</b></div>
                         <h1 class="mod-title">Sevkiyat Listesi Oluşturma <span class="text-emerald-300 font-bold text-base">· CrossDock Kesilecekler</span></h1>
-                        <p class="mod-sub">CD Kesilecekler, Çıkış ve ZF Stok listelerini harmanlayıp şehir ve alıcı bazlı liste çıkarır.</p>
+                        <p class="mod-sub">ZF'nin kesilecekler listesini gümrükçünün çıkış listesi ve depodaki lokasyonlarla birleştirir; operasyon ekibine şehir şehir, müşteri müşteri hazırlık listesi verir.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions">
@@ -2214,7 +2342,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <button id="app2-printBtn" disabled onclick="toggleApp2CityPanel()" class="btn-soft disabled:opacity-50 disabled:cursor-not-allowed"><i data-lucide="printer" class="w-4 h-4"></i> İl İl Yazdır</button>
                     <button id="downloadExcelBtn" disabled class="btn-mod"><i data-lucide="download" class="w-4 h-4"></i> Excel İndir</button>
                     <button type="button" onclick="colwOpen('m2x')" class="btn-soft" style="padding:10px 12px" title="Sütun genişlikleri (Excel ve İl İl Yazdır)"><i data-lucide="columns-3" class="w-4 h-4"></i></button>
-                    <button id="app2-toSgBtn" disabled onclick="app2ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Listeyi doğrudan Sevk Güncel'in Hazır sayfasına ekler (Modül 06 ile ortak dosya)"><i data-lucide="list-plus" class="w-4 h-4"></i> Sevk Güncel'e ekle</button>
+                    <button id="app2-toSgBtn" disabled onclick="app2ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Listeyi doğrudan Sevk Güncel'in Hazır sayfasına ekler (Modül 05 ile ortak dosya)"><i data-lucide="list-plus" class="w-4 h-4"></i> Sevk Güncel'e ekle</button>
                 </div>
             </div>
 
@@ -2256,85 +2384,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             </div>
         </main>
     </div>
+    <!--#end html/m02-sevkiyat-listesi.html-->
 
 
-    <!-- ========================================== -->
-    <!-- MODÜL: SEVKİYAT LİSTE SADELEŞTİRME         -->
-    <!-- ========================================== -->
-    <div id="appSadeScreen" class="hidden min-h-screen bg-slate-100" style="--mod:#0d9488; --mod-soft:#f0fdfa; --mod-ring:#99f6e4;">
-        <header class="mod-header no-print">
-            <div class="mod-header-inner">
-                <div class="flex items-center gap-3 min-w-0">
-                    <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
-                    <div class="mod-icon"><i data-lucide="list-filter" class="w-6 h-6"></i></div>
-                    <div class="min-w-0">
-                        <div class="mod-kicker">Modül <b>03</b></div>
-                        <h1 class="mod-title">Sevkiyat Liste Sadeleştirme</h1>
-                        <p class="mod-sub">Seçili günün, "PLANDA" ve "BEKLEMEDE" satırlarından yalnızca Yükleme Yeri'nde "ANTREPO" geçenleri bırakır.</p>
-                    </div>
-                </div>
-                <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
-            </div>
-            <nav class="mod-stepper" data-stepper></nav>
-        </header>
-
-        <div class="max-w-7xl mx-auto px-4 md:px-6 py-6 space-y-5">
-            <div id="sade-dropZone" class="dz"
-                 ondragover="handleDragOver1(event, this)"
-                 ondragleave="handleDragLeave1(event, this)"
-                 ondrop="handleDropSade(event, this)"
-                 onclick="document.getElementById('sade-fileInput').click()">
-                <input type="file" id="sade-fileInput" accept=".xlsx, .xls" class="hidden" onchange="handleFileInputSade(event)">
-                <div class="dz-icon"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
-                <div class="min-w-0">
-                    <div class="dz-tag">Kaynak Dosya</div>
-                    <div class="dz-title" id="sade-fileName">ZF Alım-Sipariş-Takip Excel dosyasını sürükleyin veya tıklayıp seçin</div>
-                    <div class="dz-name" id="sade-fileInfo">SEVK TARİHİ ve YÜKLEME YERİ sütunları otomatik bulunur.</div>
-                </div>
-                <span class="dz-state">Bekleniyor</span>
-            </div>
-
-            <div class="howto">
-                <div class="howto-step"><b>1</b><div><strong>Takip listesini yükleyin</strong>ZF Alım-Sipariş-Takip Excel'i (~12.000 satır olabilir).</div></div>
-                <div class="howto-step"><b>2</b><div><strong>Günü kontrol edin</strong>Sevk Tarihi bugünle gelir; başka bir gün için değiştirin.</div></div>
-                <div class="howto-step"><b>3</b><div><strong>Modül 04'e aktarın</strong>Sade listeyi indirin ya da tek tıkla Plaka Eşleştirme'ye gönderin.</div></div>
-            </div>
-
-            <div id="sade-actionArea" class="hidden panel p-5">
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                    <div class="md:col-span-3">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">Sevk Tarihi (Bırakılacak Gün)</label>
-                        <input type="date" id="sade-dateInput" onchange="applySadeFilter()" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-500">
-                    </div>
-                    <div class="md:col-span-4 grid grid-cols-3 gap-2">
-                        <div class="kpi"><div class="kpi-label">Toplam</div><div id="sade-statTotal" class="kpi-value">0</div></div>
-                        <div class="kpi" title="Seçili gün + PLANDA + BEKLEMEDE"><div class="kpi-label">Gün+Plan+Bekl.</div><div id="sade-statDay" class="kpi-value" style="color:#0e7490">0</div></div>
-                        <div class="kpi" style="background:#f0fdfa;border-color:#99f6e4"><div class="kpi-label" style="color:#0f766e">Antrepo</div><div id="sade-statKept" class="kpi-value" style="color:#0f766e">0</div></div>
-                    </div>
-                    <div class="md:col-span-5 flex flex-col sm:flex-row gap-2">
-                        <button onclick="downloadSadeExcel()" class="btn-soft flex-1"><i data-lucide="download" class="w-4 h-4"></i> Sade Excel'i İndir</button>
-                        <button onclick="sendSadeToApp3()" class="btn-mod flex-1" title="İndirmeden, sade listeyi Modül 04'e 2. dosya olarak yükler">Modül 04'e Aktar <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
-                    </div>
-                </div>
-                <div id="sade-debugInfo" class="text-[11px] text-slate-400 mt-3 font-mono"></div>
-            </div>
-
-            <div id="sade-previewArea" class="hidden panel overflow-hidden">
-                <div class="table-toolbar">
-                    <h3 class="font-bold text-sm text-slate-800">Kalan Satırlar Önizleme</h3>
-                    <span id="sade-previewBadge" class="text-[12px] font-bold px-3 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">0 satır</span>
-                </div>
-                <div class="overflow-auto max-h-[560px] custom-scroll">
-                    <table class="data-table text-left">
-                        <thead id="sade-previewHead"></thead>
-                        <tbody id="sade-previewBody"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
+    <!--#begin html/m03-sadelestirme.html-->
+    <!-- 2.1.0: Sadeleştirme ekranı Modül 03 (Sadeleştirme ve Plaka Eşleştirme) içine taşındı, bkz. m04-plaka-eslestirme.html -->
+    <!--#end html/m03-sadelestirme.html-->
 
 
+    <!--#begin html/m04-plaka-eslestirme.html-->
     <!-- ========================================== -->
     <!-- MODÜL 3: SEVKİYAT PLAKA EŞLEŞTİRME         -->
     <!-- ========================================== -->
@@ -2345,9 +2403,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
                     <div class="mod-icon"><i data-lucide="car" class="w-6 h-6"></i></div>
                     <div class="min-w-0">
-                        <div class="mod-kicker">Modül <b>04</b></div>
-                        <h1 class="mod-title">Sevkiyat Plaka Eşleştirme</h1>
-                        <p class="mod-sub">Delivery ile İrsaliye Referans eşleşir; plaka I sütununa, taşıma irsaliye no N sütununa işlenir.</p>
+                        <div class="mod-kicker">Modül <b>03</b></div>
+                        <h1 class="mod-title">Sadeleştirme ve Plaka Eşleştirme</h1>
+                        <p class="mod-sub">Nakliye ekibinden gelen listeyi sadeleştirir (seçtiğiniz gün, "PLANDA" veya "BEKLEMEDE", Yükleme Yeri'nde "ANTREPO") ve aynı ekranda Sevk Güncel'deki sevk listesine araç plakalarını ve irsaliye numaralarını yazar.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions"><span data-license-slot class="inline-flex items-center gap-2 flex-wrap"></span></div>
@@ -2363,7 +2421,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="text-[15px] font-bold text-slate-900">İki Excel dosyasını birlikte buraya bırakın</div>
                     <div class="text-[13px] text-slate-500">Hangisinin hangisi olduğu dosya adından ve içeriğinden otomatik anlaşılır.</div>
                 </div>
-                <button type="button" class="dz-recent fs-only" style="margin-left:12px" onclick="event.stopPropagation(); getRecentAll(['app3-dropZone1','app3-dropZone2'])"><i data-lucide="folder-search" class="w-3.5 h-3.5"></i> İki dosyayı klasörden getir</button>
+                <button type="button" class="dz-recent fs-only" style="margin-left:12px" onclick="event.stopPropagation(); getRecentAll(['app3-dropZone1','sade-dropZone'])"><i data-lucide="folder-search" class="w-3.5 h-3.5"></i> İki dosyayı klasörden getir</button>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -2381,26 +2439,59 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <span class="dz-state" id="app3-file1Info">Bekleniyor</span>
                     <input type="file" id="app3-file1Input" accept=".xlsx, .xls" class="hidden" onchange="handleFileInput3_1(event)">
                 </div>
-                <div id="app3-dropZone2" class="dz"
+                <div id="sade-dropZone" class="dz"
                      ondragover="handleDragOver1(event, this)"
                      ondragleave="handleDragLeave1(event, this)"
-                     ondrop="handleDrop3_2(event, this)"
-                     onclick="document.getElementById('app3-file2Input').click()">
+                     ondrop="handleDropSade(event, this)"
+                     onclick="document.getElementById('sade-fileInput').click()">
                     <div class="dz-icon"><i data-lucide="database" class="w-5 h-5"></i></div>
                     <div class="min-w-0">
-                        <div class="dz-tag">2. Dosya · Plaka kaynağı</div>
-                        <div class="dz-title">ZF Alım-Sipariş-Takip Listesi</div>
-                        <div class="dz-name" id="app3-file2Name">Sürükleyin, seçin veya Modül 03'ten aktarın</div>
+                        <div class="dz-tag">2. Dosya · Nakliye listesi</div>
+                        <div class="dz-title" id="sade-fileName">ZF Alım-Sipariş-Takip Listesi</div>
+                        <div class="dz-name" id="sade-fileInfo">Olduğu gibi bırakın; sadeleştirme burada yapılır.</div>
                     </div>
-                    <span class="dz-state" id="app3-file2Info">Bekleniyor</span>
-                    <input type="file" id="app3-file2Input" accept=".xlsx, .xls" class="hidden" onchange="handleFileInput3_2(event)">
+                    <span class="dz-state">Bekleniyor</span>
+                    <input type="file" id="sade-fileInput" accept=".xlsx, .xls" class="hidden" onchange="handleFileInputSade(event)">
+                </div>
+            </div>
+
+            <div id="sade-actionArea" class="hidden panel p-4">
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 mb-1">Sadeleştirme</div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Sevk günü</label>
+                        <input type="date" id="sade-dateInput" onchange="applySadeFilter(); sadeFeedApp3Soon()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                    </div>
+                    <div class="flex gap-2">
+                        <div class="kpi"><div class="kpi-label">Listede</div><div id="sade-statTotal" class="kpi-value">0</div></div>
+                        <div class="kpi" title="Seçili gün + PLANDA + BEKLEMEDE"><div class="kpi-label">Gün+Plan+Bekl.</div><div id="sade-statDay" class="kpi-value" style="color:#0e7490">0</div></div>
+                        <div class="kpi" style="background:#f5f3ff;border-color:#ddd6fe"><div class="kpi-label" style="color:#6d28d9">Kalan (Antrepo)</div><div id="sade-statKept" class="kpi-value" style="color:#6d28d9">0</div></div>
+                    </div>
+                    <div class="flex gap-2 ml-auto">
+                        <button onclick="sadeTogglePreview()" class="btn-soft" id="sade-previewBtn"><i data-lucide="list" class="w-4 h-4"></i> Kalan satırları göster</button>
+                        <button onclick="downloadSadeExcel()" class="btn-soft" title="İsterseniz sadeleşmiş listeyi ayrıca Excel olarak alın"><i data-lucide="download" class="w-4 h-4"></i> Sade Excel</button>
+                    </div>
+                </div>
+                <div id="sade-debugInfo" class="text-[11px] text-slate-400 mt-2 font-mono"></div>
+            </div>
+
+            <div id="sade-previewArea" class="hidden panel overflow-hidden">
+                <div class="table-toolbar">
+                    <h3 class="font-bold text-sm text-slate-800">Sadeleşen liste (kalan satırlar)</h3>
+                    <span id="sade-previewBadge" class="text-[12px] font-bold px-3 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200">0 satır</span>
+                </div>
+                <div class="overflow-auto max-h-[420px] custom-scroll">
+                    <table class="data-table text-left">
+                        <thead id="sade-previewHead"></thead>
+                        <tbody id="sade-previewBody"></tbody>
+                    </table>
                 </div>
             </div>
 
             <div class="howto">
-                <div class="howto-step"><b>1</b><div><strong>Sevk Güncel dosyasını yükleyin</strong>Revize edilecek dosya; .xlsx olmalıdır.</div></div>
-                <div class="howto-step"><b>2</b><div><strong>Takip listesini ekleyin</strong>Modül 03'ün sade çıktısı da olur — oradan "Modül 04'e Aktar" ile gelebilir.</div></div>
-                <div class="howto-step"><b>3</b><div><strong>Durumları kontrol edin</strong>"Bulunamadı" olanlara plaka girip Modül 05'e aktarın veya Excel'i indirin.</div></div>
+                <div class="howto-step"><b>1</b><div><strong>Sevk Güncel dosyasını yükleyin</strong>Plakaların yazılacağı dosya; .xlsx olmalıdır.</div></div>
+                <div class="howto-step"><b>2</b><div><strong>Nakliye listesini ekleyin</strong>ZF Alım-Sipariş-Takip listesini olduğu gibi bırakın; seçtiğiniz güne göre burada sadeleşir.</div></div>
+                <div class="howto-step"><b>3</b><div><strong>Durumları kontrol edin</strong>"Bulunamadı" olanlara plaka girip Modül 04'e aktarın, Sevk Güncel'e işleyin veya Excel'i indirin.</div></div>
             </div>
 
             <div id="app3-actionArea" class="hidden panel p-5">
@@ -2415,8 +2506,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div class="flex flex-wrap gap-2.5">
                         <button onclick="resetApp3Filters()" class="btn-soft"><i data-lucide="filter-x" class="w-4 h-4"></i> Filtreleri Sıfırla</button>
                         <button onclick="downloadApp3Excel()" class="btn-soft"><i data-lucide="download" class="w-4 h-4"></i> Revize Excel'i İndir</button>
-                        <button onclick="app3ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Plaka ve taşıma irsaliye no'yu doğrudan ortak Sevk Güncel'e (Modül 06) işler"><i data-lucide="save" class="w-4 h-4"></i> Sevk Güncel'e işle</button>
-                        <button onclick="sendApp3ToApp4()" class="btn-mod" title="İndirmeden, revize dosyayı Modül 05'e kaynak Excel olarak yükler">Modül 05'e Aktar <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                        <button onclick="app3ToSevkGuncel()" class="btn-mod" style="--mod:#0891b2" title="Plaka ve taşıma irsaliye no'yu doğrudan ortak Sevk Güncel'e (Modül 05) işler"><i data-lucide="save" class="w-4 h-4"></i> Sevk Güncel'e işle</button>
+                        <button onclick="sendApp3ToApp4()" class="btn-mod" title="İndirmeden, revize dosyayı Modül 04'e kaynak Excel olarak yükler">Modül 04'e Aktar <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                     </div>
                 </div>
             </div>
@@ -2454,6 +2545,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             </div>
         </div>
     </div>
+    <!--#end html/m04-plaka-eslestirme.html-->
+    <!--#begin html/m05-evrak-etiket.html-->
 
     <!-- ========================================== -->
     <!-- MODÜL 4: SEVKİYAT EVRAK & ETİKET MERKEZİ   -->
@@ -2465,9 +2558,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <button onclick="switchApp('homeScreen')" class="mod-home-btn" title="Ana Menüye Dön"><i data-lucide="home" class="w-5 h-5"></i></button>
                     <div class="mod-icon"><i data-lucide="printer" class="w-6 h-6"></i></div>
                     <div class="min-w-0">
-                        <div class="mod-kicker">Modül <b>05</b></div>
+                        <div class="mod-kicker">Modül <b>04</b></div>
                         <h1 class="mod-title">Sevkiyat Evrak &amp; Etiket Merkezi</h1>
-                        <p class="mod-sub">Koli etiketi, plaka bazlı A4 yükleme listesi ve KAP damgalı taşıma irsaliyesi PDF'leri tek ekranda.</p>
+                        <p class="mod-sub">Koli etiketleri, araç başına A4 yükleme listesi ve irsaliyeler tek ekranda; yazdırmaya hazır.</p>
                     </div>
                 </div>
                 <div class="mod-header-actions">
@@ -2503,7 +2596,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             <div class="dz-icon"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i></div>
                             <div class="min-w-0 flex-1">
                                 <div class="dz-tag">Kaynak Excel (Revize Sevk Güncel)</div>
-                                <div class="dz-name truncate" style="margin-top:1px" id="app4-fileName">Sürükleyin, seçin veya Modül 04'ten aktarın</div>
+                                <div class="dz-name truncate" style="margin-top:1px" id="app4-fileName">Sürükleyin, seçin veya Modül 03'ten aktarın</div>
                             </div>
                             <span class="dz-state">Bekleniyor</span>
                             <input type="file" id="app4-fileInput" accept=".xlsx, .xls" class="hidden" onchange="handleFileInput4(event)">
@@ -2747,19 +2840,156 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
     <!-- MODÜL 4 İRSALİYE PDF YAZDIRMA ALANI -->
     <div id="pdf-print-area"></div>
+    <!--#end html/m05-evrak-etiket.html-->
 
     <!-- ========================================== -->
     <!-- ORTAK ARAYÜZ ÇEKİRDEĞİ                     -->
     <!-- (bildirim, onay, meşgul, adım çubuğu, aktarım) -->
     <!-- ========================================== -->
     <script>
+        /*#begin js/cekirdek/hata-gunlugu.js*/
+        // ==========================================
+        // SÜRÜM + HATA GÜNLÜĞÜ
+        // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
+        // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
+        // ==========================================
+        const APP_VERSION = '2.1.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_BUILD_DATE = '2026-12-09';
+        const ERR_KEY = 'zfOptiDockHatalar';
+        const ERR_MAX = 60;
+        let errToastAt = 0;
+
+        function errList() {
+            try { const a = JSON.parse(localStorage.getItem(ERR_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+            catch (e) { return []; }
+        }
+        // where: kısa yer adı ("klasör izni", "m01 dosya okuma"…). Kullanıcıya bir şey göstermez.
+        function logError(where, err) {
+            const msg = err && err.message ? err.message : String(err ?? 'bilinmeyen hata');
+            const entry = {
+                t: new Date().toISOString(),
+                where: String(where || ''),
+                msg: msg.slice(0, 500),
+                stack: String((err && err.stack) || '').split('\n').slice(0, 6).join('\n').slice(0, 1500),
+                screen: (() => { try { return currentScreenId(); } catch (e) { return ''; } })()
+            };
+            try { console.warn('[OptiDock]', entry.where, err); } catch (e) { /* konsol yoksa sessiz */ }
+            try {
+                const a = errList(); a.push(entry);
+                while (a.length > ERR_MAX) a.shift();
+                localStorage.setItem(ERR_KEY, JSON.stringify(a));
+            } catch (e) { /* günlük yazılamıyorsa (depolama dolu) yapacak bir şey yok */ }
+            renderErrCount();
+        }
+        function clearErrors() {
+            try { localStorage.removeItem(ERR_KEY); } catch (e) { /* yok sayılır */ }
+            renderErrCount(); renderAboutLog();
+        }
+        function errReportText() {
+            const a = errList();
+            const head = [
+                `ZF OptiDock ${APP_VERSION} (${APP_BUILD_DATE}) — hata raporu`,
+                `Oluşturma: ${new Date().toLocaleString('tr-TR')}`,
+                `Tarayıcı: ${navigator.userAgent}`,
+                `Kayıt sayısı: ${a.length}`,
+                ''
+            ];
+            const body = a.map((x, i) => `#${i + 1}  ${new Date(x.t).toLocaleString('tr-TR')}  [${x.where}]  ekran: ${x.screen || '-'}\n${x.msg}${x.stack ? '\n' + x.stack : ''}\n`);
+            return head.concat(body).join('\n');
+        }
+        async function copyErrReport() {
+            const txt = errReportText();
+            try { await navigator.clipboard.writeText(txt); notify('Hata raporu panoya kopyalandı.', 'success'); }
+            catch (e) { downloadErrReport(); }
+        }
+        function downloadErrReport() {
+            const d = new Date(), p = n => String(n).padStart(2, '0');
+            saveAs(new Blob([errReportText()], { type: 'text/plain;charset=utf-8' }), `OptiDock hata raporu ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.txt`);
+        }
+        function renderErrCount() {
+            const n = errList().length;
+            document.querySelectorAll('[data-err-count]').forEach(el => { el.textContent = n; el.classList.toggle('hidden', n === 0); });
+        }
+
+        // Yakalanmamış hatalar: kaydet + 10 sn'de en fazla bir bildirim
+        function unexpectedErrorToast() {
+            const now = Date.now();
+            if (now - errToastAt < 10000) return;
+            errToastAt = now;
+            if (typeof notify === 'function') notify('Beklenmeyen bir hata oluştu. İşlem yarım kalmış olabilir.', 'error', 'Hata', { label: 'Ayrıntı', fn: () => openAbout(true) });
+        }
+        window.addEventListener('error', e => {
+            if (!e.error && !e.message) return; // görsel/yazı tipi yükleme hataları
+            logError('beklenmeyen hata', e.error || e.message);
+            unexpectedErrorToast();
+        });
+        window.addEventListener('unhandledrejection', e => {
+            logError('beklenmeyen hata (async)', e.reason);
+            unexpectedErrorToast();
+        });
+
+        // ---------- Hakkında penceresi ----------
+        function openAbout(showLog) {
+            const m = document.getElementById('aboutModal'); if (!m) return;
+            document.getElementById('about-version').textContent = APP_VERSION;
+            document.getElementById('about-build').textContent = new Date(APP_BUILD_DATE + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', year: 'numeric' });
+            renderAboutLog();
+            m.classList.remove('hidden');
+            try { lucide.createIcons(); } catch (e) { /* ikon yoksa da çalışır */ }
+            if (showLog) setTimeout(() => document.getElementById('about-log').scrollIntoView({ block: 'start' }), 30);
+        }
+        function closeAbout() { const m = document.getElementById('aboutModal'); if (m) m.classList.add('hidden'); }
+        function renderAboutLog() {
+            const box = document.getElementById('about-logList'); if (!box) return;
+            const a = errList().slice().reverse();
+            document.getElementById('about-logEmpty').classList.toggle('hidden', a.length > 0);
+            document.getElementById('about-logActions').classList.toggle('hidden', a.length === 0);
+            box.innerHTML = a.map(x => `<li class="about-log-item"><div class="flex flex-wrap items-baseline gap-x-2"><span class="font-bold text-slate-800">${escapeHtml(x.where)}</span><span class="text-[11px] text-slate-400">${escapeHtml(new Date(x.t).toLocaleString('tr-TR'))}${x.screen ? ' · ' + escapeHtml(x.screen) : ''}</span></div><div class="text-slate-600 break-words">${escapeHtml(x.msg)}</div></li>`).join('');
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('[data-app-version]').forEach(el => { el.textContent = APP_VERSION; });
+            renderErrCount();
+        });
+        /*#end js/cekirdek/hata-gunlugu.js*/
+        /*#begin js/cekirdek/klavye.js*/
+        // ==========================================
+        // ESC: yalnızca en üstteki açık pencereyi kapatır
+        // (Seçim ve onay pencereleri kendi Esc'lerini önce yakalar, buraya düşmez.)
+        // Yeni bir açılır pencere eklenince buraya bir satır eklenir.
+        // ==========================================
+        const ESC_LAYERS = [
+            { id: 'colw-panel',      close: () => colwClose() },
+            { id: 'stats-custPanel', close: el => el.classList.add('hidden') },
+            { id: 'm6-blockPanel',   close: el => el.classList.add('hidden') },
+            { id: 'aboutModal',      close: () => closeAbout() },
+            { id: 'guideModal',      close: () => closeUserGuide() },
+            { id: 'alertPanel',      close: () => alertClose() },
+            { id: 'cmdPanel',        close: () => cmdClose() }
+        ];
+        // Ctrl+K (Mac: Cmd+K): komut çubuğu
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); cmdOpen(); }
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape' || e.defaultPrevented) return;
+            const open = ESC_LAYERS
+                .map(l => ({ l, el: document.getElementById(l.id) }))
+                .filter(x => x.el && !x.el.classList.contains('hidden'));
+            if (!open.length) return;
+            const z = el => parseInt(getComputedStyle(el).zIndex, 10) || 0;
+            // En yüksek z-index; eşitse sayfada sonra gelen üsttedir
+            open.sort((a, b) => (z(b.el) - z(a.el)) || (a.el.compareDocumentPosition(b.el) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1));
+            e.preventDefault();
+            open[0].l.close(open[0].el);
+        });
+        /*#end js/cekirdek/klavye.js*/
+        /*#begin js/cekirdek/arayuz.js*/
         const MODULES = [
             { id: 'app1Screen',    no: '01', label: 'AN Eşleştirme',    color: '#2563eb' },
             { id: 'app2Screen',    no: '02', label: 'Sevkiyat Listesi', color: '#059669' },
-            { id: 'appSadeScreen', no: '03', label: 'Sadeleştirme',     color: '#0d9488' },
-            { id: 'app3Screen',    no: '04', label: 'Plaka Eşleştirme', color: '#7c3aed' },
-            { id: 'app4Screen',    no: '05', label: 'Evrak & Etiket',   color: '#ea580c' },
-            { id: 'app6Screen',    no: '06', label: 'Sevk Takip',       color: '#0891b2' }
+            { id: 'app3Screen',    no: '03', label: 'Sadeleştir + Plaka', color: '#7c3aed' },
+            { id: 'app4Screen',    no: '04', label: 'Evrak & Etiket',   color: '#ea580c' },
+            { id: 'app6Screen',    no: '05', label: 'Sevk Takip',       color: '#0891b2' }
         ];
         const ALL_SCREENS = ['homeScreen', ...MODULES.map(m => m.id), 'statsScreen'];
 
@@ -2882,7 +3112,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try {
                 const d = JSON.parse(localStorage.getItem(DONE_KEY) || 'null');
                 if (d && d.day === localDayKey() && Array.isArray(d.ids)) return { ids: d.ids, times: d.times || {} };
-            } catch (e) {}
+            } catch (e) { logError('bugün işaretleri okunamadı', e); }
             return { ids: [], times: {} };
         }
         function getDoneSet() { return new Set(getDoneData().ids); }
@@ -2891,8 +3121,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!MODULES.some(m => m.id === screenId)) return;
             const d = getDoneData(); const s = new Set(d.ids); s.add(screenId);
             const now = new Date(); d.times[screenId] = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-            try { localStorage.setItem(DONE_KEY, JSON.stringify({ day: localDayKey(), ids: Array.from(s), times: d.times })); } catch (e) {}
-            renderSteppers(); renderHomeDone();
+            try { localStorage.setItem(DONE_KEY, JSON.stringify({ day: localDayKey(), ids: Array.from(s), times: d.times })); } catch (e) { logError('bugün işaretleri kaydedilemedi', e); }
+            renderSteppers(); renderHomeDone(); renderSide();
         }
         function currentScreenId() {
             return ALL_SCREENS.find(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); }) || 'homeScreen';
@@ -2935,14 +3165,36 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // ---------- Ekran değişince ----------
+        // Yan menü: 1100px ve üstü ekranlarda açık; dar ekranda eski üst çubuk ve adım çubuğu kullanılır
+        const SIDE_MQ = window.matchMedia('(min-width: 1100px)');
+        const sideOn = () => SIDE_MQ.matches;
+        function renderSide(cur) {
+            const nav = document.getElementById('side-mods'); if (!nav) return;
+            cur = cur || currentScreenId();
+            const done = getDoneSet();
+            nav.innerHTML = MODULES.map(m => {
+                const t = done.has(m.id) ? getDoneTime(m.id) : '';
+                return `<button type="button" class="side-item${m.id === cur ? ' is-current' : ''}${done.has(m.id) ? ' is-done' : ''}" style="--c:${m.color}" onclick="switchApp('${m.id}')" title="Modül ${m.no} — ${m.label}${t ? ` (bugün ${t})` : ''}"><span class="no">${done.has(m.id) ? '✓' : m.no}</span>${m.label}${t ? `<span class="tm">${t}</span>` : ''}</button>`;
+            }).join('');
+            document.querySelectorAll('#appSide [data-side]').forEach(b => b.classList.toggle('is-current', b.dataset.side === cur));
+        }
+        function sideInit() {
+            document.body.classList.add('side-on');
+            const logos = document.querySelector('#homeScreen header [aria-label="TLS ve ZF"]');
+            const box = document.getElementById('side-logos');
+            if (logos && box && !box.children.length) logos.querySelectorAll('img, span').forEach(n => box.appendChild(n.cloneNode(true)));
+            const d = document.getElementById('side-date');
+            if (d) d.textContent = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'long', weekday: 'long' });
+            SIDE_MQ.addEventListener('change', () => onScreenChanged(currentScreenId()));
+        }
         function onScreenChanged(screenId) {
             const screen = document.getElementById(screenId);
-            const slot = screen && screen.querySelector('[data-license-slot]');
+            const slot = sideOn() ? document.getElementById('side-slot') : (screen && screen.querySelector('[data-license-slot]'));
             const badge = document.getElementById('licenseBadge');
             if (slot && badge && badge.parentElement !== slot) slot.appendChild(badge);
             const fpill = document.getElementById('folderPill');
             if (slot && fpill && fpill.nextElementSibling !== badge) slot.insertBefore(fpill, badge);
-            renderSteppers();
+            renderSteppers(); renderSide(screenId);
             if (screenId === 'homeScreen') renderHomeDone();
             if (screenId === 'statsScreen' && typeof stOpen === 'function') stOpen();
             window.scrollTo(0, 0);
@@ -2952,6 +3204,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function makeXlsxFile(buffer, fileName) {
             return new File([buffer], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
         }
+        /*#end js/cekirdek/arayuz.js*/
     </script>
 
     <!-- ========================================== -->
@@ -2959,16 +3212,20 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
     <!-- Çıktılar buraya kaydedilir; "Son dosyayı getir" buradan okur -->
     <!-- ========================================== -->
     <script>
+        /*#begin js/cekirdek/klasor.js*/
         const WORK_FOLDER_NAME = 'ZF Dosyaları';
         // Her modülün alt klasörü (çıktılar buraya kaydedilir, "Son dosya" önce buraya bakar)
         const MODULE_DIRS = {
             app1Screen: '01 - AN Eşleştirme',
             app2Screen: '02 - Sevkiyat Listesi',
-            appSadeScreen: '03 - Sadeleştirme',
-            app3Screen: '04 - Plaka Eşleştirme',
-            app4Screen: '05 - Evrak ve Etiket',
-            app6Screen: '06 - Sevk Takip'
+            app3Screen: '03 - Sadeleştirme ve Plaka',
+            app4Screen: '04 - Evrak ve Etiket',
+            app6Screen: '05 - Sevk Takip'
         };
+        // 2.1.0 öncesi klasör adları: varsa onlar kullanılmaya devam eder (Sevk Güncel vb. yerinde kalır)
+        const MODULE_DIRS_OLD = { app3Screen: '04 - Plaka Eşleştirme', app4Screen: '05 - Evrak ve Etiket', app6Screen: '06 - Sevk Takip' };
+        const MODULE_DIR_USED = {};
+        const moduleDirName = id => MODULE_DIR_USED[id] || MODULE_DIRS[id];
         const PDF_SUBDIR = 'İrsaliye PDF';
         const FS = { supported: typeof window.showDirectoryPicker === 'function', dir: null, granted: false };
         if (!FS.supported) document.documentElement.classList.add('fs-off');
@@ -2988,7 +3245,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
         async function fsDbSet(k, v) {
             try { const db = await fsDb(); await new Promise(res => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.oncomplete = res; t.onerror = res; }); }
-            catch (e) {}
+            catch (e) { logError('çalışma klasörü hatırlanamadı', e); }
         }
 
         // ---- İzin: tarayıcı her açılışta bir kez sorar ----
@@ -2996,7 +3253,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!FS.dir) return false;
             if (!FS.dir.queryPermission) { FS.granted = true; return true; }
             let p = await FS.dir.queryPermission({ mode: 'readwrite' });
-            if (p !== 'granted' && ask) { try { p = await FS.dir.requestPermission({ mode: 'readwrite' }); } catch (e) {} }
+            if (p !== 'granted' && ask) { try { p = await FS.dir.requestPermission({ mode: 'readwrite' }); } catch (e) { logError('klasör izni istenemedi', e); } }
             FS.granted = p === 'granted';
             renderFolderUi();
             return FS.granted;
@@ -3008,16 +3265,23 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             let dir;
             try { dir = await window.showDirectoryPicker({ id: 'zf-dosyalari', mode: 'readwrite', startIn: 'desktop' }); }
             catch (e) { return false; } // kullanıcı vazgeçti
-            // Masaüstü (veya başka bir üst klasör) seçildiyse içindeki "ZF Dosyaları" kullanılır / oluşturulur
+            // Seçilen ana klasör kullanılır; modül klasörleri içine oluşturulur, "Son dosya" tüm alt klasörlerde arar.
+            // İçinde "ZF Dosyaları" varsa o kullanılır. Masaüstü / Belgeler / İndirilenler gibi genel bir klasör seçildiyse
+            // ortalık dağılmasın diye içine "ZF Dosyaları" oluşturulur.
+            const generic = /^(desktop|masaustu|documents|belgeler|downloads|indirilenler|onedrive|users|kullanicilar|[a-z]:?)$/;
             if (normFileName(dir.name) !== normFileName(WORK_FOLDER_NAME)) {
-                try { dir = await dir.getDirectoryHandle(WORK_FOLDER_NAME, { create: true }); }
-                catch (e) { notify('"' + WORK_FOLDER_NAME + '" klasörü oluşturulamadı: ' + (e.message || e), 'error'); return false; }
+                const inner = await subDir(dir, WORK_FOLDER_NAME, false);
+                if (inner) dir = inner;
+                else if (generic.test(normFileName(dir.name))) {
+                    try { dir = await dir.getDirectoryHandle(WORK_FOLDER_NAME, { create: true }); }
+                    catch (e) { notify('"' + WORK_FOLDER_NAME + '" klasörü oluşturulamadı: ' + (e.message || e), 'error'); return false; }
+                }
             }
             FS.dir = dir; FS.granted = true;
             await fsDbSet('work', dir);
             await ensureModuleDirs();
             renderFolderUi();
-            notify(`Çalışma klasörü: ${dir.name}\nÇıktılar buraya kaydedilecek, "Son dosya" buradan okuyacak.`, 'success', 'Klasör ayarlandı');
+            notify(`Ana klasör: ${dir.name}\nModül klasörleri içinde hazırlandı. Çıktılar ilgili modül klasörüne kaydedilir; "Son dosya" bu klasörün tüm alt klasörlerinde arar.`, 'success', 'Klasör ayarlandı');
             return true;
         }
         // Klasör hazır mı? Değilse (kullanıcı tıklamasıyla) seçtirir / izin ister
@@ -3050,7 +3314,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!parent || !name) return null;
             try { return await parent.getDirectoryHandle(name, { create: !!create }); } catch (e) { return null; }
         }
-        async function moduleDir(screenId, create) { return subDir(FS.dir, MODULE_DIRS[screenId], create); }
+        async function moduleDir(screenId, create) {
+            const old = MODULE_DIRS_OLD[screenId];
+            let d = await subDir(FS.dir, MODULE_DIRS[screenId], false);
+            if (d) { MODULE_DIR_USED[screenId] = MODULE_DIRS[screenId]; return d; }
+            if (old) { d = await subDir(FS.dir, old, false); if (d) { MODULE_DIR_USED[screenId] = old; return d; } }
+            d = await subDir(FS.dir, MODULE_DIRS[screenId], create);
+            if (d) MODULE_DIR_USED[screenId] = MODULE_DIRS[screenId];
+            return d;
+        }
         // Tüm modül klasörlerini (eksikse) oluşturur
         async function ensureModuleDirs() {
             for (const id in MODULE_DIRS) await moduleDir(id, true);
@@ -3111,33 +3383,45 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             'drop-1':         { dirs: ['app2Screen'], label: 'CD Kesilecekler',       re: new RegExp(`kesilecek|${B('cd')}`),     not: /^\d{1,2}\.\d{1,2}\.?\s*cd kes/, load: async f => { await processFileBySlot(1, f); checkReadyApp2(); } },
             'drop-2':         { dirs: ['app2Screen'], label: 'Çıkış (S2)',            re: new RegExp(`cikis|${B('s2')}`), load: async f => { await processFileBySlot(2, f); checkReadyApp2(); } },
             'drop-3':         { dirs: ['app2Screen'], label: 'ZF Stok (S1)',          re: new RegExp(`stok|${B('s1')}`),  load: async f => { await processFileBySlot(3, f); checkReadyApp2(); } },
-            'sade-dropZone':  { dirs: ['appSadeScreen'], label: 'Sipariş-Takip listesi', re: /takip|siparis/, not: /sade/, load: f => processSadeFile(f) },
+            'sade-dropZone':  { dirs: ['app3Screen'], label: 'Nakliye listesi (Sipariş-Takip)', re: /takip|siparis/, not: /sade/, load: f => processSadeFile(f) },
             'app3-dropZone1': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel',           re: /guncel/, not: /revize/, load: f => processFile3_1(f) },
-            'app3-dropZone2': { dirs: ['appSadeScreen', 'app3Screen'], label: 'Takip / Sade liste',    re: /takip|siparis|sade/, prefer: /sade/, load: f => processFile3_2(f) },
             'app6-dropZone':  { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => m6LoadFile(f) },
             'stats-dropZone': { dirs: ['app6Screen', 'app3Screen'], label: 'Sevk Güncel', re: /guncel/, load: f => stLoadFile(f) },
             'app4-dropZone':  { dirs: ['app6Screen', 'app3Screen', 'app4Screen'], label: 'Revize Sevk Güncel',    re: /revize|guncel/, prefer: /^$/, load: f => processFile4(f) }
         };
         const LAST_KEY = 'zfOptiDockLast:';
-        function rememberSlotFile(slotId, name) { try { localStorage.setItem(LAST_KEY + slotId, name); } catch (e) {} }
+        function rememberSlotFile(slotId, name) { try { localStorage.setItem(LAST_KEY + slotId, name); } catch (e) { logError('son dosya adı kaydedilemedi', e); } }
         function lastSlotFile(slotId) { try { return localStorage.getItem(LAST_KEY + slotId) || ''; } catch (e) { return ''; } }
 
         async function listFolderFiles(dir, extRe) {
             const out = [];
             for await (const [name, h] of dir.entries()) {
                 if (h.kind !== 'file' || name.startsWith('~$') || name.startsWith('.') || !extRe.test(name)) continue;
-                try { out.push(await h.getFile()); } catch (e) {}
+                try { out.push(await h.getFile()); } catch (e) { logError('klasördeki dosya okunamadı', e); }
+            }
+            return out;
+        }
+        // Ana klasör ve TÜM alt klasörleri (en fazla 4 seviye) tarar: dosya nereye konduysa bulunur
+        async function listFolderFilesDeep(dir, extRe, depth = 4, path = '') {
+            const out = [];
+            if (!dir) return out;
+            for await (const [name, h] of dir.entries()) {
+                if (name.startsWith('~$') || name.startsWith('.')) continue;
+                if (h.kind === 'directory') {
+                    if (depth > 0 && !/^(yedek|backup|node_modules)$/i.test(name) && out.length < 5000) out.push(...await listFolderFilesDeep(h, extRe, depth - 1, path + name + '/'));
+                    continue;
+                }
+                if (!extRe.test(name)) continue;
+                try { out.push({ f: await h.getFile(), path: path + name }); } catch (e) { logError('klasördeki dosya okunamadı', e); }
             }
             return out;
         }
         async function findRecentForSlot(slotId) {
             const def = SLOT_DEFS[slotId];
-            // İlgili modül klasör(ler)i + ana klasör
-            const files = [];
-            for (const sid of (def.dirs || [])) { const d = await moduleDir(sid, false); if (d) files.push(...await listFolderFiles(d, /\.(xlsx|xls|csv)$/i)); }
-            files.push(...await listFolderFiles(FS.dir, /\.(xlsx|xls|csv)$/i));
+            // Ana klasörün tamamı (alt klasörler dahil); seçim kuralı eskisi gibi: son kullanılan > tercih > en yeni
+            const all = await listFolderFilesDeep(FS.dir, /\.(xlsx|xls|csv)$/i);
             const lastStem = fileStem(lastSlotFile(slotId));
-            const scored = files.map(f => {
+            const scored = all.map(({ f }) => {
                 const n = normFileName(f.name), st = fileStem(f.name);
                 const sameAsLast = !!lastStem && st === lastStem;
                 const fits = def.re.test(n) && !(def.not && def.not.test(n));
@@ -3174,7 +3458,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (missing.length) notify(`Klasörde bulunamayan: ${missing.join(', ')}`, 'warning');
         }
 
-        // Modül 05: klasördeki (ve bir alt seviyedeki) son 7 günün irsaliye PDF'leri; PDF yoksa en yeni ZIP
+        // Modül 04: klasördeki (ve bir alt seviyedeki) son 7 günün irsaliye PDF'leri; PDF yoksa en yeni ZIP
         async function getRecentPdfs() {
             if (!(await ensureWorkFolder())) return;
             try {
@@ -3225,14 +3509,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             }
             renderFolderUi();
         })();
+        /*#end js/cekirdek/klasor.js*/
     </script>
 
     <!-- ========================================== -->
     <!-- JAVASCRIPT & UYGULAMA MANTIĞI              -->
     <!-- ========================================== -->
     <script>
+        /*#begin js/cekirdek/baslangic.js*/
         // İkon kütüphanesi yüklenemezse lisans kontrolü dahil kodun geri kalanı durmasın
-        try { lucide.createIcons(); } catch (e) {}
+        try { lucide.createIcons(); } catch (e) { logError('ikonlar çizilemedi', e); }
         if (window.pdfjsLib) {
             // İnternetsiz sürümde worker dosyanın içine gömülüdür (build.py ekler); yoksa CDN'den yüklenir
             const embeddedWorker = document.getElementById('pdfjs-worker-src');
@@ -3268,6 +3554,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return Array.from(new Set(results));
         }
 
+        /*#end js/cekirdek/baslangic.js*/
+        /*#begin js/cekirdek/lisans.js*/
         const LICENSE_QUOTA = 200;
         const LICENSE_SALT = 'OptiDock';
         const LICENSE_HASH = 'cf2f29321bae3593f299acbe4e7dc3a205072e008a53254eb00fbe798b3e39d7';
@@ -3356,12 +3644,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             setRemainingUses(remaining);
             if (remaining <= 0) showLicenseLock(`Devam etmek için şifreyi girin. (${LICENSE_QUOTA} kullanım hakkı tanımlanacaktır)`);
         })();
+        /*#end js/cekirdek/lisans.js*/
+        /*#begin js/cekirdek/ortak.js*/
 
         function switchApp(targetId) {
             ALL_SCREENS.forEach(id => { document.getElementById(id).classList.add('hidden'); });
             document.getElementById(targetId).classList.remove('hidden');
             onScreenChanged(targetId);
         }
+        sideInit();
         onScreenChanged('homeScreen');
 
         function normalizeHeaderName(str) {
@@ -3383,8 +3674,17 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (typeof val === 'number') return val;
             let s = String(val ?? '').trim();
             if (!s) return 0;
-            if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
-            else if (s.includes(',')) s = s.replace(',', '.');
+            const lc = s.lastIndexOf(','), ld = s.lastIndexOf('.');
+            if (lc >= 0 && ld >= 0) {
+                // İkisi de var: sonda olan ondalık ayırıcıdır (1.234,56 → TR · 1,234.56 → US)
+                s = lc > ld ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+            } else if (lc >= 0) {
+                // Yalnız virgül: birden çoksa binlik (1,234,567), tekse ondalık (12,5)
+                s = s.indexOf(',') !== lc ? s.replace(/,/g, '') : s.replace(',', '.');
+            } else if (ld >= 0 && s.indexOf('.') !== ld) {
+                // Birden çok nokta: binlik (1.234.567). Tek nokta eskisi gibi ondalık sayılır.
+                s = s.replace(/\./g, '');
+            }
             const n = parseFloat(s.replace(/[^\d.-]/g, ''));
             return isNaN(n) ? 0 : n;
         }
@@ -3409,7 +3709,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const area = document.getElementById(areaId);
                 if (area) area.innerHTML = '';
                 window.removeEventListener('afterprint', cleanup);
-                if (onDone) { try { onDone(); } catch (e) {} }
+                if (onDone) { try { onDone(); } catch (e) { logError('yazdırma sonrası işlem', e); } }
             };
             window.addEventListener('afterprint', cleanup);
             // Tarayıcının yeni DOM'u çizmesine izin ver, sonra yazdır
@@ -3423,7 +3723,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const DUPLEX_KEY = 'zfOptiDockDuplex';
         function getDuplex() { try { return localStorage.getItem(DUPLEX_KEY) === '1'; } catch (e) { return false; } }
         function setDuplex(on) {
-            try { localStorage.setItem(DUPLEX_KEY, on ? '1' : '0'); } catch (e) {}
+            try { localStorage.setItem(DUPLEX_KEY, on ? '1' : '0'); } catch (e) { logError('arkalı önlü ayarı kaydedilemedi', e); }
             document.querySelectorAll('.dx-toggle').forEach(c => { c.checked = !!on; });
         }
         function dxSyncToggles() { const on = getDuplex(); document.querySelectorAll('.dx-toggle').forEach(c => { c.checked = on; }); }
@@ -3529,11 +3829,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                    sample: () => colwM1Sample() },
             m2p: { group: 'Modül 02', title: 'İl İl Yazdır (A–H)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true, sample: () => colwM2Sample().slice(0, 8) },
             m2x: { group: 'Modül 02', title: 'CD Kesilecekler Excel', cols: [...M2_PRINT_COLS, '(boş)', '(boş)', '(boş)', 'IM', 'IM TARİHİ'], def: [28, 14, 15, 16, 15, 48, 16, 18, 10, 10, 10, 20, 15], sample: () => colwM2Sample() },
-            m5p: { group: 'Modül 05', title: 'Plaka bazlı A4 liste (Yazdır)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true,
-                   head: () => { try { const h = app4RawSheetMatrix && app4RawSheetMatrix[app4HeaderRowIndex]; if (h) return [...Array(8)].map((_, c) => String(h[c] ?? '').trim() || M2_PRINT_COLS[c]); } catch (e) {} return null; },
-                   sample: () => { try { const it = app4RowItems && app4RowItems.find(i => /^\d{6,}$/.test(String((app4RawSheetMatrix[i.originalRowIndex] || [])[2] ?? '').trim())); const r = it && app4RawSheetMatrix[it.originalRowIndex]; if (r) return [...Array(8)].map((_, c) => String(r[c] ?? '')); } catch (e) {} return null; } },
-            m6:  { group: 'Modül 06', title: 'Kart Excel (plaka / müşteri listesi)', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Araç / Plaka', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 16, 24, 12, 22] },
-            m6s: { group: 'Modül 06', title: 'Sevk edilenler arama Excel', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Plaka', 'Sevk Tarihi', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 12, 16, 24, 12, 22] },
+            m5p: { group: 'Modül 04', title: 'Plaka bazlı A4 liste (Yazdır)', cols: M2_PRINT_COLS, def: [22, 11, 13, 10, 13, 38, 13, 13], auto: true,
+                   head: () => { try { const h = app4RawSheetMatrix && app4RawSheetMatrix[app4HeaderRowIndex]; if (h) return [...Array(8)].map((_, c) => String(h[c] ?? '').trim() || M2_PRINT_COLS[c]); } catch (e) { /* beklenen: örnek başlık yoksa varsayılan kullanılır */ } return null; },
+                   sample: () => { try { const it = app4RowItems && app4RowItems.find(i => /^\d{6,}$/.test(String((app4RawSheetMatrix[i.originalRowIndex] || [])[2] ?? '').trim())); const r = it && app4RawSheetMatrix[it.originalRowIndex]; if (r) return [...Array(8)].map((_, c) => String(r[c] ?? '')); } catch (e) { /* beklenen: örnek satır yoksa varsayılan kullanılır */ } return null; } },
+            m6:  { group: 'Modül 05', title: 'Kart Excel (plaka / müşteri listesi)', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Araç / Plaka', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 16, 24, 12, 22] },
+            m6s: { group: 'Modül 05', title: 'Sevk edilenler arama Excel', cols: ['AN', 'LOK', 'Delivery', '# packages', 'Ship-To', 'Ship to Name', 'City', 'Gross Weight', 'Plaka', 'Sevk Tarihi', 'Liste', 'IM', 'IM Tarihi', 'Taşıma İrsaliye'], def: [22, 11, 13, 11, 13, 38, 13, 13, 16, 12, 16, 24, 12, 22] },
             stOzet: { group: 'İstatistik', title: 'Excel · Özet', cols: ['Gösterge', 'Değer'], def: [34, 22] },
             stGun: { group: 'İstatistik', title: 'Excel · Günlük / Haftalık / Aylık', cols: ['Dönem', 'Kap', 'Ton', 'Sefer'], def: [16, 10, 10, 10] },
             stMus: { group: 'İstatistik', title: 'Excel · Müşteriler', cols: ['Müşteri', 'Şehir', 'Kap', 'Pay %', 'Ton', 'Sefer', 'Ort. bekleme', 'Son sevk'], def: [44, 14, 9, 9, 9, 8, 20, 12] },
@@ -3553,9 +3853,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const COLW_MIN = 4;
         function colwStore() {
             let o = {};
-            try { o = JSON.parse(localStorage.getItem(COLW_KEY) || '{}') || {}; } catch (e) {}
+            try { o = JSON.parse(localStorage.getItem(COLW_KEY) || '{}') || {}; } catch (e) { logError('sütun ayarları okunamadı', e); }
             // eski Modül 1 ayarı
-            try { const old = JSON.parse(localStorage.getItem('zfOptiDockM1Cols') || 'null'); if (Array.isArray(old) && !o.m1) { o.m1 = old; localStorage.setItem(COLW_KEY, JSON.stringify(o)); } localStorage.removeItem('zfOptiDockM1Cols'); } catch (e) {}
+            try { const old = JSON.parse(localStorage.getItem('zfOptiDockM1Cols') || 'null'); if (Array.isArray(old) && !o.m1) { o.m1 = old; localStorage.setItem(COLW_KEY, JSON.stringify(o)); } localStorage.removeItem('zfOptiDockM1Cols'); } catch (e) { logError('eski sütun ayarı taşınamadı', e); }
             return o;
         }
         function colwIsCustom(id) { const w = colwStore()[id]; return Array.isArray(w) && w.length === COLW_DEFS[id].def.length; }
@@ -3565,7 +3865,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (Array.isArray(w) && w.length === d.def.length && w.every(n => n > 0)) { const t = w.reduce((a, b) => a + b, 0), T = colwTotal(id); return w.map(n => Math.round(n / t * T * 10) / 10); }
             return d.def.slice();
         }
-        function colwSet(id, w) { const o = colwStore(); o[id] = w.map(n => Math.round(n * 10) / 10); try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) {} }
+        function colwSet(id, w) { const o = colwStore(); o[id] = w.map(n => Math.round(n * 10) / 10); try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) { logError('sütun ayarı kaydedilemedi', e); } }
         // Yazdırma tablosu için <colgroup>; "auto" çıktılarda ayar yoksa boş (içeriğe göre)
         function colwColgroup(id) {
             if (COLW_DEFS[id].auto && !colwIsCustom(id)) return '';
@@ -3575,6 +3875,99 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const colwTableStyle = id => COLW_DEFS[id].auto && !colwIsCustom(id) ? '' : 'table-layout:fixed;width:100%;';
         // Excel sütunlarına uygular (ExcelJS 9'u varsayılan sayıp yazmadığı için 9.01)
         function colwApplyExcel(id, ws, first = 1) { colwGet(id).forEach((w, i) => { ws.getColumn(first + i).width = w === 9 ? 9.01 : w; }); }
+
+        // ---------- Satır yüksekliği (modül başına; varsayılan = şimdiki görünüm) ----------
+        // def: şimdiki yaklaşık yükseklik (mm). Varsayılan seçiliyken hiçbir stil uygulanmaz → çıktı aynen kalır.
+        const ROWH_KEY = 'zfOptiDockRowH';
+        const ROWH_DEFS = {
+            m1: { title: 'Modül 01 · AN Eşleştirme', sub: 'Yazdır ve Excel', def: 12 },
+            m2: { title: 'Modül 02 · İl İl Yazdır', sub: 'Yazdır', def: 10 },
+            m5: { title: 'Modül 04 · Plaka bazlı A4 liste', sub: 'Yazdır', def: 6.5 }
+        };
+        const ROWH_PRESETS = [['Sıkı', 7], ['Normal', 9], ['Ferah', 12]];
+        const ROWH_MIN = 5, ROWH_MAX = 16;
+        function rowhStore() { try { return JSON.parse(localStorage.getItem(ROWH_KEY) || '{}') || {}; } catch (e) { logError('satır yüksekliği okunamadı', e); return {}; } }
+        // Özel değer (mm) ya da null (= varsayılan)
+        function rowhGet(id) { const v = Number(rowhStore()[id]); return v >= ROWH_MIN && v <= ROWH_MAX ? v : null; }
+        const rowhMm = id => rowhGet(id) ?? ROWH_DEFS[id].def;
+        function rowhSet(id, v) {
+            const o = rowhStore();
+            if (v == null) delete o[id]; else o[id] = Math.round(Math.min(ROWH_MAX, Math.max(ROWH_MIN, v)) * 2) / 2;
+            try { localStorage.setItem(ROWH_KEY, JSON.stringify(o)); } catch (e) { logError('satır yüksekliği kaydedilemedi', e); }
+            rowhApply(); rowhRender(); pvRender();
+            try { if (typeof updateApp4A4Preview === 'function') updateApp4A4Preview(); } catch (e) { logError('A4 önizleme yenilenemedi', e); }
+        }
+        // Sayfaya sığan yaklaşık satır (A4 yatay, başlıklar hariç)
+        function rowhPerPage(id, mm) {
+            if (id === 'm1') return app1RowsPerPage(Math.round(mm * 72 / 25.4 * 10) / 10); // Excel ile aynı yuvarlama
+            const usable = id === 'm5' ? 178 : 172; // mm
+            return Math.max(1, Math.floor(usable / mm));
+        }
+        // Modül 01 Excel: 34 pt satırda sayfaya 13 satır (1 satır pay) → aynı oranla
+        function app1RowsPerPage(rowPt) { return Math.max(4, Math.floor(476 / rowPt) - 1); }
+        function rowhApply() {
+            let css = '';
+            const m1 = rowhGet('m1'), m2 = rowhGet('m2'), m5 = rowhGet('m5');
+            if (m1 != null) css += `body.printing-app3 .lp-table td { height: ${m1}mm !important; padding-top: 0 !important; padding-bottom: 0 !important; ${m1 < 9 ? 'font-size: 11pt !important;' : ''} }\n`;
+            if (m2 != null) css += `.lp-doc td { height: ${m2}mm !important; padding-top: 0 !important; padding-bottom: 0 !important; ${m2 < 7 ? 'font-size: 9.5pt !important;' : ''} }\n`;
+            if (m5 != null) css += `.app3-print-table:not(.lp-table) td { height: ${m5}mm !important; padding-top: 0 !important; padding-bottom: 0 !important; }\n`;
+            let st = document.getElementById('rowh-style');
+            if (!st) { st = document.createElement('style'); st.id = 'rowh-style'; document.head.appendChild(st); }
+            st.textContent = css;
+        }
+        function rowhRender() {
+            const box = document.getElementById('rowh-rows'); if (!box) return;
+            box.innerHTML = Object.entries(ROWH_DEFS).map(([id, d]) => {
+                const cur = rowhGet(id), mm = rowhMm(id), pre = cur == null ? 'def' : (ROWH_PRESETS.find(([, v]) => v === cur) || [])[0];
+                const seg = `<div class="set-seg"><button type="button" class="${cur == null ? 'is-on' : ''}" onclick="rowhSet('${id}', null)" title="Şimdiki görünüm (~${nfMm(d.def)} mm)">Varsayılan</button>${ROWH_PRESETS.map(([n, v]) => `<button type="button" class="${pre === n ? 'is-on' : ''}" onclick="rowhSet('${id}', ${v})">${n}</button>`).join('')}</div>`;
+                const fine = `<div class="flex items-center gap-1 bg-white border border-slate-300 rounded-xl px-1.5 py-1"><button type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black" onclick="rowhSet('${id}', ${mm} - 0.5)" title="Daralt">−</button><b class="w-[70px] text-center">${nfMm(mm)} <span class="text-xs text-slate-500">mm</span></b><button type="button" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-black" onclick="rowhSet('${id}', ${mm} + 0.5)" title="Genişlet">+</button></div>`;
+                return `<div class="flex flex-wrap items-center gap-3 py-2.5"><div class="min-w-[220px] flex-1"><div class="text-sm font-bold text-slate-800">${d.title}</div><div class="text-xs font-semibold text-slate-500">${d.sub} · sayfada ~${rowhPerPage(id, mm)} satır${cur == null ? ' · şimdiki görünüm' : ''}</div></div>${seg}${fine}</div>`;
+            }).join('');
+        }
+
+        // ---------- Ayarlar › Sayfa önizlemesi (A4 yatay, yaklaşık) ----------
+        const PV = { id: 'm1', page: 0 };
+        const PV_DEFS = {
+            m1: { label: '01 · AN Eşleştirme', colw: 'm1p', title: 'Shipment · Araç giriş listesi', font: mm => mm < 9 ? 11 : 14 },
+            m2: { label: '02 · İl İl Yazdır', colw: 'm2p', title: 'İL İL SEVKİYAT LİSTESİ', font: mm => mm < 7 ? 9.5 : 11 },
+            m5: { label: '04 · Plaka A4 liste', colw: 'm5p', title: 'PLAKA · YÜKLEME LİSTESİ', font: mm => mm < 6 ? 8.5 : 10 }
+        };
+        function pvRows(id) {
+            const fmt = v => v == null ? '' : String(v);
+            try {
+                if (id === 'm1' && typeof matchedData !== 'undefined' && matchedData.length)
+                    return matchedData.map(r => [r.delivery, r.packages, r.grossWeight != null && r.grossWeight !== '' ? parseNumberLoose(r.grossWeight).toLocaleString('tr-TR', { maximumFractionDigits: 3 }) : '', r.an, r.lokasyon].map(fmt));
+                if (id === 'm2' && typeof finalResult !== 'undefined' && finalResult.length)
+                    return finalResult.map(r => [r.AN, r.LOK, r.Delivery, r['# packages'], r['Ship-To'], r['Ship to Name'], r.City, r['Gross Weight']].map(fmt));
+                if (id === 'm5' && typeof app4RowItems !== 'undefined' && app4RowItems.length)
+                    return app4RowItems.map(i => (app4RawSheetMatrix[i.originalRowIndex] || []).slice(0, 8).map(fmt));
+            } catch (e) { logError('önizleme verisi', e); }
+            let smp = null; try { smp = COLW_DEFS[PV_DEFS[id].colw].sample(); } catch (e) { /* beklenen: modülde veri yok */ }
+            if (!Array.isArray(smp)) smp = id === 'm1' ? colwM1Sample() : colwM2Sample();
+            const out = [];
+            for (let i = 0; i < (id === 'm1' ? 30 : 60); i++) out.push(smp.map((v, c) => c === 0 && /^\d+$/.test(String(v)) ? String(Number(v) + i) : v));
+            return out;
+        }
+        function pvRender() {
+            const pg = document.getElementById('pv-page'); if (!pg) return;
+            document.getElementById('pv-tabs').innerHTML = Object.entries(PV_DEFS).map(([k, d]) => `<button type="button" class="${k === PV.id ? 'is-on' : ''}" onclick="PV.id='${k}'; PV.page=0; pvRender()">${d.label}</button>`).join('');
+            const d = PV_DEFS[PV.id], cd = COLW_DEFS[d.colw], mm = rowhMm(PV.id), per = rowhPerPage(PV.id, mm);
+            const rows = pvRows(PV.id), pages = Math.max(1, Math.ceil(rows.length / per));
+            PV.page = Math.min(Math.max(0, PV.page), pages - 1);
+            const head = (cd.head && cd.head()) || cd.cols, w = colwGet(d.colw), tw = w.reduce((a, b) => a + b, 0);
+            const chunk = rows.slice(PV.page * per, PV.page * per + per), real = !!(PV.id === 'm1' ? matchedData.length : PV.id === 'm2' ? finalResult.length : app4RowItems.length);
+            pg.innerHTML = `<div class="pv-title"><span>${escapeHtml(d.title)}</span><span style="font-size:11pt;font-weight:600">${new Date().toLocaleDateString('tr-TR')}</span></div>
+                <table><colgroup>${w.map(x => `<col style="width:${(x / tw * 100).toFixed(2)}%">`).join('')}</colgroup>
+                <thead><tr>${head.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${chunk.map(r => `<tr>${head.map((_, c) => `<td style="height:${mm}mm;font-size:${d.font(mm)}pt">${escapeHtml(r[c] ?? '')}</td>`).join('')}</tr>`).join('')}</tbody></table>
+                <div class="pv-foot">Sayfa ${PV.page + 1} / ${pages}</div>`;
+            const wrap = pg.parentElement, scale = Math.min(1, (wrap.clientWidth - 28) / pg.offsetWidth || 0.45);
+            pg.style.transform = `scale(${scale})`; wrap.style.height = (pg.offsetHeight * scale + 28) + 'px';
+            document.getElementById('pv-info').textContent = `Sayfa ${PV.page + 1} / ${pages} · sayfada ${per} satır · ${rows.length} satır${real ? '' : ' (örnek veri)'} · ${nfMm(mm)} mm`;
+        }
+        function pvMove(dx) { PV.page += dx; pvRender(); }
+        const nfMm = v => Number(v).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rowhApply); else rowhApply();
 
         let COLW_CUR = 'm1p';
         // ---------- Ayarlar penceresi (sol menü: sütunlar / tatil / yazdırma / mail) ----------
@@ -3587,7 +3980,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             SET_TAB = tab;
             document.querySelectorAll('#set-navList button').forEach(b => b.classList.toggle('is-on', b.dataset.tab === tab));
             document.querySelectorAll('#colw-panel .set-pane').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== tab));
-            if (tab === 'cols') colwRender();
+            if (tab === 'cols') { colwRender(); rowhRender(); requestAnimationFrame(pvRender); }
             if (tab === 'tatil') holRender();
             if (tab === 'print') dxSyncToggles();
             if (tab === 'mail') { const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
@@ -3597,14 +3990,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function colwClose() {
             document.getElementById('colw-panel').classList.add('hidden');
             // tatil değiştiyse açık istatistik ekranını yenile
-            if (HOL_DIRTY) { HOL_DIRTY = false; try { if (currentScreenId() === 'statsScreen' && M6.wb) stRender(); } catch (e) {} }
+            if (HOL_DIRTY) { HOL_DIRTY = false; try { if (currentScreenId() === 'statsScreen' && M6.wb) stRender(); } catch (e) { logError('istatistik yenilenemedi', e); } }
         }
         function setMailSave() {
             const split = v => String(v || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
             const to = split(document.getElementById('set-mailTo').value), cc = split(document.getElementById('set-mailCc').value);
             const bad = [...to, ...cc].filter(a => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a));
             if (bad.length) { notify('Geçersiz adres: ' + bad.join(', '), 'warning'); return; }
-            try { localStorage.setItem('zfOptiDockMail', JSON.stringify({ to, cc })); } catch (e) {}
+            try { localStorage.setItem('zfOptiDockMail', JSON.stringify({ to, cc })); } catch (e) { logError('mail ayarı kaydedilemedi', e); }
             notify(`${to.length + cc.length} alıcı kaydedildi.`, 'success');
         }
 
@@ -3651,7 +4044,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function colwRender() {
             const id = COLW_CUR, d = COLW_DEFS[id], w = colwGet(id), T = colwTotal(id);
             const heads = (d.head && d.head()) || d.cols;
-            let sample = null; try { sample = d.sample && d.sample(); } catch (e) {}
+            let sample = null; try { sample = d.sample && d.sample(); } catch (e) { /* beklenen: örnek veri yoksa boş önizleme */ }
             const groups = [...new Set(Object.values(COLW_DEFS).map(v => v.group))];
             document.getElementById('colw-mods').innerHTML = groups.map(g => { const first = Object.keys(COLW_DEFS).find(k => COLW_DEFS[k].group === g); const nCustom = Object.keys(COLW_DEFS).filter(k => COLW_DEFS[k].group === g && colwIsCustom(k)).length; return `<button type="button" class="${g === d.group ? 'is-on' : ''}" onclick="COLW_CUR='${first}'; colwRender()">${g}${nCustom ? ` <span style="color:#2563eb">•</span>` : ''}</button>`; }).join('');
             document.getElementById('colw-tabs').innerHTML = Object.entries(COLW_DEFS).filter(([, v]) => v.group === d.group).map(([k, v]) => {
@@ -3671,7 +4064,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const ni = Math.max(COLW_MIN, Math.min(T - COLW_MIN * (w.length - 1), w[i] + dlt));
             const out = w.map((n, k) => k === i ? ni : n * (T - ni) / others);
             if (out.some(n => n < COLW_MIN - 0.01)) { notify('Diğer sütunlar daha fazla daralamaz.', 'warning'); return; }
-            colwSet(id, out); colwRender(); colwAfterChange();
+            colwSet(id, out); colwRender(); colwAfterChange(); colwAfterChangePv();
         }
         function colwDrag(e, i) {
             e.preventDefault();
@@ -3683,24 +4076,27 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 colwSet(id, w);
                 [i, i + 1].forEach(k => { const seg = strip.children[k]; seg.style.width = (w[k] / T * 100).toFixed(3) + '%'; seg.querySelector('.w').textContent = Math.round(w[k] / T * 100) + '%'; });
             };
-            const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); grip.classList.remove('on'); colwRender(); colwAfterChange(); };
+            const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); grip.classList.remove('on'); colwRender(); colwAfterChange(); colwAfterChangePv(); };
             window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
         }
-        function colwAfterChange() { try { if (COLW_CUR === 'm5p' && typeof updateApp4A4Preview === 'function') updateApp4A4Preview(); } catch (e) {} }
-        function colwReset() { const o = colwStore(); delete o[COLW_CUR]; try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) {} colwRender(); colwAfterChange(); notify('Bu çıktının sütunları orijinal haline döndü.', 'success'); }
+        function colwAfterChange() { try { if (COLW_CUR === 'm5p' && typeof updateApp4A4Preview === 'function') updateApp4A4Preview(); } catch (e) { logError('A4 önizleme yenilenemedi', e); } }
+        // Sütun değişince ilgili sayfanın önizlemesine geçilir
+        const PV_OF_COLW = { m1p: 'm1', m1: 'm1', m2p: 'm2', m2x: 'm2', m5p: 'm5' };
+        function colwAfterChangePv() { if (PV_OF_COLW[COLW_CUR]) PV.id = PV_OF_COLW[COLW_CUR]; pvRender(); }
+        function colwReset() { const o = colwStore(); delete o[COLW_CUR]; try { localStorage.setItem(COLW_KEY, JSON.stringify(o)); } catch (e) { logError('sütun ayarı kaydedilemedi', e); } colwRender(); colwAfterChange(); colwAfterChangePv(); notify('Bu çıktının sütunları orijinal haline döndü.', 'success'); }
         async function colwResetAll() {
             if (!(await appConfirm('Tüm çıktıların sütun genişlikleri orijinal haline dönsün mü?', 'Hepsini döndür'))) return;
-            try { localStorage.removeItem(COLW_KEY); } catch (e) {} colwRender(); colwAfterChange(); notify('Tüm sütun genişlikleri orijinal haline döndü.', 'success');
+            try { localStorage.removeItem(COLW_KEY); } catch (e) { logError('sütun ayarı silinemedi', e); } colwRender(); colwAfterChange(); colwAfterChangePv(); notify('Tüm sütun genişlikleri orijinal haline döndü.', 'success');
         }
         document.addEventListener('DOMContentLoaded', dxSyncToggles); setTimeout(dxSyncToggles, 0);
         // "Nasıl kullanılır" (1-2-3) kutuları varsayılan gizli; modül başlığındaki düğmeyle açılır (tercih hatırlanır)
         const HOWTO_KEY = 'zfOptiDockHowto';
         function howtoApply() {
-            let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; } catch (e) {}
+            let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; } catch (e) { logError('ipucu ayarı okunamadı', e); }
             document.body.classList.toggle('howto-hide', !show);
             document.querySelectorAll('.howto-btn .howto-lbl').forEach(el => { el.textContent = show ? 'Açıklamayı gizle' : 'Nasıl kullanılır?'; });
         }
-        function toggleHowto() { let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; localStorage.setItem(HOWTO_KEY, show ? '0' : '1'); } catch (e) {} howtoApply(); }
+        function toggleHowto() { let show = false; try { show = localStorage.getItem(HOWTO_KEY) === '1'; localStorage.setItem(HOWTO_KEY, show ? '0' : '1'); } catch (e) { logError('ipucu ayarı kaydedilemedi', e); } howtoApply(); }
         function howtoInit() {
             document.querySelectorAll('.howto').forEach(h => {
                 const scr = h.closest('[id$="Screen"]'), act = scr && scr.querySelector('.mod-header-actions');
@@ -3709,7 +4105,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             howtoApply(); if (window.lucide) lucide.createIcons();
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', howtoInit); else setTimeout(howtoInit, 0);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('colw-panel'); if (p && !p.classList.contains('hidden')) colwClose(); } });
+        // Esc ile kapatma: cekirdek/klavye.js
 
         // Excel'de kaydedilmiş bazı koşullu biçim / veri doğrulama kuralları kütüphanece eksik okunur
         // ve dosya geri yazılırken "reading '0'" hatası verir. Yazılamayacak kuralları ayıklar; kaç tane çıkarıldığını döndürür.
@@ -3866,12 +4262,188 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const files = Array.from(e.dataTransfer.files);
                 if (!document.getElementById('app1Screen').classList.contains('hidden')) handleMultipleFilesApp1(files);
                 else if (!document.getElementById('app2Screen').classList.contains('hidden')) handleMultipleFiles(files);
-                else if (!document.getElementById('appSadeScreen').classList.contains('hidden')) processSadeFile(files[0]);
                 else if (!document.getElementById('app3Screen').classList.contains('hidden')) handleMultipleFilesApp3(files);
                 else if (!document.getElementById('app4Screen').classList.contains('hidden')) routeApp4Drop(e.dataTransfer);
             }
         });
 
+
+        // ==========================================
+        // UYARI MERKEZİ: Sevk Güncel'e bakıp dikkat edilecekleri listeler
+        // ==========================================
+        const ALERT_IGN_KEY = 'zfOptiDockAlertIgnore';
+        const ALERT_LV = {
+            krit:   { label: 'Kritik', color: '#e11d48' },
+            dikkat: { label: 'Dikkat', color: '#d97706' },
+            bilgi:  { label: 'Bilgi',  color: '#2563eb' }
+        };
+        let ALERT_LAST = [];
+        function alertIgnored() { try { return JSON.parse(localStorage.getItem(ALERT_IGN_KEY) || '{}') || {}; } catch (e) { return {}; } }
+        function alertIgnore(key) {
+            const o = alertIgnored(); o[key] = m6TodayIso();
+            try { localStorage.setItem(ALERT_IGN_KEY, JSON.stringify(o)); } catch (e) { logError('uyarı yoksayılamadı', e); }
+            alertRender(); alertBadge();
+        }
+        function alertResetIgnored() { try { localStorage.removeItem(ALERT_IGN_KEY); } catch (e) { logError('yoksayılanlar silinemedi', e); } alertRender(); alertBadge(); notify('Yoksaydığınız uyarılar yeniden gösteriliyor.', 'info'); }
+        const alertIsPlate = a => { const k = String(a || '').trim(); return !!k && !M6_PLAIN.test(m6Norm(k)); };
+        const alertDelivKey = d => String(d || '').replace(/[^0-9A-Za-z]/g, '').replace(/^0+/, '');
+        const alertIsoOfTr = tr => { const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(tr || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
+        function alertCompute() {
+            const out = [];
+            if (typeof M6 === 'undefined' || !M6.wb) {
+                out.push({ lv: 'bilgi', key: 'nosg', t: 'Sevk Güncel açık değil', d: 'Uyarılar Sevk Güncel dosyasına göre hesaplanır. Dosyayı açınca kontroller yapılır.', goLabel: 'Aç', go: async () => { alertClose(); if (await sgEnsure()) alertOpen(); } });
+                return out;
+            }
+            const lists = m6ParseHazir(), today = m6TodayIso(), now = new Date();
+            const shipped = m6AllShipped(), shipMap = new Map();
+            shipped.forEach(r => { const k = alertDelivKey(r.deliv); if (k) shipMap.set(k, r); });
+            const seen = new Map(), blocks = m6ActiveBlockMap();
+            const plateOld = new Map(), waitCust = new Map();
+            lists.forEach(l => {
+                const st = m6ListStatus(l.name), lday = alertIsoOfTr(m6ListDay(l.name));
+                l.rows.forEach(r => {
+                    const k = alertDelivKey(r.deliv); if (!k) return;
+                    // 1) Hem Hazır'da hem SEVK EDİLEN'de
+                    const se = shipMap.get(k);
+                    if (se) out.push({ lv: 'krit', key: 'cift:' + k, t: `Çift sevk riski: ${r.deliv}`, d: `${r.name} · ${r.kap} kap. Hazır'da "${l.name}" listesinde duruyor ama ${se.tarih || '?'} tarihinde ${se.arac || '-'} ile SEVK EDİLEN'e geçmiş.`, q: String(r.deliv) });
+                    // 2) Aynı delivery iki kez
+                    if (seen.has(k)) { const o = seen.get(k); out.push({ lv: 'krit', key: 'iki:' + k, t: `Aynı delivery iki kez: ${r.deliv}`, d: `${r.name}. "${o}" ve "${l.name}" listelerinde${o === l.name ? ' (aynı listede iki satır)' : ''}.`, q: String(r.deliv) }); }
+                    else seen.set(k, l.name);
+                    // 3) Bloke müşteriye plaka yazılmış
+                    const b = blocks.get(m6Norm(r.name));
+                    if (b && alertIsPlate(r.arac)) out.push({ lv: 'dikkat', key: 'blk:' + k + ':' + m6Norm(r.arac), t: `Bloke müşteriye plaka yazılmış`, d: `${r.name} (${m6BlockLabel(b)}${b.note ? ' · ' + b.note : ''}) → ${r.arac}, delivery ${r.deliv}.`, q: r.name });
+                    if (st !== 'hazir') return;
+                    // 4) Plakası yazılmış ama önceki günden beri gitmemiş
+                    if (alertIsPlate(r.arac) && lday && lday < today) {
+                        const pk = m6PlateKey(r.arac), g = plateOld.get(pk) || { kap: 0, names: new Set(), day: lday };
+                        g.kap += r.kap; g.names.add(r.name); if (lday < g.day) g.day = lday; plateOld.set(pk, g);
+                    }
+                    // 5) 3+ iş günü bekleyen
+                    if (lday && typeof stWorkDiff === 'function') {
+                        const w = stWorkDiff(lday, today);
+                        if (w != null && w >= 3) { const g = waitCust.get(r.name) || { kap: 0, w: 0 }; g.kap += r.kap; g.w = Math.max(g.w, w); waitCust.set(r.name, g); }
+                    }
+                });
+            });
+            plateOld.forEach((g, pk) => out.push({ lv: 'dikkat', key: 'plk:' + pk + ':' + g.day, t: `${pk} plakası yazılı, henüz gitmedi`, d: `${g.kap} kap · ${[...g.names].join(', ')}. Liste günü ${m6IsoToTr(g.day)}; sevk edildiyse "Sevk edildi" yapılmamış olabilir.`, q: pk }));
+            [...waitCust.entries()].sort((a, b) => b[1].kap - a[1].kap).forEach(([n, g]) => out.push({ lv: 'dikkat', key: 'bek:' + m6Norm(n) + ':' + today, t: `${n}: ${nf(g.w, g.w % 1 ? 1 : 0)} iş günüdür bekliyor`, d: `${g.kap} kap hazır listede bekliyor (iş günüyle; tatiller sayılmaz).`, q: n }));
+            // 6) Öğleden sonra hâlâ toplanan bugünün listesi
+            if (now.getHours() >= 15) lists.filter(l => m6ListDay(l.name) === m6IsoToTr(today) && m6ListStatus(l.name) === 'toplaniyor').forEach(l =>
+                out.push({ lv: 'bilgi', key: 'top:' + l.name, t: `"${l.name}" hâlâ Toplanıyor`, d: `Hazır olduysa Sevk Takip'te listeyi "Hazır" yapın; ancak o zaman günün durumuna girer.`, q: l.name }));
+            // 7) Gelecek yılın bayramları
+            const y = now.getFullYear(); [y, now.getMonth() >= 10 ? y + 1 : null].filter(Boolean).forEach(yy => {
+                if (typeof stHasBayram === 'function' && !stHasBayram(yy)) out.push({ lv: 'bilgi', key: 'bay:' + yy, t: `${yy} bayram günleri işaretli değil`, d: 'Bekleme süreleri iş günüyle hesaplanır. Ayarlar › Tatil takviminde bayramları işaretleyin.', goLabel: 'Tatil takvimi', go: () => { alertClose(); setOpen('tatil'); } });
+            });
+            return out;
+        }
+        function alertVisible() { const ig = alertIgnored(); return ALERT_LAST.filter(a => !ig[a.key]); }
+        function alertBadge() {
+            const v = alertVisible().filter(a => a.key !== 'nosg'), el = document.getElementById('side-alertCount'); if (!el) return;
+            const k = v.filter(a => a.lv === 'krit').length;
+            el.textContent = v.length; el.classList.toggle('hidden', !v.length); el.classList.toggle('is-warn', !k && v.length > 0);
+            el.title = k ? `${k} kritik uyarı` : `${v.length} uyarı`;
+        }
+        function alertRefresh() {
+            try { ALERT_LAST = alertCompute(); } catch (e) { logError('uyarılar hesaplanamadı', e); ALERT_LAST = []; }
+            alertBadge();
+            if (!document.getElementById('alertPanel').classList.contains('hidden')) alertRender();
+        }
+        function alertRefreshSoon() { clearTimeout(window.__alertT); window.__alertT = setTimeout(alertRefresh, 400); }
+        function alertRender() {
+            const v = alertVisible(), body = document.getElementById('alertBody');
+            document.getElementById('alertSub').textContent = M6.wb ? `${M6.srcName || 'Sevk Güncel'} · ${v.filter(a => a.key !== 'nosg').length} uyarı` : 'Sevk Güncel açık değil';
+            if (!v.length) { body.innerHTML = '<div class="text-center py-12 text-slate-500"><div class="text-3xl mb-2">✓</div><div class="font-bold text-slate-700">Her şey yolunda</div><div class="text-sm">Dikkat edilecek bir şey bulunamadı.</div></div>'; return; }
+            window.__alertV = v;
+            body.innerHTML = Object.entries(ALERT_LV).map(([lv, L]) => {
+                const items = v.map((a, i) => [a, i]).filter(([a]) => a.lv === lv); if (!items.length) return '';
+                return `<div class="al-grp" style="color:${L.color}"><span style="width:8px;height:8px;border-radius:99px;background:${L.color}"></span>${L.label} · ${items.length}</div>` + items.map(([a, i]) => `
+                    <div class="al-card" style="--c:${L.color}"><div class="t">${escapeHtml(a.t)}</div><div class="d">${escapeHtml(a.d)}</div>
+                    <div class="a"><button type="button" class="go" onclick="alertGo(${i})">${escapeHtml(a.goLabel || 'Göster')}</button>${a.key !== 'nosg' ? `<button type="button" onclick="alertIgnore(${JSON.stringify(a.key).replace(/"/g, '&quot;')})">Yoksay</button>` : ''}</div></div>`).join('');
+            }).join('');
+        }
+        function alertGo(i) {
+            const a = (window.__alertV || [])[i]; if (!a) return;
+            if (a.go) return a.go();
+            alertClose(); m6ShowSearch(a.q);
+        }
+        // Sevk Takip'i açıp arama kutusuna yazar
+        function m6ShowSearch(q) {
+            switchApp('app6Screen');
+            const inp = document.getElementById('m6-search');
+            if (inp && q != null) { inp.value = q; if (M6.wb) m6Render(); }
+        }
+        function alertOpen() { alertRefresh(); alertRender(); document.getElementById('alertPanel').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+        function alertClose() { document.getElementById('alertPanel').classList.add('hidden'); }
+
+        // ==========================================
+        // KOMUT ÇUBUĞU (Ctrl+K): modül, komut, müşteri, plaka, delivery arar
+        // ==========================================
+        const CMD = { items: [], sel: 0 };
+        const cmdNorm = t => normalizeHeaderName(t);
+        function cmdStatic() {
+            const mods = MODULES.map(m => ({ sec: 'Modüller', k: m.no, c: m.color, t: m.label, s: `Modül ${m.no}`, run: () => switchApp(m.id) }));
+            return mods.concat([
+                { sec: 'Modüller', k: '⌂', t: 'Ana ekran', s: 'Modül kartları', run: () => switchApp('homeScreen') },
+                { sec: 'Modüller', k: '▥', t: 'İstatistikler', s: 'Rapor ve grafikler', run: () => switchApp('statsScreen') },
+                { sec: 'Komutlar', k: '!', t: 'Uyarılar', s: 'Çift sevk, bloke, uzun bekleyen', run: () => alertOpen() },
+                { sec: 'Komutlar', k: '⛔', t: 'Bloke koy', s: 'Sevk Takip › müşteriyi bloke et', run: () => { switchApp('app6Screen'); if (M6.wb) m6ToggleBlock(); } },
+                { sec: 'Komutlar', k: '↶', t: 'Geri al', s: 'Sevk Takip › son işlemi geri al', run: () => { switchApp('app6Screen'); if (M6.wb) m6Undo(); } },
+                { sec: 'Komutlar', k: '✉', t: 'Mail hazırla', s: 'Sevk Takip › günün maili', run: () => { switchApp('app6Screen'); if (M6.wb) m6Mail(); } },
+                { sec: 'Ayarlar', k: '⇔', t: 'Sütun ve satır ayarları', s: 'Genişlik, yükseklik, önizleme', run: () => setOpen('cols') },
+                { sec: 'Ayarlar', k: '📅', t: 'Tatil takvimi', s: 'Tam gün / yarım gün tatiller', run: () => setOpen('tatil') },
+                { sec: 'Ayarlar', k: '⎙', t: 'Yazdırma (arkalı önlü)', s: 'Yazdırma ayarları', run: () => setOpen('print') },
+                { sec: 'Ayarlar', k: '@', t: 'Mail alıcıları', s: 'Mail ayarları', run: () => setOpen('mail') },
+                { sec: 'Ayarlar', k: '📁', t: 'Klasör seç', s: 'Ana klasörü seçin / değiştirin', run: () => pickWorkFolder() },
+                { sec: 'Yardım', k: '?', t: 'Kullanım kılavuzu', s: '', run: () => openUserGuide() },
+                { sec: 'Yardım', k: 'i', t: 'Hakkında', s: 'Sürüm ve hata günlüğü', run: () => openAbout() }
+            ]);
+        }
+        function cmdData(q) {
+            if (typeof M6 === 'undefined' || !M6.wb || q.length < 2) return [];
+            const out = [], cust = new Map(), plates = new Map(), blocks = m6ActiveBlockMap();
+            m6ParseHazir().forEach(l => l.rows.forEach(r => {
+                const c = cust.get(r.name) || { kap: 0, lists: new Set() }; c.kap += r.kap; c.lists.add(l.name); cust.set(r.name, c);
+                if (alertIsPlate(r.arac)) { const pk = m6PlateKey(r.arac), p = plates.get(pk) || { kap: 0, names: new Set() }; p.kap += r.kap; p.names.add(r.name); plates.set(pk, p); }
+                if (cmdNorm(r.deliv).includes(q)) out.push({ sec: 'Delivery (bekleyen)', k: '#', t: String(r.deliv), s: `${r.name} · ${r.kap} kap · ${l.name}`, run: () => m6ShowSearch(String(r.deliv)) });
+            }));
+            cust.forEach((c, n) => { if (cmdNorm(n).includes(q)) out.push({ sec: 'Müşteriler', k: n.slice(0, 1), t: n, s: `${c.kap} kap bekliyor · ${[...c.lists].join(', ')}${blocks.has(m6Norm(n)) ? ' · BLOKE' : ''}`, r: blocks.has(m6Norm(n)) ? 'bloke' : '', run: () => m6ShowSearch(n) }); });
+            plates.forEach((p, pk) => { if (cmdNorm(pk).includes(q)) out.push({ sec: 'Plakalar', k: '🚚', t: pk, s: `${p.kap} kap · ${[...p.names].join(', ')}`, run: () => m6ShowSearch(pk) }); });
+            if (q.length >= 4) { let n = 0; const all = m6AllShipped(); for (let i = all.length - 1; i >= 0 && n < 8; i--) { const r = all[i]; if (cmdNorm(r.deliv).includes(q)) { n++; out.push({ sec: 'Sevk edilenler', k: '✓', t: String(r.deliv), s: `${r.name} · ${r.kap} kap · ${r.tarih} · ${r.arac || '-'}`, run: () => m6ShowSearch(String(r.deliv)) }); } } }
+            return out;
+        }
+        function cmdRender() {
+            const raw = document.getElementById('cmdInput').value.trim(), q = cmdNorm(raw);
+            let items = cmdStatic().filter(it => !q || cmdNorm(it.t + ' ' + it.s + ' ' + (it.k || '')).includes(q) || (/^\d{1,2}$/.test(raw) && it.k === raw.padStart(2, '0')));
+            try { items = items.concat(cmdData(q)); } catch (e) { logError('komut çubuğu araması', e); }
+            const order = ['Modüller', 'Müşteriler', 'Plakalar', 'Delivery (bekleyen)', 'Sevk edilenler', 'Komutlar', 'Ayarlar', 'Yardım'];
+            items.sort((a, b) => order.indexOf(a.sec) - order.indexOf(b.sec));
+            const per = {}; items = items.filter(it => (per[it.sec] = (per[it.sec] || 0) + 1) <= (q ? 8 : 20));
+            CMD.items = items; CMD.sel = Math.min(CMD.sel, Math.max(0, items.length - 1));
+            let last = '';
+            document.getElementById('cmdList').innerHTML = items.length ? items.map((it, i) => {
+                const h = it.sec !== last ? `<div class="cm-sec">${escapeHtml(it.sec)}</div>` : ''; last = it.sec;
+                return h + `<div class="cm-it${i === CMD.sel ? ' on' : ''}" data-i="${i}" onmousemove="cmdHover(${i})" onclick="cmdRun(${i})"><span class="k" ${it.c ? `style="background:${it.c}1f;color:${it.c}"` : ''}>${escapeHtml(it.k || '')}</span><div class="m"><b>${escapeHtml(it.t)}</b>${it.s ? `<span>${escapeHtml(it.s)}</span>` : ''}</div>${it.r ? `<span class="r" style="color:#e11d48">${escapeHtml(it.r)}</span>` : ''}</div>`;
+            }).join('') : `<div class="p-6 text-center text-sm text-slate-500">"${escapeHtml(raw)}" bulunamadı.${M6.wb ? '' : '<br><span class="text-xs">Müşteri, plaka ve delivery araması için Sevk Güncel açık olmalı.</span>'}</div>`;
+        }
+        function cmdHover(i) { if (CMD.sel === i) return; CMD.sel = i; document.querySelectorAll('#cmdList .cm-it').forEach(el => el.classList.toggle('on', +el.dataset.i === i)); }
+        function cmdKey(e) {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault(); if (!CMD.items.length) return;
+                CMD.sel = (CMD.sel + (e.key === 'ArrowDown' ? 1 : -1) + CMD.items.length) % CMD.items.length;
+                document.querySelectorAll('#cmdList .cm-it').forEach(el => el.classList.toggle('on', +el.dataset.i === CMD.sel));
+                const on = document.querySelector('#cmdList .cm-it.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+            } else if (e.key === 'Enter') { e.preventDefault(); cmdRun(CMD.sel); }
+        }
+        function cmdRun(i) { const it = CMD.items[i]; if (!it) return; cmdClose(); try { it.run(); } catch (e) { logError('komut çalıştırılamadı', e); notify('Komut çalıştırılamadı: ' + (e.message || e), 'error'); } }
+        function cmdOpen() {
+            const p = document.getElementById('cmdPanel'); if (!p.classList.contains('hidden')) return;
+            p.classList.remove('hidden'); CMD.sel = 0;
+            const inp = document.getElementById('cmdInput'); inp.value = ''; cmdRender(); setTimeout(() => inp.focus(), 0);
+            if (window.lucide) lucide.createIcons();
+        }
+        function cmdClose() { document.getElementById('cmdPanel').classList.add('hidden'); }
+        /*#end js/cekirdek/ortak.js*/
+        /*#begin js/m01-an-eslestirme.js*/
         // ==========================================
         // MODÜL 1 KODLARI
         // ==========================================
@@ -4036,7 +4608,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const list = files.filter(f => { const n = normFileName(f.name); const k = f.name + f.size + f.lastModified; if (seen.has(k) || /hazir|kesilecek|takip|siparis|guncel|revize|sade|cikis|stok/.test(n)) return false; seen.add(k); return true; })
                 .sort((a, b) => b.lastModified - a.lastModified).slice(0, 40);
             const out = [];
-            for (const f of list) { try { out.push(await app1Inspect(f)); } catch (e) {} }
+            for (const f of list) { try { out.push(await app1Inspect(f)); } catch (e) { logError('m01 klasör taraması: ' + f.name, e); } }
             return out;
         }
         // Beyan dosyalarından araç seçenekleri: her beyan × her plaka; SAP, numarayla ya da içerikle eşlenir
@@ -4125,7 +4697,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         async function app1HandleManyFiles(files) {
             showBusy('Dosyalar okunuyor…');
             const infos = [];
-            try { for (const f of files) { try { infos.push(await app1Inspect(f)); } catch (e) {} } } finally { hideBusy(); }
+            const unreadable = [];
+            try { for (const f of files) { try { infos.push(await app1Inspect(f)); } catch (e) { unreadable.push(f.name); logError('m01 dosya okunamadı: ' + f.name, e); } } } finally { hideBusy(); }
+            if (unreadable.length) notify(`Okunamayan dosya (${unreadable.length}): ${unreadable.join(', ')}
+Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warning', 'Bazı dosyalar atlandı');
             const opts = app1BuildOptions(infos, app1NormNum(document.getElementById('app1-findNo').value));
             if (!opts.length) { notify('Bırakılan dosyalarda beyan / antrepo listesi bulunamadı.', 'warning'); return; }
             await app1ChooseAndLoad(opts);
@@ -4259,7 +4834,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // Veri: aynı AN'in satırları bir arada; sayfaya sığmayan AN grubu bütün olarak sonraki sayfaya geçer
             const anGroups = new Map();
             matchedData.forEach((i, k) => { const key = String(i.an || '').trim() || ('__' + k); if (!anGroups.has(key)) anGroups.set(key, []); anGroups.get(key).push(i); });
-            const ROW_H = 34, PER_PAGE = 13; // A4 yatay, %100 ölçek: başlıklar hariç ~14 satır sığar; 1 satır pay
+            // Satır yüksekliği: Ayarlar › Sütun ve satır (varsayılan 34 pt ≈ 12 mm → sayfada 13 satır)
+            const ROW_H = Math.round(rowhMm('m1') * 72 / 25.4 * 10) / 10, PER_PAGE = app1RowsPerPage(ROW_H);
+            const DATA_FONT = Math.min(13, Math.max(9, Math.round(ROW_H * 0.5)));
             const num = v => { const t = String(v ?? '').trim(); return /^\d+$/.test(t) && t.length < 16 ? Number(t) : t; };
             let used = 0;
             [...anGroups.values()].forEach((g, gIdx) => {
@@ -4268,7 +4845,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     const r = ws.addRow([num(i.delivery), parseNumberLoose(i.packages), parseNumberLoose(i.grossWeight), i.an || '', i.lokasyon || '', num(i.billDoc), i.shipTo]);
                     r.height = ROW_H;
                     r.eachCell({ includeEmpty: true }, (c, ci) => {
-                        c.font = { name: 'Arial', size: 13, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
+                        c.font = { name: 'Arial', size: DATA_FONT, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center' };
                         c.border = gi === 0 ? { ...border, top: { style: 'thick' } } : border; // AN grupları arası kalın çizgi
                         if (!i.an) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } };
                         else if (gIdx % 2 === 1) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE5E7EB' } }; // gri-beyaz sırayla
@@ -4310,6 +4887,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
 
+        /*#end js/m01-an-eslestirme.js*/
+        /*#begin js/m02-sevkiyat-listesi.js*/
         // ==========================================
         // MODÜL 2 KODLARI
         // ==========================================
@@ -4466,7 +5045,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
                 const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
                 document.body.appendChild(ta); ta.select();
-                try { ok = document.execCommand('copy'); } catch (e2) {}
+                try { ok = document.execCommand('copy'); } catch (e2) { /* beklenen: eski tarayıcı kopyalama yolu; başarısızsa aşağıda uyarılır */ }
                 ta.remove();
             }
             if (ok) markDone('app2Screen');
@@ -4566,6 +5145,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             runPrint('printing-app3', 'size: A4 landscape; margin: 8mm 8mm 13mm 8mm; ' + PAGE_NO_CSS, 'app3-print-area');
         }
 
+        /*#end js/m02-sevkiyat-listesi.js*/
+        /*#begin js/m06-sevk-takip.js*/
         // ==========================================
         // MODÜL 06: SEVK TAKİP
         // Sevk Güncel (Hazır / SEVK EDİLEN / sıfırlanan tarihler) üzerinde çalışır.
@@ -4690,7 +5271,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!M6.lastBuf) return;
             showBusy('Kaydediliyor…');
             try {
-                if (FS.dir) { if (await m6Save(M6.lastBuf)) notify(`${FS.dir.name}\\${MODULE_DIRS.app6Screen}\\${M6_FILE}`, 'success', 'Kaydedildi'); }
+                if (FS.dir) { if (await m6Save(M6.lastBuf)) notify(`${FS.dir.name}\\${moduleDirName('app6Screen')}\\${M6_FILE}`, 'success', 'Kaydedildi'); }
                 else { saveAs(new Blob([M6.lastBuf]), M6_FILE); M6.dirty = false; }
             } finally { hideBusy(); m6Render(); }
         }
@@ -4698,7 +5279,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         async function m6Mutate(label, fn) {
             if (!M6.wb || M6.busy) return;
             M6.busy = true; showBusy('Kaydediliyor…');
-            const before = M6.lastBuf;
+            const before = M6.lastBuf, undoLen = M6.undo.length;
             try {
                 await afterPaint();
                 const extra = fn() || '';
@@ -4709,8 +5290,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const saved = await m6Save(buf);
                 notify(label + (extra ? '\n' + extra : '') + (saved ? '' : (FS.dir ? '' : '\nÇalışma klasörü seçili değil: "Kaydet" ile indirin.')), 'success', saved ? 'Kaydedildi' : 'Yapıldı', { label: 'Geri al', fn: m6Undo });
             } catch (e) {
+                logError('m06 işlem: ' + label, e);
                 notify('İşlem yapılamadı: ' + (e.message || e), 'error');
-                try { await m6LoadBuffer(before); } catch (e2) {}
+                // Yarım kalan değişikliği geri sar: tablo, son kayıt ve geri al yığını önceki hâline döner
+                if (M6.undo.length > undoLen && M6.undo[M6.undo.length - 1].buf === before) M6.undo.pop();
+                M6.lastBuf = before;
+                if (before) try { await m6LoadBuffer(before); }
+                catch (e2) {
+                    logError('m06 geri sarma', e2);
+                    notify('Önceki hâl geri yüklenemedi. Kaydetmeden önce dosyayı yeniden açın.', 'error', 'Dikkat');
+                }
             } finally { M6.busy = false; hideBusy(); m6Render(); }
         }
         async function m6Undo() {
@@ -4990,7 +5579,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const best = Math.max(0, ...hits.map(h => h[1]));
             return hits.filter(h => h[1] === best).map(h => h[0]).sort((a, b) => a.localeCompare(b, 'tr-TR'));
         }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('m6-blockPanel'); if (p && !p.classList.contains('hidden')) p.classList.add('hidden'); } });
+        // Esc ile kapatma: cekirdek/klavye.js
         function m6ToggleBlock() {
             const p = document.getElementById('m6-blockPanel');
             p.classList.toggle('hidden');
@@ -5050,7 +5639,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const map = m6StatusMap(); map[l.name] = st;
             // Hazır'da artık olmayan listelerin kayıtlarını temizle
             const live = new Set(M6.view.lists.map(x => x.name)); Object.keys(map).forEach(k => { if (!live.has(k)) delete map[k]; });
-            try { localStorage.setItem(M6_STATUS_KEY, JSON.stringify(map)); } catch (e) {}
+            try { localStorage.setItem(M6_STATUS_KEY, JSON.stringify(map)); } catch (e) { logError('sevk durumu kaydedilemedi', e); }
             m6Render();
         }
 
@@ -5074,7 +5663,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const bad = [...to, ...cc].filter(a => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a));
             if (bad.length) { notify('Geçersiz adres: ' + bad.join(', '), 'warning'); return; }
             if (!to.length) { notify('En az bir alıcı yazın.', 'warning'); return; }
-            try { localStorage.setItem(M6_MAIL_KEY, JSON.stringify({ to, cc })); } catch (e) {}
+            try { localStorage.setItem(M6_MAIL_KEY, JSON.stringify({ to, cc })); } catch (e) { logError('mail ayarı kaydedilemedi', e); }
             document.getElementById('m6-mailPanel').classList.add('hidden');
             if (thenMail) m6Mail(); else notify(`${to.length + cc.length} alıcı kaydedildi.`, 'success');
         }
@@ -5127,7 +5716,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const lists = m6ParseHazir(), rows = lists.flatMap(l => l.rows), shipped = m6ParseShipped(dayTr);
             const sum = a => a.reduce((x, r) => x + r.kap, 0);
             const cars = new Set(shipped.map(r => m6PlateKey(r.arac))).size;
-            // Listelerin durumu Modül 06'daki seçime göre: Toplanıyor / Hazır
+            // Listelerin durumu Modül 05'teki seçime göre: Toplanıyor / Hazır
             const isT = l => m6ListStatus(l.name) === 'toplaniyor';
             const newRows = lists.filter(isT).flatMap(l => l.rows), oldRows = lists.filter(l => !isT(l)).flatMap(l => l.rows);
             const html = m6MailHtml(dayTr, lists, rows, shipped);
@@ -5182,7 +5771,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const f = await findRecentForSlot('app6-dropZone');
                 if (f) { await m6LoadFile(f); if (M6.wb) return true; }
             }
-            notify('Ortak Sevk Güncel açık değil. Modül 06\'da dosyayı bir kez yükleyin.', 'warning', 'Sevk Güncel', { label: 'Modül 06\'ya git', fn: () => switchApp('app6Screen') });
+            notify('Ortak Sevk Güncel açık değil. Modül 05\'te dosyayı bir kez yükleyin.', 'warning', 'Sevk Güncel', { label: 'Modül 05\'e git', fn: () => switchApp('app6Screen') });
             return false;
         }
         function m6RowsFromApp2() {
@@ -5196,9 +5785,9 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('m6-listName').value = m6SuggestName(app2ListDateTr());
             await m6AddPending();
         }
-        // Modül 04: plaka (I) ve taşıma irsaliye no (N) Hazır'daki aynı delivery'ye yazılır; boş değer mevcut bilgiyi silmez
+        // Modül 03: plaka (I) ve taşıma irsaliye no (N) Hazır'daki aynı delivery'ye yazılır; boş değer mevcut bilgiyi silmez
         async function app3ToSevkGuncel() {
-            if (!matchedData3.length) { notify('Önce Modül 04\'te eşleştirmeyi yapın.', 'warning'); return; }
+            if (!matchedData3.length) { notify('Önce Modül 03\'te eşleştirmeyi yapın.', 'warning'); return; }
             if (!(await sgEnsure())) return;
             await m6Mutate('Plakalar Sevk Güncel\'e işlendi', () => {
                 const { hazir } = m6Ws(), idx = new Map();
@@ -5218,7 +5807,23 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
         // ---------- Ekran ----------
         const m6PlateKey = a => { const k = String(a || '').trim().toLocaleUpperCase('tr-TR'); return k; };
+        // Yeniden çizimde, o an yazı yazılan kutu kaybolmasın: odak ve imleç geri verilir
         function m6Render() {
+            const ae = document.activeElement, scr = document.getElementById('app6Screen');
+            let fk = null, sel = null;
+            if (ae && scr && scr.contains(ae) && ae.tagName === 'INPUT' && ae.id !== 'm6-search') {
+                fk = ae.getAttribute('data-fk') || ae.getAttribute('onchange');
+                try { sel = [ae.selectionStart, ae.selectionEnd, ae.value]; } catch (e) { /* beklenen: tarih kutusunda seçim yok */ }
+            }
+            m6RenderInner();
+            alertRefreshSoon();
+            if (!fk) return;
+            const el = [...scr.querySelectorAll('input')].find(x => (x.getAttribute('data-fk') || x.getAttribute('onchange')) === fk);
+            if (!el || el === document.activeElement) return;
+            el.focus();
+            if (sel) { if (el.value !== sel[2] && document.activeElement === el) el.value = sel[2]; try { el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* beklenen: tarih kutusu */ } }
+        }
+        function m6RenderInner() {
             if (!M6.wb) return;
             const lists = m6ParseHazir();
             const rows = lists.flatMap(l => l.rows);
@@ -5228,7 +5833,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const hit = r => !term || [r.arac, r.name, r.deliv, r.irs, r.city, r.an, r.liste, r.shipTo, r.tarih].some(v => String(v).toLocaleLowerCase('tr-TR').includes(term));
 
             // Durum çubuğu
-            document.getElementById('m6-fileLabel').textContent = M6.srcName + (FS.dir ? `  →  ${MODULE_DIRS.app6Screen}\\${M6_FILE}` : '');
+            document.getElementById('m6-fileLabel').textContent = M6.srcName + (FS.dir ? `  →  ${moduleDirName('app6Screen')}\\${M6_FILE}` : '');
             const st = document.getElementById('m6-saveState');
             if (M6.dirty) { st.textContent = FS.dir ? 'Kaydedilemedi — "Kaydet"e basın' : 'Çalışma klasörü yok — değişiklikleri "Kaydet" ile indirin'; st.style.color = '#b91c1c'; }
             else if (M6.savedAt) { st.textContent = `✓ Kaydedildi ${M6.savedAt}`; st.style.color = '#047857'; }
@@ -5353,7 +5958,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                             </div>
                         </button>
                         <div class="ml-auto flex flex-wrap items-center gap-2">
-                            <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Plaka yazın" title="Yazdığınız plaka bu satırlara kendiliğinden işlenir" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" oninput="m6PlateTyped(${gi})" onkeydown="if(event.key==='Enter'){event.preventDefault(); m6PlateCommit(${gi});}">
+                            <input type="text" id="m6-plate-${gi}" value="${t === 'plate' ? escapeHtml(k) : ''}" placeholder="Plaka yazın" title="Plakayı yazıp Enter'a basın ya da başka bir yere tıklayın; o zaman kaydedilir" class="w-44 px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold uppercase bg-white" data-fk="plate:${escapeHtml(k)}" onchange="m6PlateCommit(${gi})" onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}">
                             ${t !== 'plate' ? `<label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-sm font-bold cursor-pointer select-none ${t === 'randevu' ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'}" title="İşaretleyince bu müşterinin satırlarına RANDEVU yazılır, kaldırınca silinir">
                                 <input type="checkbox" class="w-4 h-4 accent-amber-500" ${t === 'randevu' ? 'checked' : ''} onchange="m6SetRandevu(${gi}, this.checked)"> Randevu</label>` : ''}
                             <button type="button" class="btn-soft" style="padding:9px 11px" onclick="m6DownloadGroup('g',${gi})" title="Bu ${t === 'plate' ? 'aracın' : 'müşterinin'} listesini Excel olarak indir"><i data-lucide="download" class="w-4 h-4"></i></button>
@@ -5482,7 +6087,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         const M6_SEC_KEY = 'zfOptiDockM6Sec';
         function m6SecState() { try { return JSON.parse(localStorage.getItem(M6_SEC_KEY) || '{}') || {}; } catch (e) { return {}; } }
         function m6SecApply() { const st = m6SecState(); ['sum', 'lists'].forEach(k => { const el = document.getElementById('m6-sec-' + k); if (el) el.classList.toggle('is-closed', st[k] === 0); }); }
-        function m6Sec(k) { const st = m6SecState(); st[k] = st[k] === 0 ? 1 : 0; try { localStorage.setItem(M6_SEC_KEY, JSON.stringify(st)); } catch (e) {} m6SecApply(); }
+        function m6Sec(k) { const st = m6SecState(); st[k] = st[k] === 0 ? 1 : 0; try { localStorage.setItem(M6_SEC_KEY, JSON.stringify(st)); } catch (e) { logError('bölüm görünümü kaydedilemedi', e); } m6SecApply(); }
 
         // Liste kartı: tıklayınca listenin bütün satırları açılır (hücreler düzenlenebilir)
         function m6ToggleList(i) {
@@ -5525,7 +6130,6 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             m6Mutate(`${plate} sevk edildi`, () => m6Ship(rowNums, plate));
         }
         // Plaka kutusu: yazmayı bırakınca (~1 sn) ya da Enter'da satırlara işlenir; sevk etmez
-        function m6PlateTyped(gi) { clearTimeout(M6.plateTimer); M6.plateTimer = setTimeout(() => m6PlateCommit(gi), 1000); }
         function m6PlateCommit(gi) {
             clearTimeout(M6.plateTimer);
             const k = M6.view && M6.view.keys[gi]; const inp = document.getElementById('m6-plate-' + gi); if (!k || !inp) return;
@@ -5575,6 +6179,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         document.getElementById('resetAllBtn').addEventListener('click', async () => { if (await appConfirm('Sayfa yenilenecek; tüm modüllerde yüklenmiş veriler temizlenecek.', 'Temizle')) location.reload(); });
 
 
+        /*#end js/m06-sevk-takip.js*/
+        /*#begin js/m03-sadelestirme.js*/
         // ==========================================
         // MODÜL: SEVKİYAT LİSTE SADELEŞTİRME
         // (Sevk tarihi seçili gün olmayanlar silinir + sadece ANTREPO kalır)
@@ -5697,8 +6303,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 document.getElementById('sade-debugInfo').innerText =
                     `Başlık satırı: ${sadeHeaderExcelRow} | Sevk Tarihi sütunu: ${XLSX.utils.encode_col(sadeDateCol + range.s.c)} | Yükleme Yeri sütunu: ${sadeYerCol !== -1 ? XLSX.utils.encode_col(sadeYerCol + range.s.c) : 'bulunamadı (tüm satırda ANTREPO aranıyor)'}`;
                 document.getElementById('sade-actionArea').classList.remove('hidden');
-                document.getElementById('sade-previewArea').classList.remove('hidden');
                 applySadeFilter();
+                await sadeFeedApp3();
             } catch (err) {
                 nameEl.innerText = file.name;
                 infoEl.innerText = String(err.message || err);
@@ -5739,6 +6345,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const r = sadeRows.find(x => x.excelRow === excelRow); if (!r) return;
             (r.edits || (r.edits = {}))[col] = String(value);
             applySadeFilter();
+            sadeFeedApp3Soon();
         }
         // Elle girilen değer: sayıysa sayı olarak yazılır
         const sadeEditValue = v => { const t = String(v).trim(); return /^-?\d+([.,]\d+)?$/.test(t) && t.length < 16 ? Number(t.replace(',', '.')) : (t === '' ? null : t); };
@@ -5752,7 +6359,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return v;
         }
 
-        // Sade Excel'i bellekte üretir (indirme ve Modül 04'e aktarma ortak kullanır)
+        // Sade Excel'i bellekte üretir (indirme ve Modül 03'e aktarma ortak kullanır)
         async function buildSadeOutput() {
             const dayKey = document.getElementById('sade-dateInput').value || sadeTodayKey();
             const fileName = `${sadeKeyToTr(dayKey)}_SEVKIYAT_ANTREPO_SADE.xlsx`;
@@ -5845,23 +6452,31 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             } finally { hideBusy(); }
         }
 
-        // İndirmeden Modül 04'e (Plaka Eşleştirme) 2. dosya olarak gönderir
-        async function sendSadeToApp3() {
-            if (!(await sadePreflight())) return;
-            showBusy('Modül 04\'e aktarılıyor…');
+        // Sadeleşen liste, plaka eşleştirmeye kendiliğinden 2. dosya olarak verilir
+        // (eski "Modül 04'e Aktar" (2.0) ile aynı yol: kurallar değişmedi)
+        async function sadeFeedApp3() {
+            clearTimeout(window.__sadeFeedT);
+            if (!sadeFileBuffer) return;
+            showBusy('Sadeleştiriliyor…');
             try {
                 await afterPaint();
                 const out = await buildSadeOutput();
-                markDone('appSadeScreen');
-                switchApp('app3Screen');
                 processFile3_2(makeXlsxFile(out.buffer, out.fileName));
-                notify(`Sade liste (${sadeKeptRows.length} satır) Modül 04'e 2. dosya olarak yüklendi.` + (rawList3_1 ? '' : '\nŞimdi 1. dosyayı (Sevk Güncel) yükleyin.'), 'success', 'Aktarıldı');
             } catch (err) {
-                notify('Aktarma başarısız: ' + (err.message || err), 'error');
+                logError('sadeFeedApp3', err);
+                notify('Sadeleştirme başarısız: ' + (err.message || err), 'error');
             } finally { hideBusy(); }
+        }
+        function sadeFeedApp3Soon() { clearTimeout(window.__sadeFeedT); window.__sadeFeedT = setTimeout(sadeFeedApp3, 400); }
+        function sadeTogglePreview() {
+            const a = document.getElementById('sade-previewArea'), open = a.classList.toggle('hidden') === false;
+            document.getElementById('sade-previewBtn').innerHTML = `<i data-lucide="list" class="w-4 h-4"></i> ${open ? 'Kalan satırları gizle' : 'Kalan satırları göster'}`;
+            if (window.lucide) lucide.createIcons();
         }
 
 
+        /*#end js/m03-sadelestirme.js*/
+        /*#begin js/m04-plaka-eslestirme.js*/
         // ==========================================
         // MODÜL 3 KODLARI
         // ==========================================
@@ -5884,7 +6499,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             for (let f of files) {
                 const s = await identifyFileSlotApp3(f);
                 if (s === 1) processFile3_1(f);
-                if (s === 2) processFile3_2(f);
+                if (s === 2) processSadeFile(f);
             }
         }
         
@@ -5958,7 +6573,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         function processFile3_2(file) {
-            document.getElementById('app3-file2Name').innerText = file.name; setDz('app3-dropZone2', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
+            setDz('sade-dropZone', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
             reader.onloadend = () => hideBusy();
             reader.onload = function(evt) {
@@ -5966,10 +6581,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
                 let res = parseRawArrayData(wb.Sheets[wb.SheetNames[0]]);
                 rawList3_2 = res.dataList;
-                setDz('app3-dropZone2', 'ok', `✓ ${rawList3_2.length} satır`);
+                setDz('sade-dropZone', 'ok', `✓ ${rawList3_2.length} satır kaldı`);
                 checkAndProcessApp3();
               } catch (err) {
-                setDz('app3-dropZone2', 'error', 'Okunamadı');
+                setDz('sade-dropZone', 'error', 'Okunamadı');
                 notify('Sipariş takip dosyası okunamadı: ' + (err.message || err));
               }
             }; reader.readAsArrayBuffer(file);
@@ -6143,7 +6758,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </tr>
             `).join(''); lucide.createIcons();
         }
-        // Revize Sevk Güncel dosyasını bellekte üretir (indirme ve Modül 05'e aktarma ortak kullanır)
+        // Revize Sevk Güncel dosyasını bellekte üretir (indirme ve Modül 04'e aktarma ortak kullanır)
         async function buildApp3Output() {
             if (!originalFile3_1_Buffer) return null;
             const wb = new ExcelJS.Workbook();
@@ -6192,12 +6807,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             } finally { hideBusy(); }
         }
 
-        // İndirmeden Modül 05'e (Evrak & Etiket) kaynak Excel olarak gönderir
+        // İndirmeden Modül 04'e (Evrak & Etiket) kaynak Excel olarak gönderir
         async function sendApp3ToApp4() {
             if (!originalFile3_1_Buffer) { notify('Lütfen önce Sevk Güncel dosyasını yükleyin!', 'warning'); return; }
             const missing = matchedData3.filter(i => !i.plaka).length;
-            if (missing && !(await appConfirm(`${missing} satırda plaka boş. Yine de Modül 05'e aktarılsın mı?`, 'Aktar'))) return;
-            showBusy('Modül 05\'e aktarılıyor…');
+            if (missing && !(await appConfirm(`${missing} satırda plaka boş. Yine de Modül 04'e aktarılsın mı?`, 'Aktar'))) return;
+            showBusy('Modül 04\'e aktarılıyor…');
             try {
                 await afterPaint();
                 const out = await buildApp3Output();
@@ -6205,12 +6820,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 markDone('app3Screen');
                 switchApp('app4Screen');
                 processFile4(makeXlsxFile(out.buffer, out.fileName));
-                notify(`Revize liste Modül 05'e yüklendi. Etiket, A4 liste ve PDF sekmelerini kullanabilirsiniz.`, 'success', 'Aktarıldı');
+                notify(`Revize liste Modül 04'e yüklendi. Etiket, A4 liste ve PDF sekmelerini kullanabilirsiniz.`, 'success', 'Aktarıldı');
             } catch (err) {
                 notify('Aktarma başarısız: ' + (err.message || err), 'error');
             } finally { hideBusy(); }
         }
 
+        /*#end js/m04-plaka-eslestirme.js*/
+        /*#begin js/m05-evrak-etiket.js*/
         // ==========================================
         // MODÜL 4: SEVKİYAT EVRAK & ETİKET MERKEZİ
         // (Koli Etiketi + Plaka A4 Listesi + KAP Damgalı İrsaliye PDF)
@@ -6287,7 +6904,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             } catch (err) {
                 return '';
             } finally {
-                if (loadingTask) { try { loadingTask.destroy(); } catch (e) {} }
+                if (loadingTask) { try { loadingTask.destroy(); } catch (e) { /* beklenen: zaten kapanmış PDF görevi */ } }
             }
         }
 
@@ -6411,7 +7028,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             for (const e of entries) await walk(e);
             return { files: out, hadFolder, folderName: entries.length === 1 && entries[0].isDirectory ? entries[0].name : '' };
         }
-        // Modül 05'e bırakılan her şeyi doğru yere yönlendirir: Excel → kaynak, ZIP → arşiv, PDF/klasör → PDF listesi
+        // Modül 04'e bırakılan her şeyi doğru yere yönlendirir: Excel → kaynak, ZIP → arşiv, PDF/klasör → PDF listesi
         async function routeApp4Drop(dataTransfer) {
             const { files, hadFolder, folderName } = await collectDroppedFiles(dataTransfer);
             const lower = f => f.name.toLowerCase();
@@ -6749,7 +7366,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 urls.forEach(u => URL.revokeObjectURL(u));
                 notify('Yazdırma hazırlanamadı: ' + (err.message || err) + '\nPDF indirilip ayrıca yazdırılabilir.');
             } finally {
-                if (task) { try { task.destroy(); } catch (e) {} }
+                if (task) { try { task.destroy(); } catch (e) { /* beklenen: zaten kapanmış PDF görevi */ } }
                 app4PdfPrinting = false;
             }
         }
@@ -6808,7 +7425,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
 
         function releaseApp4PreviewRender() {
             if (app4PreviewObserver) { app4PreviewObserver.disconnect(); app4PreviewObserver = null; }
-            if (app4PreviewPdfJsTask) { try { app4PreviewPdfJsTask.destroy(); } catch (e) {} app4PreviewPdfJsTask = null; }
+            if (app4PreviewPdfJsTask) { try { app4PreviewPdfJsTask.destroy(); } catch (e) { /* beklenen: zaten kapanmış PDF görevi */ } app4PreviewPdfJsTask = null; }
         }
 
         function closeApp4PdfPreview(isSystem = false) {
@@ -7461,12 +8078,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!consumeUse()) return;
             buildApp4LabelPages(targetCustomers);
         });
+        /*#end js/m05-evrak-etiket.js*/
     </script>
-    <div class="fixed bottom-2 right-4 text-xs text-slate-400 font-medium z-50 no-print">Created by Rıdvan Ayaz</div>
+    <div class="fixed bottom-2 right-4 text-xs text-slate-400 font-medium z-50 no-print">ZF OptiDock v<span data-app-version></span> · Created by Rıdvan Ayaz</div>
     <!-- ========================================== -->
     <!-- İSTATİSTİKLER                               -->
     <!-- ========================================== -->
     <script>
+        /*#begin js/istatistik.js*/
         const ST = { preset: 'month', cache: null, custList: [], period: null };
         const ST_PRESETS = [['today', 'Bugün'], ['week', 'Bu hafta'], ['lastweek', 'Geçen hafta'], ['month', 'Bu ay'], ['lastmonth', 'Geçen ay'], ['d30', 'Son 30 gün'], ['d90', 'Son 3 ay'], ['year', 'Bu yıl'], ['all', 'Tümü']];
         const ST_WD = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
@@ -7511,12 +8130,12 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         function stHolOverrides() {
             if (ST_HOL_CACHE) return ST_HOL_CACHE;
             let o = {};
-            try { o = JSON.parse(localStorage.getItem(ST_HOL_KEY) || '{}') || {}; } catch (e) {}
+            try { o = JSON.parse(localStorage.getItem(ST_HOL_KEY) || '{}') || {}; } catch (e) { logError('tatil ayarları okunamadı', e); }
             // eski "özel tatil" listesi → tam gün
-            try { const old = JSON.parse(localStorage.getItem('zfOptiDockTatil') || 'null'); if (old && typeof old === 'object') { Object.keys(old).forEach(d => { if (!o[d]) o[d] = 'full'; }); localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); localStorage.removeItem('zfOptiDockTatil'); } } catch (e) {}
+            try { const old = JSON.parse(localStorage.getItem('zfOptiDockTatil') || 'null'); if (old && typeof old === 'object') { Object.keys(old).forEach(d => { if (!o[d]) o[d] = 'full'; }); localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); localStorage.removeItem('zfOptiDockTatil'); } } catch (e) { logError('eski tatil ayarı taşınamadı', e); }
             return (ST_HOL_CACHE = o);
         }
-        function stSaveHolOverrides(o) { ST_HOL_CACHE = o; try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); } catch (e) {} stHolChanged(); }
+        function stSaveHolOverrides(o) { ST_HOL_CACHE = o; try { localStorage.setItem(ST_HOL_KEY, JSON.stringify(o)); } catch (e) { logError('tatil ayarı kaydedilemedi', e); } stHolChanged(); }
         function stDefaultDayType(iso) { if (ST_HOLIDAYS[iso] || ST_FIXED[iso.slice(5)]) return 'full'; if (ST_HALF[iso] || iso.slice(5) === '10-28') return 'half'; return ''; }
         // '' | 'full' | 'half'
         function stDayType(iso) { const o = stHolOverrides()[iso]; return o ? (o === 'none' ? '' : o) : stDefaultDayType(iso); }
@@ -7867,7 +8486,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             document.getElementById('stats-custPanel').classList.remove('hidden');
             if (window.lucide) lucide.createIcons();
         }
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('stats-custPanel'); if (p) p.classList.add('hidden'); } });
+        // Esc ile kapatma: cekirdek/klavye.js
 
         // ---------- Çıktılar ----------
         // ---------- Yazdır: A4 yatay, 3 sayfalık derli toplu rapor ----------
@@ -8066,6 +8685,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             const buf = await wb.xlsx.writeBuffer();
             await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${stFileBase(P)}.xlsx`);
         }
+        /*#end js/istatistik.js*/
     </script>
 </body>
 </html>
