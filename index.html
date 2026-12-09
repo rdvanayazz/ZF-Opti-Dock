@@ -2935,10 +2935,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.3.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.3.2';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.3.2', items: [
+                'Müşteri mailinin konusu "<Müşteri adı> Sevk Bilgilendirmesi – <tarih> – <plaka>" oldu.',
+                'Mail gövdesindeki tablo: Delivery, Kap, Kg, IM Tarihi, Taşıma İrsaliye (kap ve kg toplamlı).'
+            ] },
             { v: '2.3.1', items: [
                 'Müşteri maili sadece "MÜŞTERİ İLETİŞİM" listesindeki müşterilere hazırlanır; listede olmayanlar için uyarı çıkmaz. Listede olup e-postası boş olanlar bildirimde yazılır.',
                 'Hata günlüğüne düşen "move … not allowed" kaydı giderildi (Chrome yeniden adlandırmaya izin vermezse dosya zaten tek seferde yazılıyordu; artık hata sayılmıyor).'
@@ -5853,18 +5857,27 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             xlSanitize(wb);
             return wb.xlsx.writeBuffer();
         }
+        // IM tarihi: hücrede tarih ya da metin olabilir → GG.AA.YYYY
+        function m6MqDateTr(v) {
+            const t = String(v ?? '').trim(); if (!t) return '';
+            let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+            m = /^(\d{1,2})[./](\d{1,2})[./](\d{4})/.exec(t); if (m) return `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}`;
+            const d = new Date(t); return isNaN(d) ? t : `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`;
+        }
         function m6MqBody(dayTr, plate, rows) {
             const F = 'font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000;';
             const T = `border-collapse:collapse;${F}`;
             const c = (v, x = '') => `<td style="border:1px solid #999;padding:4px 10px;${F}${x}">${v}</td>`;
             const h = (v, x = '') => `<th style="border:1px solid #999;padding:4px 10px;background:#eeeeee;text-align:left;${F}font-weight:bold;${x}" bgcolor="#eeeeee">${v}</th>`;
-            const kap = rows.reduce((a, r) => a + (r.kap || 0), 0);
-            const tr = rows.map(r => `<tr>${c(escapeHtml(r.deliv))}${c(r.kap, 'text-align:right;')}${c(escapeHtml(r.city))}${c(escapeHtml(r.irs || '–'))}</tr>`).join('');
+            const kap = rows.reduce((a, r) => a + (r.kap || 0), 0), kg = rows.reduce((a, r) => a + (isFinite(r.kg) ? r.kg : 0), 0);
+            const fkg = v => isFinite(v) ? Number(v).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) : '';
+            const R = 'text-align:right;white-space:nowrap;';
+            const tr = rows.map(r => `<tr>${c(escapeHtml(r.deliv))}${c(r.kap, R)}${c(fkg(r.kg), R)}${c(escapeHtml(m6MqDateTr(r.imT)), 'white-space:nowrap;')}${c(escapeHtml(r.irs || '–'))}</tr>`).join('');
             return `<div style="${F}">
                 <p>Sayın yetkili,</p>
                 <p>${escapeHtml(dayTr)} tarihinde <b>${escapeHtml(plate)}</b> plakalı araçla tarafınıza <b>${kap} kap</b> sevk edilmiştir. Sevk detayı ekteki Excel dosyasındadır.</p>
-                <table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Delivery')}${h('Kap', 'text-align:right;')}${h('Şehir')}${h('Taşıma İrsaliye')}</tr>${tr}
-                <tr>${c('<b>Toplam</b>')}${c(`<b>${kap}</b>`, 'text-align:right;')}${c('')}${c('')}</tr></table>
+                <table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Delivery')}${h('Kap', 'text-align:right;')}${h('Kg', 'text-align:right;')}${h('IM Tarihi')}${h('Taşıma İrsaliye')}</tr>${tr}
+                <tr>${c('<b>Toplam</b>')}${c(`<b>${kap}</b>`, R)}${c(`<b>${fkg(kg)}</b>`, R)}${c('')}${c('')}</tr></table>
                 <p style="margin-top:14px;">${escapeHtml(m6MqSign()).replace(/\n/g, '<br>')}</p></div>`;
         }
         // Dosyayı yarım görünmeden yazar: önce .tmp, bitince adı değiştirilir (desteklenmezse tek seferde yazılır)
@@ -5916,7 +5929,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 await m6MqWrite(dir, jobId + '.xlsx', xbuf, false);
                 const job = {
                     jobId, createdAt: now.toISOString(), shipDate: dayTr, plate, shipTo, customerName: name, to, cc,
-                    subject: `Sevk Bilgilendirmesi – ${dayTr} – ${plate}`, bodyHtml: m6MqBody(dayTr, plate, rows),
+                    subject: `${name} Sevk Bilgilendirmesi – ${dayTr} – ${plate}`, bodyHtml: m6MqBody(dayTr, plate, rows),
                     attachmentFileName: attach, attachmentFile: jobId + '.xlsx',
                     rowKeys: rows.map(o => `${o.deliv}|${o.liste}`), rowCount: rows.length, totalPackages: rows.reduce((a, o) => a + (o.kap || 0), 0)
                 };
