@@ -2157,7 +2157,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
   <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve en çok bekleyen müşteriler); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
-    <div class="note" style="margin-top:3mm"><b>Müşteri mail kuyruğu</b> (Ayarlar › Mail, varsayılan kapalı): SEVK GÜNCEL'deki <b>MÜŞTERİ İLETİŞİM</b> sayfasına Ship-To, ad, e-posta ve Cc yazın (birden çok adres ; ile). "Sevk edildi"ye basılınca e-postası olan her müşteri için ana klasördeki <b>MAIL_KUYRUK</b>'a mail işi ve o müşterinin satırlarının Excel'i bırakılır; PC'deki <b>mail_gonderici.py</b> Outlook ile gönderir. İletişimi olmayan müşteriler atlanır ve bildirimde listelenir. "Akşam özet mailini de kuyruktan gönder" açıksa "Mail hazırla" da taslak yerine kuyruğa yazar.</div>
+    <div class="note" style="margin-top:3mm"><b>Müşteri mail kuyruğu</b> (Ayarlar › Mail, varsayılan kapalı): SEVK GÜNCEL'deki <b>MÜŞTERİ İLETİŞİM</b> sayfasına Ship-To, ad, e-posta ve Cc yazın (birden çok adres ; ile). "Sevk edildi"ye basılınca e-postası olan her müşteri için ana klasördeki <b>MAIL_KUYRUK</b>'a mail işi ve o müşterinin satırlarının Excel'i bırakılır; PC'deki <b>mail_gonderici.py</b> Outlook ile gönderir. Listede olmayan müşterilere mail hazırlanmaz; listede olup e-postası boş olanlar bildirimde yazılır. "Akşam özet mailini de kuyruktan gönder" açıksa "Mail hazırla" da taslak yerine kuyruğa yazar.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>7</span></div>
 </section>
 
@@ -2935,10 +2935,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.3.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.3.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.3.1', items: [
+                'Müşteri maili sadece "MÜŞTERİ İLETİŞİM" listesindeki müşterilere hazırlanır; listede olmayanlar için uyarı çıkmaz. Listede olup e-postası boş olanlar bildirimde yazılır.',
+                'Hata günlüğüne düşen "move … not allowed" kaydı giderildi (Chrome yeniden adlandırmaya izin vermezse dosya zaten tek seferde yazılıyordu; artık hata sayılmıyor).'
+            ] },
             { v: '2.3.0', items: [
                 'Müşteri mail kuyruğu: "Sevk edildi"ye basılınca, SEVK GÜNCEL\'in "MÜŞTERİ İLETİŞİM" sayfasında e-postası olan her müşteri için ana klasördeki MAIL_KUYRUK\'a mail işi (.json) ve sevk eki (.xlsx) bırakılır. Gönderimi PC\'deki mail_gonderici.py Outlook ile yapar.',
                 'Ayarlar › Mail: "Sevk edilince müşterilere otomatik mail kuyruğu oluştur" (varsayılan kapalı), imza satırı ve "Akşam özet mailini de kuyruktan gönder".',
@@ -5808,7 +5812,6 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 const row = ws.getRow(r), key = m6MqShipKey(m6Text(row.getCell(1).value));
                 if (!key) continue;
                 const to = m6MqAddrs(m6Text(row.getCell(3).value)), cc = m6MqAddrs(m6Text(row.getCell(4).value));
-                if (!to.length) continue;
                 map.set(key, { name: m6Text(row.getCell(2).value).trim(), to, cc });
             }
             return map;
@@ -5869,8 +5872,9 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             if (atomic) {
                 const tmp = await dir.getFileHandle(name + '.tmp', { create: true });
                 let w = await tmp.createWritable(); await w.write(data); await w.close();
-                if (typeof tmp.move === 'function') {
-                    try { await tmp.move(name); return; } catch (e) { logError('kuyruk: yeniden adlandırma desteklenmedi', e); }
+                if (typeof tmp.move === 'function' && !window.__mqNoMove) {
+                    try { await tmp.move(name); return; }
+                    catch (e) { window.__mqNoMove = true; /* beklenen: Chrome yerel klasörde yeniden adlandırmaya izin vermeyebilir; tek seferde yazılır */ }
                 }
                 try { await dir.removeEntry(name + '.tmp'); } catch (e) { /* beklenen: zaten taşınmış olabilir */ }
             }
@@ -5898,10 +5902,12 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const plateKey = String(plate).toUpperCase().replace(/[^0-9A-ZÇĞİÖŞÜ]/g, '');
             const groups = new Map();
             seRows.forEach(r => { const o = m6RowObj(sevk.getRow(r), r), k = m6MqShipKey(o.shipTo) || ('?' + m6Norm(o.name)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+            // Sadece MÜŞTERİ İLETİŞİM listesindeki müşterilere mail hazırlanır; listede olmayanlar sessizce geçilir
             const done = [], skipped = [], bad = [];
             for (const [key, rows] of groups) {
                 const name = rows[0].name || rows[0].shipTo, ct = key.startsWith('?') ? null : contacts.get(key);
-                if (!ct) { skipped.push(name); continue; }
+                if (!ct) continue;
+                if (!ct.to.length) { skipped.push(name); continue; }
                 const to = ct.to.filter(m6MqValidAddr), cc = ct.cc.filter(m6MqValidAddr);
                 if (!to.length || to.length !== ct.to.length) { bad.push(name); if (!to.length) continue; }
                 const shipTo = String(rows[0].shipTo).trim(), jobId = `${m6MqStamp(now)}_${m6MqSafeName(shipTo).replace(/\s+/g, '')}_${plateKey}`;
@@ -5919,8 +5925,9 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 done.push(name);
                 const u = M6.undo[M6.undo.length - 1]; if (u) (u.mailKeys = u.mailKeys || []).push(...job.rowKeys);
             }
-            const msg = `${done.length} müşteri için mail kuyruğa alındı` + (skipped.length ? `, ${skipped.length} müşteri atlandı (iletişim yok): ${skipped.join(', ')}` : '') + (bad.length ? `\nGeçersiz adres atlandı: ${bad.join(', ')}` : '');
-            notify(msg, done.length ? 'success' : 'warning', 'Mail kuyruğu');
+            if (!done.length && !skipped.length && !bad.length) return; // bu araçta listedeki müşteri yok
+            const msg = `${done.length} müşteri için mail kuyruğa alındı` + (skipped.length ? `\nListede ama e-postası boş: ${skipped.join(', ')}` : '') + (bad.length ? `\nGeçersiz adres atlandı: ${bad.join(', ')}` : '');
+            notify(msg, done.length && !skipped.length && !bad.length ? 'success' : 'warning', 'Mail kuyruğu');
         }
         // Akşam özet maili: kuyruk işi (birden çok ek: attachments[])
         const M6_MQ_DAILY_KEY = 'zfOptiDockMailKuyrukGunluk';
