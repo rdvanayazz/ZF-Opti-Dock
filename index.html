@@ -1523,6 +1523,20 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                         <div class="flex justify-end"><button type="button" class="btn-mod" style="--mod:#2563eb" onclick="setMailSave()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button></div>
                     </div>
                     <div class="text-xs font-semibold text-slate-500">Cuma günleri o haftanın istatistik raporu PDF olarak otomatik eklenir.</div>
+                    <div class="set-card space-y-3">
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" id="set-mqOn" class="mt-1 w-4 h-4 accent-blue-600">
+                            <span><span class="block text-sm font-extrabold text-slate-900">Sevk edilince müşterilere otomatik mail kuyruğu oluştur</span>
+                            <span class="block text-xs font-semibold text-slate-500">"Sevk edildi"ye basılınca, SEVK GÜNCEL'in "MÜŞTERİ İLETİŞİM" sayfasında e-postası olan her müşteri için ana klasördeki MAIL_KUYRUK'a mail işi bırakılır. Gönderimi PC'deki mail_gonderici.py yapar.</span></span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" id="set-mqDaily" class="mt-1 w-4 h-4 accent-blue-600">
+                            <span><span class="block text-sm font-extrabold text-slate-900">Akşam özet mailini de kuyruktan gönder</span>
+                            <span class="block text-xs font-semibold text-slate-500">Modül 05 "Mail hazırla" taslak açmak yerine maili MAIL_KUYRUK'a bırakır; Outlook'tan doğrudan gider (Kime/CC yukarıdaki alıcılar; Cuma raporu da eklenir).</span></span>
+                        </label>
+                        <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">İmza satırı (müşteri mailleri)</span><textarea id="set-mqSign" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="İyi çalışmalar."></textarea></label>
+                        <div class="flex justify-end"><button type="button" class="btn-mod" style="--mod:#2563eb" onclick="m6MqSaveSettings()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button></div>
+                    </div>
                 </section>
             </main>
         </div>
@@ -2143,6 +2157,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
   <div class="note"><b>Plaka:</b> karttaki kutuya yazınca kendiliğinden işlenir (Enter sevk etmez). <b>Randevu</b> kutucuğu müşteriyi RANDEVU yapar / kaldırır. <b>Bloke:</b> Müşteri kutusuna "hıdır 12 aralık" gibi yazın; müşteri ve tarih bulunur. Not kutusuna açıklamayı ayrıca yazabilirsiniz; not, bloke satırında ve uyarıda görünür. Bloke müşteriye sevkte uyarı çıkar, isterseniz devam edersiniz; ✕ ile kaldırılır.</div>
   <div class="note"><b>İstatistikler:</b> ana sayfadaki mor "İstatistikler" düğmesiyle açılır. Sevk Takip'te açık Sevk Güncel varsa onu kullanır, yoksa dosyayı seçin veya "Son dosya". Dönem seçilir (bugün, bu hafta, bu ay, son 3 ay, özel tarih…); kap, ton, sefer, müşteri, bekleme süresi önceki dönemle karşılaştırılır. Bekleme iş günüyle hesaplanır: Pazar ve tam gün tatiller sayılmaz, yarım gün tatiller (arifeler) yarım gün sayılır, Cumartesi sadece sevk yapıldıysa sayılır. Tatiller ana sayfadaki <b>Ayarlar › Tatil takvimi</b>'nden değiştirilir: bir güne 1 kez tıklayınca tam gün (kırmızı), 2 kez yarım gün (sarı), 3 kez silinir. Müşteri satırına tıklayınca o müşterinin detayı açılır. <b>Yazdır</b> A4 yatay, 3 sayfalık derli toplu bir rapor basar (Özet · Müşteriler ve şehirler · Araçlar ve en çok bekleyen müşteriler); <b>PDF</b> aynı raporu doğrudan PDF dosyası olarak indirir; <b>Excel</b> tüm listeleri verir. Dönem tek bir haftaysa başlıkta ve dosya adında hafta numarası yazar ("Bu hafta · 50"). Araçlar kap sayısına göre sıralanır. Dosyada hiçbir şey değiştirmez.</div>
   <div class="note">Sevk Güncel <b>Excel'de açıkken kaydedilemez</b>; dosyayı kapatıp <b>Kaydet</b>'e basın.</div>
+    <div class="note" style="margin-top:3mm"><b>Müşteri mail kuyruğu</b> (Ayarlar › Mail, varsayılan kapalı): SEVK GÜNCEL'deki <b>MÜŞTERİ İLETİŞİM</b> sayfasına Ship-To, ad, e-posta ve Cc yazın (birden çok adres ; ile). "Sevk edildi"ye basılınca e-postası olan her müşteri için ana klasördeki <b>MAIL_KUYRUK</b>'a mail işi ve o müşterinin satırlarının Excel'i bırakılır; PC'deki <b>mail_gonderici.py</b> Outlook ile gönderir. İletişimi olmayan müşteriler atlanır ve bildirimde listelenir. "Akşam özet mailini de kuyruktan gönder" açıksa "Mail hazırla" da taslak yerine kuyruğa yazar.</div>
   <div class="foot"><span>ZF OptiDock Kullanım Kılavuzu</span><span>7</span></div>
 </section>
 
@@ -2920,10 +2935,16 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.2.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.3.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.3.0', items: [
+                'Müşteri mail kuyruğu: "Sevk edildi"ye basılınca, SEVK GÜNCEL\'in "MÜŞTERİ İLETİŞİM" sayfasında e-postası olan her müşteri için ana klasördeki MAIL_KUYRUK\'a mail işi (.json) ve sevk eki (.xlsx) bırakılır. Gönderimi PC\'deki mail_gonderici.py Outlook ile yapar.',
+                'Ayarlar › Mail: "Sevk edilince müşterilere otomatik mail kuyruğu oluştur" (varsayılan kapalı), imza satırı ve "Akşam özet mailini de kuyruktan gönder".',
+                'Düzeltme: Sevk Takip\'te plakayı yazıp hemen "Sevk edildi"ye basınca sevk yapılmıyordu (2.1.0\'dan beri); artık önce plaka, ardından sevk kaydedilir.',
+                'Geri al ya da Hazır\'a geri alma yapılırsa "bu sevk için mail zaten gönderilmiş olabilir" uyarısı çıkar (kuyruk dosyası silinmez).'
+            ] },
             { v: '2.2.1', items: [
                 'Modül 04 canlı A4 önizleme artık yazdırmayla birebir: aynı sütun genişlikleri, aynı yazı boyu, aynı sayfa bölmesi ve "Sayfa 1 / 5" numaraları (tek yüz ve arkalı önlü).',
                 'Önizlemede hücre düzeltme sürüyor; uzun yazılar yazdırmadaki gibi alt satıra kayar.',
@@ -4084,7 +4105,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (tab === 'cols') { colwRender(); rowhRender(); requestAnimationFrame(pvRender); }
             if (tab === 'tatil') holRender();
             if (tab === 'print') dxSyncToggles();
-            if (tab === 'mail') { const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
+            if (tab === 'mail') { if (typeof m6MqOn === 'function') { document.getElementById('set-mqOn').checked = m6MqOn(); document.getElementById('set-mqDaily').checked = m6MqDailyOn(); document.getElementById('set-mqSign').value = m6MqSign(); } const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
             if (window.lucide) lucide.createIcons();
         }
         function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; setOpen(id ? 'cols' : null); }
@@ -5274,7 +5295,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
 
         function m6Ws() {
             const all = M6.wb.worksheets, f = n => all.find(w => m6Norm(w.name) === n);
-            return { hazir: f('hazir') || all[0], sevk: f('sevkedilen'), sifir: f('sifirlanantarihler') };
+            return { hazir: f('hazir') || all[0], sevk: f('sevkedilen'), sifir: f('sifirlanantarihler'), ilet: f('musteriiletisim') };
         }
         const m6IsHeader = row => m6Norm(m6Text(row.getCell(3).value)) === 'delivery';
         function m6LastRow(ws) {
@@ -5375,6 +5396,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             if (!M6.wb || M6.busy) return;
             M6.busy = true; showBusy('Kaydediliyor…');
             const before = M6.lastBuf, undoLen = M6.undo.length;
+            let ok = false;
             try {
                 await afterPaint();
                 const extra = fn() || '';
@@ -5383,6 +5405,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 M6.undo.push({ buf: before, label }); if (M6.undo.length > 30) M6.undo.shift();
                 M6.lastBuf = buf;
                 const saved = await m6Save(buf);
+                ok = true;
                 notify(label + (extra ? '\n' + extra : '') + (saved ? '' : (FS.dir ? '' : '\nÇalışma klasörü seçili değil: "Kaydet" ile indirin.')), 'success', saved ? 'Kaydedildi' : 'Yapıldı', { label: 'Geri al', fn: m6Undo });
             } catch (e) {
                 logError('m06 işlem: ' + label, e);
@@ -5396,6 +5419,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                     notify('Önceki hâl geri yüklenemedi. Kaydetmeden önce dosyayı yeniden açın.', 'error', 'Dikkat');
                 }
             } finally { M6.busy = false; hideBusy(); m6Render(); }
+            return ok;
         }
         async function m6Undo() {
             if (M6.busy || !M6.undo.length) return;
@@ -5405,6 +5429,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 await m6LoadBuffer(u.buf); M6.lastBuf = u.buf;
                 await m6Save(u.buf);
                 notify(u.label, 'info', 'Geri alındı');
+                if (u.mailKeys && u.mailKeys.length) m6MqWarnReverted(u.mailKeys);
             } catch (e) { notify('Geri alınamadı: ' + (e.message || e), 'error'); }
             finally { M6.busy = false; hideBusy(); m6Render(); }
         }
@@ -5442,8 +5467,10 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const tpl = sevk.getRow(Math.max(2, last)), tplStyles = m6RowStyles(tpl);
             const sorted = [...rowNums].sort((a, b) => a - b);
             let kap = 0;
+            M6.lastShipRows = [];
             sorted.forEach(r => {
                 const src = hazir.getRow(r), dst = sevk.getRow(++last);
+                M6.lastShipRows.push(last);
                 for (let c = 1; c <= 14; c++) {
                     const st = m6Clone(tplStyles[c - 1]), sf = src.getCell(c).fill;
                     if (sf && sf.type === 'pattern' && sf.pattern === 'solid') st.fill = m6Clone(sf); else delete st.fill;
@@ -5738,6 +5765,196 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             m6Render();
         }
 
+
+        // ---------- Müşteri mail kuyruğu: "Sevk edildi" → MAIL_KUYRUK\<jobId>.xlsx + .json ----------
+        // Tarayıcı mail gönderemez; PC'deki mail_gonderici.py bu klasörü tarar ve Outlook ile gönderir.
+        // İletişim bilgisi SEVK GÜNCEL'in "MÜŞTERİ İLETİŞİM" sayfasındadır (Ship-To | Ship to Name | E-posta | Cc).
+        const M6_MQ_KEY = 'zfOptiDockMailKuyruk', M6_MQ_SIGN_KEY = 'zfOptiDockMailImza', M6_MQ_SENT_KEY = 'zfOptiDockMailKuyrukKeys';
+        const M6_MQ_DIR = 'MAIL_KUYRUK', M6_MQ_SHEET = 'MÜŞTERİ İLETİŞİM';
+        function m6MqOn() { try { return localStorage.getItem(M6_MQ_KEY) === '1'; } catch (e) { return false; } }
+        function m6MqSign() { let v = null; try { v = localStorage.getItem(M6_MQ_SIGN_KEY); } catch (e) { /* beklenen: depolama kapalı */ } return v == null || !v.trim() ? 'İyi çalışmalar.' : v; }
+        // Ship-To karşılaştırma anahtarı: boşluk, büyük/küçük harf ve baştaki sıfırlar önemsiz
+        const m6MqShipKey = v => String(v ?? '').replace(/\s+/g, '').toUpperCase().replace(/^0+(?=.)/, '');
+        const m6MqAddrs = v => String(v ?? '').split(/[;,]+/).map(x => x.trim()).filter(Boolean);
+        const m6MqValidAddr = a => /^[^@\s;,]+@[^@\s;,]+\.[^@\s;,]+$/.test(a);
+        // Hücre değerinin düz hâli (formül sonucu / zengin metin)
+        function m6MqRaw(v) {
+            if (v == null) return null;
+            if (v instanceof Date || typeof v !== 'object') return v;
+            if (Array.isArray(v.richText)) return v.richText.map(t => t.text).join('');
+            if ('result' in v) return m6MqRaw(v.result);
+            if ('text' in v) return String(v.text);
+            return null;
+        }
+        // "MÜŞTERİ İLETİŞİM" sayfası yoksa başlıklarıyla oluşturur (diğer sayfalara dokunmaz)
+        function m6MqEnsureSheet() {
+            if (m6Ws().ilet) return false;
+            const ws = M6.wb.addWorksheet(M6_MQ_SHEET);
+            ws.columns = [{ width: 14 }, { width: 42 }, { width: 46 }, { width: 46 }];
+            const h = ws.getRow(1);
+            ['Ship-To', 'Ship to Name', 'E-posta', 'Cc'].forEach((t, i) => {
+                const c = h.getCell(i + 1); c.value = t;
+                c.font = { bold: true, name: 'Calibri', size: 11 };
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9D9D9' } };
+                c.border = { bottom: { style: 'thin', color: { argb: 'FF808080' } } };
+            });
+            ws.views = [{ state: 'frozen', ySplit: 1 }];
+            return true;
+        }
+        // Ship-To → { name, to[], cc[] }
+        function m6MqContacts() {
+            const ws = m6Ws().ilet, map = new Map(); if (!ws) return map;
+            for (let r = 2; r <= ws.rowCount; r++) {
+                const row = ws.getRow(r), key = m6MqShipKey(m6Text(row.getCell(1).value));
+                if (!key) continue;
+                const to = m6MqAddrs(m6Text(row.getCell(3).value)), cc = m6MqAddrs(m6Text(row.getCell(4).value));
+                if (!to.length) continue;
+                map.set(key, { name: m6Text(row.getCell(2).value).trim(), to, cc });
+            }
+            return map;
+        }
+        const m6MqSafeName = s => String(s).replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().replace(/[. ]+$/, '').slice(0, 150);
+        function m6MqStamp(d) { const p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`; }
+        // Ek Excel: Delivery | # packages | Ship-To | Ship to Name | City | Gross Weight | Araç Bilgisi | IM Tarihi | Taşıma İrsaliye
+        // SEVK EDİLEN sütunları: C, D, E, F, G, H, I, M, N
+        const M6_MQ_COLS = [['Delivery', 3, 14], ['# packages', 4, 11], ['Ship-To', 5, 12], ['Ship to Name', 6, 40], ['City', 7, 16], ['Gross Weight', 8, 13], ['Araç Bilgisi', 9, 14], ['IM Tarihi', 13, 12], ['Taşıma İrsaliye', 14, 22]];
+        function m6MqCellOut(col, v) {
+            v = m6MqRaw(v);
+            if (v == null || v === '') return null;
+            if (v instanceof Date) return v;
+            if (col === 4 || col === 8) { const n = parseNumberLoose(v); return isFinite(n) ? n : v; }
+            if ((col === 3 || col === 5) && typeof v === 'string' && /^\d{1,15}$/.test(v.trim()) && !/^0/.test(v.trim())) return Number(v.trim());
+            return v;
+        }
+        async function m6MqXlsx(seRows) {
+            const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Sevk Bilgisi');
+            ws.columns = M6_MQ_COLS.map(([, , w]) => ({ width: w }));
+            const h = ws.getRow(1);
+            M6_MQ_COLS.forEach(([t], i) => {
+                const c = h.getCell(i + 1); c.value = t;
+                c.font = { bold: true, name: 'Calibri', size: 11 };
+                c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9D9D9' } };
+                c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+            });
+            const sevk = m6Ws().sevk;
+            seRows.forEach((r, i) => {
+                const src = sevk.getRow(r), dst = ws.getRow(i + 2);
+                M6_MQ_COLS.forEach(([, col], j) => {
+                    const c = dst.getCell(j + 1); c.value = m6MqCellOut(col, src.getCell(col).value);
+                    if (c.value instanceof Date) c.numFmt = 'dd.mm.yyyy';
+                    if (col === 8 && typeof c.value === 'number') c.numFmt = '#,##0.###';
+                    c.border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
+                });
+            });
+            ws.views = [{ state: 'frozen', ySplit: 1 }];
+            xlSanitize(wb);
+            return wb.xlsx.writeBuffer();
+        }
+        function m6MqBody(dayTr, plate, rows) {
+            const F = 'font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#000;';
+            const T = `border-collapse:collapse;${F}`;
+            const c = (v, x = '') => `<td style="border:1px solid #999;padding:4px 10px;${F}${x}">${v}</td>`;
+            const h = (v, x = '') => `<th style="border:1px solid #999;padding:4px 10px;background:#eeeeee;text-align:left;${F}font-weight:bold;${x}" bgcolor="#eeeeee">${v}</th>`;
+            const kap = rows.reduce((a, r) => a + (r.kap || 0), 0);
+            const tr = rows.map(r => `<tr>${c(escapeHtml(r.deliv))}${c(r.kap, 'text-align:right;')}${c(escapeHtml(r.city))}${c(escapeHtml(r.irs || '–'))}</tr>`).join('');
+            return `<div style="${F}">
+                <p>Sayın yetkili,</p>
+                <p>${escapeHtml(dayTr)} tarihinde <b>${escapeHtml(plate)}</b> plakalı araçla tarafınıza <b>${kap} kap</b> sevk edilmiştir. Sevk detayı ekteki Excel dosyasındadır.</p>
+                <table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Delivery')}${h('Kap', 'text-align:right;')}${h('Şehir')}${h('Taşıma İrsaliye')}</tr>${tr}
+                <tr>${c('<b>Toplam</b>')}${c(`<b>${kap}</b>`, 'text-align:right;')}${c('')}${c('')}</tr></table>
+                <p style="margin-top:14px;">${escapeHtml(m6MqSign()).replace(/\n/g, '<br>')}</p></div>`;
+        }
+        // Dosyayı yarım görünmeden yazar: önce .tmp, bitince adı değiştirilir (desteklenmezse tek seferde yazılır)
+        async function m6MqWrite(dir, name, data, atomic) {
+            if (atomic) {
+                const tmp = await dir.getFileHandle(name + '.tmp', { create: true });
+                let w = await tmp.createWritable(); await w.write(data); await w.close();
+                if (typeof tmp.move === 'function') {
+                    try { await tmp.move(name); return; } catch (e) { logError('kuyruk: yeniden adlandırma desteklenmedi', e); }
+                }
+                try { await dir.removeEntry(name + '.tmp'); } catch (e) { /* beklenen: zaten taşınmış olabilir */ }
+            }
+            const fh = await dir.getFileHandle(name, { create: true });
+            const w = await fh.createWritable(); await w.write(data); await w.close(); // Chrome kapanışta tek seferde yerine koyar
+        }
+        function m6MqRemember(keys) {
+            let o = {}; try { o = JSON.parse(localStorage.getItem(M6_MQ_SENT_KEY) || '{}') || {}; } catch (e) { /* beklenen: bozuk kayıt */ }
+            const now = Date.now(); keys.forEach(k => { o[k] = now; });
+            Object.keys(o).forEach(k => { if (now - o[k] > 45 * 864e5) delete o[k]; });
+            try { localStorage.setItem(M6_MQ_SENT_KEY, JSON.stringify(o)); } catch (e) { logError('kuyruk kaydı', e); }
+        }
+        // Geri alınan satırlardan kuyruğa bırakılmış olan varsa uyarır (kuyruk dosyası silinmez)
+        function m6MqWarnReverted(keys) {
+            let o = {}; try { o = JSON.parse(localStorage.getItem(M6_MQ_SENT_KEY) || '{}') || {}; } catch (e) { /* beklenen: bozuk kayıt */ }
+            if (!keys.some(k => o[k])) return;
+            notify('Bu sevk için müşterilere mail zaten gönderilmiş olabilir. Gerekirse müşteriyi ayrıca bilgilendirin.', 'warning', 'Mail kuyruğu');
+        }
+        async function m6MqQueue(seRows, plate, dayIso) {
+            if (!m6MqOn() || !seRows.length) return;
+            if (!FS.dir || !(await fsEnsure(true))) { notify('Mail için çalışma klasörünü seçin. Bu sevk için müşteri maili oluşturulmadı.', 'warning', 'Mail kuyruğu'); return; }
+            const dir = await subDir(FS.dir, M6_MQ_DIR, true);
+            if (!dir) throw new Error(`"${M6_MQ_DIR}" klasörü oluşturulamadı`);
+            const sevk = m6Ws().sevk, contacts = m6MqContacts(), dayTr = m6IsoToTr(dayIso), now = new Date();
+            const plateKey = String(plate).toUpperCase().replace(/[^0-9A-ZÇĞİÖŞÜ]/g, '');
+            const groups = new Map();
+            seRows.forEach(r => { const o = m6RowObj(sevk.getRow(r), r), k = m6MqShipKey(o.shipTo) || ('?' + m6Norm(o.name)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
+            const done = [], skipped = [], bad = [];
+            for (const [key, rows] of groups) {
+                const name = rows[0].name || rows[0].shipTo, ct = key.startsWith('?') ? null : contacts.get(key);
+                if (!ct) { skipped.push(name); continue; }
+                const to = ct.to.filter(m6MqValidAddr), cc = ct.cc.filter(m6MqValidAddr);
+                if (!to.length || to.length !== ct.to.length) { bad.push(name); if (!to.length) continue; }
+                const shipTo = String(rows[0].shipTo).trim(), jobId = `${m6MqStamp(now)}_${m6MqSafeName(shipTo).replace(/\s+/g, '')}_${plateKey}`;
+                const attach = m6MqSafeName(`SEVK BİLGİSİ ${name} ${dayTr}`) + '.xlsx';
+                const xbuf = await m6MqXlsx(rows.map(o => o.r));
+                await m6MqWrite(dir, jobId + '.xlsx', xbuf, false);
+                const job = {
+                    jobId, createdAt: now.toISOString(), shipDate: dayTr, plate, shipTo, customerName: name, to, cc,
+                    subject: `Sevk Bilgilendirmesi – ${dayTr} – ${plate}`, bodyHtml: m6MqBody(dayTr, plate, rows),
+                    attachmentFileName: attach, attachmentFile: jobId + '.xlsx',
+                    rowKeys: rows.map(o => `${o.deliv}|${o.liste}`), rowCount: rows.length, totalPackages: rows.reduce((a, o) => a + (o.kap || 0), 0)
+                };
+                await m6MqWrite(dir, jobId + '.json', JSON.stringify(job, null, 2), true);
+                m6MqRemember(job.rowKeys);
+                done.push(name);
+                const u = M6.undo[M6.undo.length - 1]; if (u) (u.mailKeys = u.mailKeys || []).push(...job.rowKeys);
+            }
+            const msg = `${done.length} müşteri için mail kuyruğa alındı` + (skipped.length ? `, ${skipped.length} müşteri atlandı (iletişim yok): ${skipped.join(', ')}` : '') + (bad.length ? `\nGeçersiz adres atlandı: ${bad.join(', ')}` : '');
+            notify(msg, done.length ? 'success' : 'warning', 'Mail kuyruğu');
+        }
+        // Akşam özet maili: kuyruk işi (birden çok ek: attachments[])
+        const M6_MQ_DAILY_KEY = 'zfOptiDockMailKuyrukGunluk';
+        function m6MqDailyOn() { try { return localStorage.getItem(M6_MQ_DAILY_KEY) === '1'; } catch (e) { return false; } }
+        async function m6MqDaily(st, subject, html, atts, dayTr) {
+            if (!FS.dir || !(await fsEnsure(true))) { notify('Mail kuyruğu için çalışma klasörünü seçin; bu sefer taslak hazırlanıyor.', 'warning', 'Mail kuyruğu'); return false; }
+            const dir = await subDir(FS.dir, M6_MQ_DIR, true);
+            if (!dir) throw new Error(`"${M6_MQ_DIR}" klasörü oluşturulamadı`);
+            showBusy('Mail kuyruğa yazılıyor…');
+            try {
+                const jobId = `${m6MqStamp(new Date())}_GUNLUK_OZET`;
+                const files = [];
+                for (let i = 0; i < atts.length; i++) {
+                    const a = atts[i], ext = (/\.[a-z0-9]+$/i.exec(a.name) || ['.bin'])[0];
+                    const file = `${jobId}${i ? '_' + (i + 1) : ''}${ext}`;
+                    await m6MqWrite(dir, file, a.data, false);
+                    files.push({ file, name: m6MqSafeName(a.name.replace(/\.[a-z0-9]+$/i, '')) + ext });
+                }
+                const job = { jobId, kind: 'gunluk_ozet', createdAt: new Date().toISOString(), shipDate: dayTr, plate: '', shipTo: '', customerName: 'Günlük sevk özeti',
+                    to: st.to, cc: st.cc || [], subject, bodyHtml: html, attachmentFileName: files[0].name, attachmentFile: files[0].file, attachments: files,
+                    rowKeys: [], rowCount: 0, totalPackages: 0 };
+                await m6MqWrite(dir, jobId + '.json', JSON.stringify(job, null, 2), true);
+                notify(`"${subject}" maili kuyruğa alındı. Bilgisayardaki gönderici birkaç saniye içinde Outlook'tan gönderir.`, 'success', 'Mail kuyruğu');
+                return true;
+            } finally { hideBusy(); }
+        }
+        function m6MqSaveSettings() {
+            const on = document.getElementById('set-mqOn').checked, sign = document.getElementById('set-mqSign').value, daily = document.getElementById('set-mqDaily').checked;
+            try { localStorage.setItem(M6_MQ_KEY, on ? '1' : '0'); localStorage.setItem(M6_MQ_SIGN_KEY, sign); localStorage.setItem(M6_MQ_DAILY_KEY, daily ? '1' : '0'); } catch (e) { logError('mail kuyruğu ayarı', e); }
+            // Açılınca, Sevk Güncel açıksa iletişim sayfası hemen eklenir ki doldurulabilsin
+            if (on && typeof M6 !== 'undefined' && M6.wb && !m6Ws().ilet) m6Mutate(`"${M6_MQ_SHEET}" sayfası eklendi`, () => { m6MqEnsureSheet(); return 'Ship-To, ad ve e-posta yazın; birden çok adresi ; ile ayırın.'; });
+            else notify(on ? 'Sevk edilince müşteri mail kuyruğu oluşturulacak.' : 'Müşteri mail kuyruğu kapalı.', 'success');
+        }
+
         // ---------- Mail: SEVK GÜNCEL ekli Outlook taslağı (.eml, X-Unsent) ----------
         // Tarayıcı mail gönderemez; .eml dosyası indirilir, tıklanınca masaüstü Outlook'ta
         // alıcıları, konusu, özeti ve eki hazır bir taslak açılır. "Gönder" kullanıcıdadır.
@@ -5826,12 +6043,20 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             }
             const htmlFinal = weekly ? html.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">Bu haftanın (<b>${weekly.wl}</b>, ${stTr(weekly.P.from)} – ${stTr(weekly.P.to)}) sevk istatistik raporu da PDF olarak ektedir.</p>` + m) : html;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
+            const subject = `Sevk Güncel - ${dayTr}${weekly ? ` + ${weekly.wl.replace('hafta', 'Hafta')} İstatistik Raporu` : ''}`;
+            // Ayarlarda açıksa taslak yerine MAIL_KUYRUK'a bırakılır; mail_gonderici.py Outlook'tan doğrudan gönderir
+            if (m6MqDailyOn()) {
+                try {
+                    const atts = [{ name: attName, data: M6.lastBuf }].concat(weekly ? [{ name: weekly.name, data: weekly.bytes }] : []);
+                    if (await m6MqDaily(st, subject, htmlFinal, atts, dayTr)) return;
+                } catch (e) { logError('günlük mail kuyruğu', e); notify('Kuyruğa yazılamadı, taslak olarak hazırlanıyor: ' + (e.message || e), 'warning', 'Mail kuyruğu'); }
+            }
             const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
             const eml = [
                 'X-Unsent: 1',
                 'To: ' + st.to.join(', '),
                 ...(st.cc && st.cc.length ? ['Cc: ' + st.cc.join(', ')] : []),
-                'Subject: ' + m6EncWord(`Sevk Güncel - ${dayTr}${weekly ? ` + ${weekly.wl.replace('hafta', 'Hafta')} İstatistik Raporu` : ''}`),
+                'Subject: ' + m6EncWord(subject),
                 'MIME-Version: 1.0',
                 `Content-Type: multipart/mixed; boundary="${B}"`,
                 '',
@@ -6209,6 +6434,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             M6.open.has(key) ? M6.open.delete(key) : M6.open.add(key);
             m6Render();
         }
+        async function m6WaitIdle(ms = 20000) { const t0 = Date.now(); while (M6.busy && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 80)); }
         async function m6ShipGroup(gi) {
             clearTimeout(M6.plateTimer); // bekleyen plaka yazımı varsa sevk zaten plakayı yazar
             const k = M6.view.keys[gi];
@@ -6222,7 +6448,16 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const hit = [...new Map(M6.view.groups.get(k).filter(r => rowNums.includes(r.r)).map(r => blocks.get(m6Norm(r.name))).filter(Boolean).map(b => [b.key, b])).values()];
             if (hit.length && !(await appConfirm(`BLOKE: ${hit.map(b => `${b.name} — ${m6BlockLabel(b)}${b.note ? ' (' + b.note + ')' : ''}`).join('\n')}\n\nYine de sevk edilsin mi?`, 'Yine de sevk et'))) { m6PlateCommit(gi); return; }
             M6.open.delete('g:' + k);
-            m6Mutate(`${plate} sevk edildi`, () => m6Ship(rowNums, plate));
+            // Plaka kutusundan çıkınca plaka kaydı başlamış olabilir: bitmesini bekle (satır numaraları değişmez)
+            await m6WaitIdle();
+            const mq = m6MqOn();
+            M6.lastShipRows = [];
+            const ok = await m6Mutate(`${plate} sevk edildi`, () => { if (mq) m6MqEnsureSheet(); return m6Ship(rowNums, plate); });
+            // Sevk kaydedildikten SONRA: müşteri mail kuyruğu (hata sevki bozmaz)
+            if (ok && mq && M6.lastShipRows.length) {
+                try { await m6MqQueue(M6.lastShipRows.slice(), plate, m6ShipDateIso()); }
+                catch (e) { logError('mail kuyruğu', e); notify('Sevk kaydedildi ama mail kuyruğu oluşturulamadı: ' + (e.message || e), 'error', 'Mail kuyruğu'); }
+            }
         }
         // Plaka kutusu: yazmayı bırakınca (~1 sn) ya da Enter'da satırlara işlenir; sevk etmez
         function m6PlateCommit(gi) {
@@ -6267,7 +6502,8 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
         function m6RevertGroup(si) {
             const rs = M6.view.sg[si]; if (!rs) return;
-            m6Mutate(`${rs[0].arac} Hazır'a geri alındı`, () => m6Revert(rs.map(r => r.r)));
+            const keys = rs.map(r => `${r.deliv}|${String(r.liste || '').trim()}`);
+            m6Mutate(`${rs[0].arac} Hazır'a geri alındı`, () => m6Revert(rs.map(r => r.r))).then(ok => { if (ok) m6MqWarnReverted(keys); });
         }
         document.getElementById('m6-date').addEventListener('change', () => m6Render());
 
