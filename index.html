@@ -2935,10 +2935,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.4.2';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.4.3';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.4.3', items: [
+                'Düzeltme: Modül 04\'te irsaliye PDF\'leri yüklenirken hata günlüğüne düşen "importScripts … blob:null" hatası giderildi. PDF okuyucu artık dosyadan açılınca da kendi arka plan iş parçacığında çalışır (önce yedek yoldan, daha yavaş çalışıyordu).'
+            ] },
             { v: '2.4.2', items: [
                 'Modül 02: eşleştirmeden sonra tabloda yapılan düzeltmeler (müşteri adı, şehir, lokasyon, AN, kap, kg, IM …) liste Sevk Güncel\'e eklendiyse Hazır\'daki aynı delivery satırına anında yazılır.',
                 'Modül 02: İl il yazdır paneli açıkken şehir düzeltilirse il listesi yenilenir; düzeltilen satır çıktıdan düşmez.',
@@ -3670,9 +3673,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         if (window.pdfjsLib) {
             // İnternetsiz sürümde worker dosyanın içine gömülüdür (build.py ekler); yoksa CDN'den yüklenir
             const embeddedWorker = document.getElementById('pdfjs-worker-src');
-            pdfjsLib.GlobalWorkerOptions.workerSrc = embeddedWorker
-                ? URL.createObjectURL(new Blob([embeddedWorker.textContent], { type: 'text/javascript' }))
-                : 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            if (embeddedWorker) {
+                const url = URL.createObjectURL(new Blob([embeddedWorker.textContent], { type: 'text/javascript' }));
+                pdfjsLib.GlobalWorkerOptions.workerSrc = url;
+                // Dosyadan (file://) açılınca pdf.js worker'ı kendisi başlatırken importScripts hatası veriyordu
+                // (blob:null); worker doğrudan oluşturulup verilir. Olmazsa pdf.js kendi yedek yoluna döner.
+                try { pdfjsLib.GlobalWorkerOptions.workerPort = new Worker(url); }
+                catch (e) { /* beklenen: worker açılamazsa pdf.js ana iş parçacığında çalışır */ }
+            } else pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
         }
 
         function expandTasimaIrsaliyeNumbers(rawStr) {
