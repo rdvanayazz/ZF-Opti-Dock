@@ -2935,10 +2935,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.4.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.4.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.4.1', items: [
+                'Düzeltme: İstatistikler ekranında "Bu hafta" karşılaştırması hâlâ hemen önceki günleri (03.12–06.12) alıyordu; artık ekran, PDF ve mail raporu aynı kuralı kullanır (geçen haftanın aynı günleri).',
+                'Geçen ay ↔ ondan önceki ayın tamamı (Kasım ↔ 01–31 Ekim); Bu yıl ↔ geçen yılın aynı günleri (01.01–10.12.2025).'
+            ] },
             { v: '2.4.0', items: [
                 'Rapor maili hatırlatması: iş günlerinde bugün çıkacak yükler bitince ya da saat 17:00\'yi geçince "Akşam rapor mailini gönderebilirsiniz" bildirimi ve "Mail hazırla" düğmesi çıkar (kapatana kadar durur); Uyarılar\'da da görünür. Mail hazırlanınca o gün bir daha hatırlatmaz.',
                 'Rapor mailine haftanın son iş günü haftalık, ayın son iş günü aylık, yılın son iş günü yıllık istatistik raporu PDF olarak eklenir (Cuma tatilse Perşembe vb.).',
@@ -8779,11 +8783,8 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 default: from = document.getElementById('stats-from').value || ym + '-01'; to = document.getElementById('stats-to').value || t;
             }
             if (from > to) [from, to] = [to, from];
-            const len = stDiff(from, to) + 1;
-            const prev = ST.preset === 'all' ? null
-                : ST.preset === 'month' || ST.preset === 'lastmonth'
-                    ? (() => { const d = stD(from); d.setUTCMonth(d.getUTCMonth() - 1); const pf = stIso(d); const pt = stAdd(pf, Math.min(len, stDiff(pf, from)) - 1); return { from: pf, to: pt }; })()
-                    : { from: stAdd(from, -len), to: stAdd(from, -1) };
+            // Önceki dönem tek yerden: stPeriodFor (hafta ↔ geçen haftanın aynı günleri, ay ↔ geçen ayın aynı günleri)
+            const P = stPeriodFor(from, to), len = P.len, prev = ST.preset === 'all' ? null : P.prev;
             return { from, to, len, prev };
         }
         const stIn = (rows, f, t) => rows.filter(r => r.d >= f && r.d <= t);
@@ -8827,7 +8828,13 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             else if (from.slice(8) === '01' && from.slice(0, 7) === to.slice(0, 7)) {
                 const [y, m] = from.split('-').map(Number), py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
                 const pmStr = `${py}-${String(pm).padStart(2, '0')}`, pLast = new Date(py, pm, 0).getDate();
-                prev = { from: `${pmStr}-01`, to: `${pmStr}-${String(Math.min(Number(to.slice(8)), pLast)).padStart(2, '0')}` };
+                const toLast = Number(to.slice(8)) === new Date(y, m, 0).getDate(); // ay tamamsa geçen ayın tamamı
+                prev = { from: `${pmStr}-01`, to: `${pmStr}-${String(toLast ? pLast : Math.min(Number(to.slice(8)), pLast)).padStart(2, '0')}` };
+            }
+            // Yılbaşından başlayan aralık: geçen yılın aynı günleri
+            else if (from.slice(5) === '01-01' && from.slice(0, 4) === to.slice(0, 4)) {
+                const py = Number(from.slice(0, 4)) - 1, md = to.slice(5) === '02-29' ? '02-28' : to.slice(5);
+                prev = { from: `${py}-01-01`, to: `${py}-${md}` };
             }
             return { from, to, len, prev };
         }
