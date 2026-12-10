@@ -1076,6 +1076,14 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .a4-sheet td[contenteditable]:focus { box-shadow: inset 0 0 0 2px #2563eb; background: #fff; }
         .a4-sheet td.ce-td-ed { background: #fef9c3; }
         .a4-sheet-no { position: absolute; left: 0; right: 0; bottom: 4mm; text-align: center; font: 400 7.5pt Arial, sans-serif; color: #475569; }
+
+        /* ---------- Çıktılar: müşteri adı dışında hiçbir hücre alt satıra geçmez (tek düzen) ----------
+           Sütunlar içeriğe göre genişler, kalan yer müşteri adına kalır; ad gerekirse alt satıra geçer. */
+        .lp-doc table th, .lp-doc table td,
+        .app3-print-table th, .app3-print-table td { white-space: nowrap !important; word-wrap: normal !important; overflow-wrap: normal !important; overflow: hidden; text-overflow: ellipsis; }
+        .lp-doc table:not(.app3-print-table) tr > :nth-child(6):not([colspan]),
+        .app3-print-table:not(.lp-table) tr:not(.app3-subtotal-row) > :nth-child(6):not([colspan]) { white-space: normal !important; overflow-wrap: anywhere !important; width: 99%; }
+        .app3-print-table tr.app3-subtotal-row > * { white-space: nowrap !important; }
         /*#end css/app.css*/
     </style>
     <style id="dynamic-print-page-style"></style>
@@ -2935,10 +2943,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.4.3';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.4.4';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.4.4', items: [
+                'Çıktılar (Modül 01, 02 il il, 04 A4 liste): müşteri adı dışında hiçbir hücre alt satıra geçmez. Sütunlar içeriğe göre ayarlanır, kalan yer müşteri adına verilir; sayfada tek düzen görünür.'
+            ] },
             { v: '2.4.3', items: [
                 'Düzeltme: Modül 04\'te irsaliye PDF\'leri yüklenirken hata günlüğüne düşen "importScripts … blob:null" hatası giderildi. PDF okuyucu artık dosyadan açılınca da kendi arka plan iş parçacığında çalışır (önce yedek yoldan, daha yavaş çalışıyordu).'
             ] },
