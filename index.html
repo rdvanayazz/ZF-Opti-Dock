@@ -2935,10 +2935,19 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.3.2';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.4.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.4.0', items: [
+                'Rapor maili hatırlatması: iş günlerinde bugün çıkacak yükler bitince ya da saat 17:00\'yi geçince "Akşam rapor mailini gönderebilirsiniz" bildirimi ve "Mail hazırla" düğmesi çıkar (kapatana kadar durur); Uyarılar\'da da görünür. Mail hazırlanınca o gün bir daha hatırlatmaz.',
+                'Rapor mailine haftanın son iş günü haftalık, ayın son iş günü aylık, yılın son iş günü yıllık istatistik raporu PDF olarak eklenir (Cuma tatilse Perşembe vb.).',
+                'Ay ve yıl raporlarında da başlık: "2026 · Aralık", "2026 · Yıllık"; dosya adı "İstatistik Raporu 2026 - Aralık (01.12-31.12.2026).pdf".'
+            ] },
+            { v: '2.3.3', items: [
+                'İstatistikler: "Bu hafta" artık geçen haftanın aynı günleriyle karşılaştırılır (ör. 07–10.12 ↔ 30.11–03.12). Önceden hemen önceki 4 gün (03–06.12, hafta sonu dahil) alınıyordu, artışlar şişkin görünüyordu.',
+                'Ayın 1\'inden başlayan aralıklar (Bu ay) geçen ayın aynı günleriyle karşılaştırılır.'
+            ] },
             { v: '2.3.2', items: [
                 'Müşteri mailinin konusu "<Müşteri adı> Sevk Bilgilendirmesi – <tarih> – <plaka>" oldu.',
                 'Mail gövdesindeki tablo: Delivery, Kap, Kg, IM Tarihi, Taşıma İrsaliye (kap ve kg toplamlı).'
@@ -3161,7 +3170,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             el.addEventListener('click', close);
             stack.appendChild(el);
             while (stack.children.length > 4) stack.firstElementChild.remove();
-            setTimeout(close, action ? 15000 : (type === 'error' ? 9000 : (type === 'warning' ? 7000 : 4500)));
+            if (!(action && action.sticky)) setTimeout(close, action ? 15000 : (type === 'error' ? 9000 : (type === 'warning' ? 7000 : 4500)));
         }
 
         // ---------- Onay penceresi (confirm yerine) ----------
@@ -4454,6 +4463,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             // 6) Öğleden sonra hâlâ toplanan bugünün listesi
             if (now.getHours() >= 15) lists.filter(l => m6ListDay(l.name) === m6IsoToTr(today) && m6ListStatus(l.name) === 'toplaniyor').forEach(l =>
                 out.push({ lv: 'bilgi', key: 'top:' + l.name, t: `"${l.name}" hâlâ Toplanıyor`, d: `Hazır olduysa Sevk Takip'te listeyi "Hazır" yapın; ancak o zaman günün durumuna girer.`, q: l.name }));
+            // 6b) Akşam rapor maili
+            try { const why = m6ReportDue(); if (why) out.push({ lv: 'bilgi', key: 'rap:' + today, t: 'Akşam rapor maili gönderilmedi', d: why === 'bitti' ? 'Bugünün sevkleri bitti; "Mail hazırla" ile raporu gönderin.' : 'Saat 17:00\'yi geçti; "Mail hazırla" ile raporu gönderin.', goLabel: 'Mail hazırla', go: () => { alertClose(); m6ReportGo(); } }); } catch (e) { logError('rapor uyarısı', e); }
             // 7) Gelecek yılın bayramları
             const y = now.getFullYear(); [y, now.getMonth() >= 10 ? y + 1 : null].filter(Boolean).forEach(yy => {
                 if (typeof stHasBayram === 'function' && !stHasBayram(yy)) out.push({ lv: 'bilgi', key: 'bay:' + yy, t: `${yy} bayram günleri işaretli değil`, d: 'Bekleme süreleri iş günüyle hesaplanır. Ayarlar › Tatil takviminde bayramları işaretleyin.', goLabel: 'Tatil takvimi', go: () => { alertClose(); setOpen('tatil'); } });
@@ -5975,6 +5986,40 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             else notify(on ? 'Sevk edilince müşteri mail kuyruğu oluşturulacak.' : 'Müşteri mail kuyruğu kapalı.', 'success');
         }
 
+
+        // ---------- Akşam rapor maili hatırlatması ----------
+        // İş günü; bugünün sevkleri bitince (bugün çıkacaklarda kalan 0) ya da saat 17:00'yi geçince bir kez hatırlatır.
+        // "Mail hazırla" ile mail hazırlandıysa o gün bir daha hatırlatmaz.
+        const M6_REP_KEY = 'zfOptiDockRaporMail';
+        function m6RepState() { let o = null; try { o = JSON.parse(localStorage.getItem(M6_REP_KEY) || 'null'); } catch (e) { /* beklenen: bozuk kayıt */ } const t = m6TodayIso(); return o && o.day === t ? o : { day: t, sent: false, told: [] }; }
+        function m6RepSave(o) { try { localStorage.setItem(M6_REP_KEY, JSON.stringify(o)); } catch (e) { logError('rapor hatırlatma kaydı', e); } }
+        function m6ReportMarkSent() { if (m6ShipDateIso() !== m6TodayIso()) return; const o = m6RepState(); o.sent = true; m6RepSave(o); alertRefreshSoon(); }
+        // Hatırlatma sebebi ('' = gerek yok)
+        function m6ReportDue() {
+            const t = m6TodayIso(), o = m6RepState();
+            if (o.sent || (typeof stIsCalWork === 'function' && !stIsCalWork(t))) return '';
+            if (M6.todayG1 && M6.todayG1.w === 0 && M6.todayG1.g > 0) return 'bitti';
+            if (new Date().getHours() >= 17) return 'saat';
+            return '';
+        }
+        function m6ReportReminder() {
+            const why = m6ReportDue(); if (!why) return;
+            const o = m6RepState(); if (o.told.includes(why)) return;
+            o.told.push(why); m6RepSave(o);
+            const t = m6TodayIso(), extra = typeof stIsLastWork === 'function'
+                ? [stIsLastWork(t, 'week') && 'haftalık', stIsLastWork(t, 'month') && 'aylık', stIsLastWork(t, 'year') && 'yıllık'].filter(Boolean) : [];
+            notify((why === 'bitti' ? 'Bugünün sevkleri bitti.' : 'Saat 17:00\'yi geçti.') + ' Akşam rapor mailini gönderebilirsiniz.'
+                + (extra.length ? `\nBugün ${extra.join(' ve ')} istatistik raporu da eklenecek.` : ''), 'info', 'Rapor maili',
+                { label: 'Mail hazırla', sticky: true, fn: () => m6ReportGo() });
+            alertRefreshSoon();
+        }
+        async function m6ReportGo() {
+            switchApp('app6Screen');
+            if (!M6.wb && !(await sgEnsure())) return;
+            const d = document.getElementById('m6-date'); if (d && d.value !== m6TodayIso()) { d.value = m6TodayIso(); m6Render(); }
+            m6Mail();
+        }
+        setInterval(() => { try { m6ReportReminder(); } catch (e) { logError('rapor hatırlatma', e); } }, 60000);
         // ---------- Mail: SEVK GÜNCEL ekli Outlook taslağı (.eml, X-Unsent) ----------
         // Tarayıcı mail gönderemez; .eml dosyası indirilir, tıklanınca masaüstü Outlook'ta
         // alıcıları, konusu, özeti ve eki hazır bir taslak açılır. "Gönder" kullanıcıdadır.
@@ -6052,23 +6097,31 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const isT = l => m6ListStatus(l.name) === 'toplaniyor';
             const newRows = lists.filter(isT).flatMap(l => l.rows), oldRows = lists.filter(l => !isT(l)).flatMap(l => l.rows);
             const html = m6MailHtml(dayTr, lists, rows, shipped);
-            // Cuma: o haftanın istatistik raporu PDF olarak eklenir (dosya adında hafta numarası)
-            let weekly = null;
-            const refIso = m6ShipDateIso();
-            if (typeof stWd === 'function' && stWd(refIso) === 4) {
-                showBusy('Haftalık istatistik raporu hazırlanıyor…');
-                try { const P = stWeekPeriod(refIso); weekly = { P, name: `${stFileBase(P)}.pdf`, bytes: await stReportPdf(P), wl: stWeekLabel(P) }; }
-                catch (e) { notify('Haftalık istatistik raporu eklenemedi: ' + (e && e.message || e), 'warning'); }
-                finally { hideBusy(); }
+            // Haftanın son iş günü haftalık, ayın son iş günü aylık, yılın son iş günü yıllık istatistik raporu PDF olarak eklenir
+            const refIso = m6ShipDateIso(), reports = [];
+            if (typeof stIsLastWork === 'function') {
+                const y = refIso.slice(0, 4), m = refIso.slice(0, 7), mEnd = `${m}-${String(new Date(+y, +refIso.slice(5, 7), 0).getDate()).padStart(2, '0')}`;
+                const want = [];
+                if (stIsLastWork(refIso, 'week')) want.push(stWeekPeriod(refIso));
+                if (stIsLastWork(refIso, 'month')) want.push(stPeriodFor(`${m}-01`, mEnd));
+                if (stIsLastWork(refIso, 'year')) want.push(stPeriodFor(`${y}-01-01`, `${y}-12-31`));
+                for (const P of want) {
+                    const L = stPeriodLabel(P);
+                    showBusy(`${L.t} istatistik raporu hazırlanıyor…`);
+                    try { reports.push({ P, L, name: `${stFileBase(P)}.pdf`, bytes: await stReportPdf(P) }); }
+                    catch (e) { notify(`${L.t} istatistik raporu eklenemedi: ` + (e && e.message || e), 'warning'); }
+                    finally { hideBusy(); }
+                }
             }
-            const htmlFinal = weekly ? html.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">Bu haftanın (<b>${weekly.wl}</b>, ${stTr(weekly.P.from)} – ${stTr(weekly.P.to)}) sevk istatistik raporu da PDF olarak ektedir.</p>` + m) : html;
+            const repTxt = reports.map(r => `<b>${r.L.kind === 'week' ? r.L.t : r.L.kind === 'month' ? r.L.t + ' ayı' : r.L.y + ' yılı'}</b> (${stTr(r.P.from)} – ${stTr(r.P.to)})`);
+            const htmlFinal = reports.length ? html.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">${repTxt.join(', ')} sevk istatistik ${reports.length > 1 ? 'raporları' : 'raporu'} da PDF olarak ektedir.</p>` + m) : html;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
-            const subject = `Sevk Güncel - ${dayTr}${weekly ? ` + ${weekly.wl.replace('hafta', 'Hafta')} İstatistik Raporu` : ''}`;
+            const subject = `Sevk Güncel - ${dayTr}${reports.length ? ` + ${reports.map(r => r.L.kind === 'year' ? `${r.L.y} Yıllık` : r.L.t).join(', ')} İstatistik Raporu` : ''}`;
             // Ayarlarda açıksa taslak yerine MAIL_KUYRUK'a bırakılır; mail_gonderici.py Outlook'tan doğrudan gönderir
             if (m6MqDailyOn()) {
                 try {
-                    const atts = [{ name: attName, data: M6.lastBuf }].concat(weekly ? [{ name: weekly.name, data: weekly.bytes }] : []);
-                    if (await m6MqDaily(st, subject, htmlFinal, atts, dayTr)) return;
+                    const atts = [{ name: attName, data: M6.lastBuf }].concat(reports.map(r => ({ name: r.name, data: r.bytes })));
+                    if (await m6MqDaily(st, subject, htmlFinal, atts, dayTr)) { m6ReportMarkSent(); return; }
                 } catch (e) { logError('günlük mail kuyruğu', e); notify('Kuyruğa yazılamadı, taslak olarak hazırlanıyor: ' + (e.message || e), 'warning', 'Mail kuyruğu'); }
             }
             const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
@@ -6091,15 +6144,16 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 `Content-Disposition: attachment; filename="${m6EncWord(attName)}"`,
                 '',
                 m6Wrap76(m6B64(new Uint8Array(M6.lastBuf))),
-                ...(weekly ? ['--' + B,
-                    `Content-Type: application/pdf; name="${m6EncWord(weekly.name)}"`,
+                ...reports.flatMap(r => ['--' + B,
+                    `Content-Type: application/pdf; name="${m6EncWord(r.name)}"`,
                     'Content-Transfer-Encoding: base64',
-                    `Content-Disposition: attachment; filename="${m6EncWord(weekly.name)}"`,
-                    '', m6Wrap76(m6B64(weekly.bytes))] : []),
+                    `Content-Disposition: attachment; filename="${m6EncWord(r.name)}"`,
+                    '', m6Wrap76(m6B64(r.bytes))]),
                 '--' + B + '--',
                 ''
             ].join('\r\n');
             saveAs(new Blob([eml], { type: 'message/rfc822' }), `Sevk Güncel ${dayTr}.eml`);
+            m6ReportMarkSent();
             notify(`İndirme çubuğundaki "Sevk Güncel ${dayTr}.eml" dosyasına tıklayın: Outlook'ta ek ve alıcılar hazır taslak açılır, "Gönder"e basmanız yeterli.\nİpucu: Chrome'da dosyanın menüsünden "Bu türdeki dosyaları her zaman aç" seçerseniz bir dahakine kendiliğinden açılır.`, 'success', 'Mail taslağı hazır');
         }
 
@@ -6157,6 +6211,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             }
             m6RenderInner();
             alertRefreshSoon();
+            try { m6ReportReminder(); } catch (e) { logError('rapor hatırlatma', e); }
             if (!fk) return;
             const el = [...scr.querySelectorAll('input')].find(x => (x.getAttribute('data-fk') || x.getAttribute('onchange')) === fk);
             if (!el || el === document.activeElement) return;
@@ -6211,6 +6266,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const G1 = gauge('m6-g1', rows.filter(r => listHazir(r.liste) && !plainRandevu(r)), shipped.filter(r => listHazir(r.liste) && !plainRandevu(r)));
             const G2 = gauge('m6-g2', rows.filter(r => listHazir(r.liste)), shipped.filter(r => listHazir(r.liste)));
             const G3 = gauge('m6-g3', rows, shipped);
+            M6.todayG1 = dayTr === m6IsoToTr(m6TodayIso()) ? G1 : M6.todayG1;
             document.getElementById('m6-gNote').textContent = `${dayTr} · ${doneCars} araç çıktı`;
             document.getElementById('m6-sumMini').textContent = `Bugün çıkacaklar %${G1.p} · ${G1.w} kap kaldı   ·   Hazır yükler ${G2.w} kap kaldı   ·   Tümü ${G3.w} kap kaldı`;
             document.getElementById('m6-kRows').textContent = pending;
@@ -8742,14 +8798,45 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const a = stIsoWeek(P.from), b = stIsoWeek(P.to);
             return a.y === b.y && a.w === b.w && stWd(P.from) === 0 ? `${a.w}. hafta` : '';
         }
-        // Verilen aralık için dönem (önceki dönem = hemen önceki eşit uzunluk)
-        function stPeriodFor(from, to) { const len = stDiff(from, to) + 1; return { from, to, len, prev: { from: stAdd(from, -len), to: stAdd(from, -1) } }; }
+        // Dönem başlığı: hafta / ay / yıl ("2026 · 50. Hafta", "2026 · Aralık", "2026 · Yıllık")
+        const ST_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+        function stPeriodLabel(P) {
+            const wl = stWeekLabel(P);
+            if (wl) return { y: stIsoWeek(P.from).y, t: wl.replace('hafta', 'Hafta'), kind: 'week' };
+            if (P.from.slice(8) === '01' && P.from.slice(0, 7) === P.to.slice(0, 7)) return { y: +P.from.slice(0, 4), t: ST_MONTHS[+P.from.slice(5, 7) - 1], kind: 'month' };
+            if (P.from.slice(5) === '01-01' && P.from.slice(0, 4) === P.to.slice(0, 4)) return { y: +P.from.slice(0, 4), t: 'Yıllık', kind: 'year' };
+            return null;
+        }
+        // Takvime göre iş günü (hafta içi ve tam gün tatil değil); gelecekteki günler için
+        const stIsCalWork = iso => stWd(iso) < 5 && stDayType(iso) !== 'full';
+        // Haftanın / ayın / yılın son iş günü mü? (Cuma tatilse Perşembe vb.)
+        function stIsLastWork(iso, unit) {
+            if (!stIsCalWork(iso)) return false;
+            const same = d => unit === 'week' ? stWd(d) > stWd(iso) : unit === 'month' ? d.slice(0, 7) === iso.slice(0, 7) : d.slice(0, 4) === iso.slice(0, 4);
+            for (let d = stAdd(iso, 1), i = 0; i < 370 && same(d); d = stAdd(d, 1), i++) if (stIsCalWork(d)) return false;
+            return true;
+        }
+        // Verilen aralık için dönem ve karşılaştırılacak önceki dönem:
+        //  - Pazartesi başlayan hafta (yarım da olsa): geçen haftanın aynı günleri (Pzt–Prş ↔ Pzt–Prş)
+        //  - Ayın 1'inden başlayan aralık: geçen ayın aynı günleri (01–10 Ara ↔ 01–10 Kas)
+        //  - Diğerleri: hemen önceki eşit uzunluk
+        function stPeriodFor(from, to) {
+            const len = stDiff(from, to) + 1;
+            let prev = { from: stAdd(from, -len), to: stAdd(from, -1) };
+            if (stWd(from) === 0 && len <= 7) prev = { from: stAdd(from, -7), to: stAdd(to, -7) };
+            else if (from.slice(8) === '01' && from.slice(0, 7) === to.slice(0, 7)) {
+                const [y, m] = from.split('-').map(Number), py = m === 1 ? y - 1 : y, pm = m === 1 ? 12 : m - 1;
+                const pmStr = `${py}-${String(pm).padStart(2, '0')}`, pLast = new Date(py, pm, 0).getDate();
+                prev = { from: `${pmStr}-01`, to: `${pmStr}-${String(Math.min(Number(to.slice(8)), pLast)).padStart(2, '0')}` };
+            }
+            return { from, to, len, prev };
+        }
         // İçinde bulunulan haftanın Pazartesi'sinden verilen güne
         const stWeekPeriod = iso => stPeriodFor(stAdd(iso, -stWd(iso)), iso);
         // Dosya adı: haftalıksa hafta numarası mutlaka adda
         function stFileBase(P) {
-            const wl = stWeekLabel(P), y = stIsoWeek(P.from).y;
-            return wl ? `İstatistik Raporu ${y} - ${wl.replace('. hafta', '. Hafta')} (${stShort(P.from)}-${stTr(P.to)})` : `İstatistik Raporu ${stTr(P.from)}-${stTr(P.to)}`;
+            const L = stPeriodLabel(P);
+            return L ? `İstatistik Raporu ${L.y} - ${L.t} (${stShort(P.from)}-${stTr(P.to)})` : `İstatistik Raporu ${stTr(P.from)}-${stTr(P.to)}`;
         }
 
         // ---------- Yükleme ----------
@@ -8842,7 +8929,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const H = [];
 
             // Başlık (çıktıda da görünür)
-            H.push(`<div class="flex flex-wrap items-end justify-between gap-2"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Sevk istatistikleri</div><div class="text-2xl font-black text-slate-900">${stWeekLabel(P) ? `<span class="text-indigo-600">${stIsoWeek(P.from).y} · ${stWeekLabel(P).replace('hafta', 'Hafta')}</span> <span class="text-slate-400 font-bold text-lg">·</span> ` : ''}${stTr(P.from)}${P.from !== P.to ? ' – ' + stTr(P.to) : ''}</div></div>
+            H.push(`<div class="flex flex-wrap items-end justify-between gap-2"><div><div class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">Sevk istatistikleri</div><div class="text-2xl font-black text-slate-900">${stPeriodLabel(P) ? `<span class="text-indigo-600">${stPeriodLabel(P).y} · ${stPeriodLabel(P).t}</span> <span class="text-slate-400 font-bold text-lg">·</span> ` : ''}${stTr(P.from)}${P.from !== P.to ? ' – ' + stTr(P.to) : ''}</div></div>
                 <div class="text-xs font-semibold text-slate-500 text-right">${escapeHtml(M6.srcName)} · ${nf(data.total)} sevk satırı okundu${data.bad ? ` · ${nf(data.bad)} satırın sevk tarihi yok/okunamadı, hesaba katılmadı` : ''}<br>Karşılaştırma: ${prevTxt || '—'}</div></div>`);
 
             if (!rows.length) H.push(`<div class="panel p-8 text-center text-slate-500 font-semibold">Bu dönemde sevk yok. Başka bir dönem seçin.</div>`);
@@ -9015,7 +9102,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function stReportHtml(P = ST.period || stPeriod()) {
             const data = stData(), rows = stIn(data.rows, P.from, P.to), A = stAgg(rows);
             const B = P.prev ? stAgg(stIn(data.rows, P.prev.from, P.prev.to)) : null;
-            const t = m6TodayIso(), wl = stWeekLabel(P), per = `${wl ? `${stIsoWeek(P.from).y} · ${wl.replace('hafta', 'Hafta')} · ` : ''}${stTr(P.from)}${P.from !== P.to ? ' – ' + stTr(P.to) : ''}`;
+            const t = m6TodayIso(), PL = stPeriodLabel(P), per = `${PL ? `${PL.y} · ${PL.t} · ` : ''}${stTr(P.from)}${P.from !== P.to ? ' – ' + stTr(P.to) : ''}`;
             const now = new Date(), stamp = `${stTr(t)} ${stPad(now.getHours())}:${stPad(now.getMinutes())}`;
             const head = (title, sub) => `<div class="sr-head"><div><div class="sr-kick">ZF OptiDock · Sevk İstatistikleri</div><div class="sr-title">${title}</div></div><div class="sr-meta"><b>${per}</b><br>${sub || ''}</div></div>`;
             const box = (title, body, cls = '') => `<div class="sr-box ${cls}"><div class="sr-bt">${title}</div>${body}</div>`;
