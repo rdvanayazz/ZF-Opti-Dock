@@ -2935,10 +2935,15 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.4.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.4.2';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.4.2', items: [
+                'Modül 02: eşleştirmeden sonra tabloda yapılan düzeltmeler (müşteri adı, şehir, lokasyon, AN, kap, kg, IM …) liste Sevk Güncel\'e eklendiyse Hazır\'daki aynı delivery satırına anında yazılır.',
+                'Modül 02: İl il yazdır paneli açıkken şehir düzeltilirse il listesi yenilenir; düzeltilen satır çıktıdan düşmez.',
+                'Sevk Takip: araca özel Excel\'de tüm satırlar aynı yükseklikte (alt satıra kayma yok; uzun yazı hücreye sığacak kadar küçülür).'
+            ] },
             { v: '2.4.1', items: [
                 'Düzeltme: İstatistikler ekranında "Bu hafta" karşılaştırması hâlâ hemen önceki günleri (03.12–06.12) alıyordu; artık ekran, PDF ve mail raporu aynı kuralı kullanır (geçen haftanın aynı günleri).',
                 'Geçen ay ↔ ondan önceki ayın tamamı (Kasım ↔ 01–31 Ekim); Bu yıl ↔ geçen yılın aynı günleri (01.01–10.12.2025).'
@@ -5116,14 +5121,44 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const item = finalResult.find(x => x.id === id); if (!item) return; newAN = newAN.trim(); item.AN = newAN;
             if (!newAN) { item.LOK = ''; } else { let fLOK = ''; if (globalStokMap.has(newAN)) { fLOK = globalStokMap.get(newAN); } else { for (let [k,v] of globalStokMap.entries()) { if (k.includes(newAN) || newAN.includes(k)) { fLOK = v; break; } } } item.LOK = fLOK; }
             updateKPIs(); renderTable(getApp2SearchFiltered());
+            app2SyncSg(item, ['AN', 'LOK'], item.Delivery);
+        }
+        // Liste Sevk Güncel'e eklendiyse, Modül 02'deki düzeltme Hazır'daki aynı delivery satırına anında yazılır
+        const APP2_SG_COL = { AN: 1, LOK: 2, Delivery: 3, '# packages': 4, 'Ship-To': 5, 'Ship to Name': 6, City: 7, 'Gross Weight': 8, IM: 12, IM_TARIHI: 13 };
+        function app2SyncSg(item, fields, oldDeliv) {
+            if (typeof M6 === 'undefined' || !M6.wb) return;
+            const key = String(oldDeliv ?? '').trim(); if (!key) return;
+            const hr = m6ParseHazir().flatMap(l => l.rows).find(r => String(r.deliv).trim() === key);
+            if (!hr) return; // henüz Hazır'a eklenmemiş (eklenince güncel hâli gider) ya da sevk edilmiş
+            const num = v => { const t = String(v ?? '').trim(); return /^\d+$/.test(t) && t.length < 16 ? Number(t) : t; };
+            const val = f => f === 'IM' ? (item.KAP_FARK ? `${item.IM || ''}\n${item.KAP_FARK}` : (item.IM || ''))
+                : f === 'Delivery' ? num(item.Delivery) : (f === '# packages' || f === 'Gross Weight') ? (Number(item[f]) || 0) : (item[f] ?? '');
+            const cols = fields.filter(f => APP2_SG_COL[f]);
+            if (!cols.length) return;
+            m6Mutate(`Sevk Güncel güncellendi: ${key}`, () => {
+                const row = m6Ws().hazir.getRow(hr.r);
+                cols.forEach(f => { row.getCell(APP2_SG_COL[f]).value = val(f); });
+                return cols.map(f => f === 'IM_TARIHI' ? 'IM Tarihi' : f).join(', ');
+            });
+        }
+        // İl il yazdır paneli açıksa düzeltmeden sonra il listesi yenilenir (yeni il seçili gelir, seçimler korunur)
+        function app2RefreshCityPanel() {
+            const panel = document.getElementById('app2-cityPanel');
+            if (!panel || panel.classList.contains('hidden')) return;
+            const was = new Map([...document.querySelectorAll('#app2-cityList input')].map(cb => [cb.value, cb.checked]));
+            document.getElementById('app2-cityList').innerHTML = app2Cities().map(([c, n]) =>
+                `<label><input type="checkbox" value="${escapeHtml(c)}" ${was.has(c) && !was.get(c) ? '' : 'checked'}> ${escapeHtml(c)} <span class="cnt">${n}</span></label>`).join('');
         }
         function app2Ce(r, f, val, o = {}) { return ceInput(val, `app2Edit('${r.id}','${f.replace(/'/g, "\\'")}',this.value)`, { ...o, edited: ceIs(r, f) }); }
         function app2Edit(id, field, value) {
             const item = finalResult.find(x => x.id === id); if (!item) return;
             value = String(value).trim();
+            const oldDeliv = item.Delivery;
             item[field] = (field === '# packages' || field === 'Gross Weight') ? ceNum(value) : value;
             ceMark(item, field);
             updateKPIs(); renderTable(getApp2SearchFiltered());
+            app2RefreshCityPanel();
+            app2SyncSg(item, [field], oldDeliv);
         }
         function renderTable(data) {
             const bad = finalResult.filter(r => !r.AN || r.KAP_FARK).length;
@@ -6465,16 +6500,19 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 const border = { top: { style: 'thin' }, left: { style: 'thin' }, bottom: { style: 'thin' }, right: { style: 'thin' } };
                 h.eachCell(c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; c.border = border;
                     c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFE2E8F0' } }; });
+                // Tüm satırlar aynı yükseklikte: alt satıra kaydırma yok, uzun yazı hücreye sığacak kadar küçülür
                 rows.forEach(r => {
                     const src = sheet.getRow(r.r);
-                    const row = ws.addRow(cols.map(c => { const v = src.getCell(c[0]).value; return (v && typeof v === 'object' && !(v instanceof Date)) ? m6Text(v) : v; }));
+                    const row = ws.addRow(cols.map(c => { let v = src.getCell(c[0]).value; v = (v && typeof v === 'object' && !(v instanceof Date)) ? m6Text(v) : v; return typeof v === 'string' ? v.replace(/\s*\r?\n\s*/g, ' · ') : v; }));
+                    row.height = 20;
                     row.eachCell({ includeEmpty: true }, (c, i) => {
                         c.font = { name: 'Calibri', size: 11 }; c.border = border;
-                        c.alignment = { vertical: 'middle', horizontal: cols[i - 1][1] === 'Ship to Name' ? 'left' : 'center', wrapText: true };
+                        c.alignment = { vertical: 'middle', horizontal: cols[i - 1][1] === 'Ship to Name' ? 'left' : 'center', wrapText: false, shrinkToFit: true };
                         if (c.value instanceof Date) c.numFmt = 'dd.mm.yyyy';
                     });
                 });
                 const tot = ws.addRow(cols.map(c => c[1] === '# packages' ? kap : c[1] === 'Gross Weight' ? Math.round(kg * 1000) / 1000 : c[1] === 'Ship to Name' ? 'TOPLAM' : null));
+                tot.height = 20;
                 tot.eachCell({ includeEmpty: true }, c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.border = border; c.alignment = { vertical: 'middle', horizontal: 'center' }; });
                 if (cols.length === COLW_DEFS[kind === 's' ? 'm6s' : 'm6'].def.length) colwApplyExcel(kind === 's' ? 'm6s' : 'm6', ws); else cols.forEach((c, i) => ws.getColumn(i + 1).width = c[2]);
                 const safe = title.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
