@@ -1257,7 +1257,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
                 <div id="m6-blockStripMain" class="hidden flex flex-wrap items-center gap-2"></div>
                 <div id="m6-blockPanel" class="hidden fixed inset-0 z-[120] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) m6ToggleBlock()">
-                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 space-y-3 border border-red-200">
+                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-5 space-y-3 border border-red-200 max-h-[92vh] overflow-y-auto overscroll-contain">
                     <div class="text-sm font-bold text-slate-800 flex items-center gap-2"><i data-lucide="shield-ban" class="w-4 h-4 text-red-600"></i> Müşteri blokesi ve notu <span class="text-xs font-semibold text-slate-500">— müşteri adının bir kısmını yazın (ör. "hıdır"); program müşteriyi bulur.</span></div>
                     <div class="flex flex-wrap items-end gap-3">
                         <div class="flex-1 min-w-[220px]">
@@ -1285,13 +1285,13 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                     <div class="text-xs text-slate-500">Tarihler boşsa siz kaldırana kadar bloke kalır. Sadece bitiş: o güne kadar; başlangıç ve bitiş: o aralıkta gönderilmez. Metinde tarih yazarsanız ("hıdır 12 aralık", "hıdır 15.12 - 20.12") kendiliğinden doldurulur.</div>
                     <div class="pt-3 border-t border-slate-100">
                         <div class="text-xs font-bold text-slate-600 mb-2">Blokeler</div>
-                        <div id="m6-blockStrip" class="flex flex-wrap gap-2"></div>
+                        <div id="m6-blockStrip" class="flex flex-wrap gap-2 max-h-[28vh] overflow-y-auto pr-1"></div>
                     </div>
                     <div class="pt-3 border-t border-slate-100">
                         <div class="text-xs font-bold text-slate-600 mb-2">Müşteri notları</div>
-                        <div id="m6-noteStrip" class="flex flex-wrap gap-2"></div>
+                        <div id="m6-noteStrip" class="flex flex-wrap gap-2 max-h-[28vh] overflow-y-auto pr-1"></div>
                     </div>
-                    <div class="flex justify-end"><button type="button" class="btn-soft" onclick="m6ToggleBlock()">Kapat</button></div>
+                    <div class="flex justify-end sticky -bottom-5 bg-white pt-2 pb-1 -mb-1 border-t border-slate-100"><button type="button" class="btn-soft" onclick="m6ToggleBlock()">Kapat</button></div>
                 </div>
                 </div>
 
@@ -2958,10 +2958,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.5.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.5.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-09';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.5.1', items: [
+                'Bloke penceresi: çok bloke/not eklenince pencere ekrana sığar, listeler kendi içinde kayar; "Kapat" hep görünür.',
+                'Akşam rapor mailine "Müşteri notları" tablosu eklendi (Hazır\'da yükü bekleyen ya da o gün sevk edilen müşterilerin notları).'
+            ] },
             { v: '2.5.0', items: [
                 'Bloke artık tarih aralığıyla konabilir: Başlangıç + Bitiş (o aralıkta gönderme), sadece Bitiş (o güne kadar), sadece Başlangıç (o günden itibaren). Henüz başlamamış bloke listede "(başlamadı)" diye görünür. Metne "hıdır 15.12 - 20.12" yazınca tarihler kendiliğinden dolar.',
                 'Müşteri notu: bloke penceresinde "Sadece not ekle" ile müşteriye kalıcı not yazılır. O müşterinin yükü bir araca verilince (plaka girilince) not ekranda çıkar ve araç kartında sarı kutuda durur.'
@@ -6195,6 +6199,9 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const listRows = items.sort((x, y) => lkey(x.n) < lkey(y.n) ? -1 : lkey(x.n) > lkey(y.n) ? 1 : 0).map(x => x.html).join('');
             const bl = [...m6ActiveBlockMap().values()];
             const blRows = bl.map(b => { const k = rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0); return `<tr>${c(escapeHtml(b.name))}${c(escapeHtml(m6BlockLabel(b)) + (b.note ? ' — ' + escapeHtml(b.note) : ''))}${c(k ? k + ' kap' : '–', 'text-align:right;')}</tr>`; }).join('');
+            // Müşteri notları: sadece Hazır'da bekleyen yükü olan ya da bugün sevk edilen müşteriler (alakasız notlar maili kalabalıklaştırmasın)
+            const ntRel = new Set(rows.concat(shipped).map(r => m6Norm(r.name)));
+            const ntRows = m6Notes().filter(n => ntRel.has(n.key)).map(n => { const k = rows.filter(r => m6Norm(r.name) === n.key).reduce((x, r) => x + r.kap, 0); return `<tr>${c(escapeHtml(n.name))}${c(escapeHtml(n.note))}${c(k ? k + ' kap' : '–', 'text-align:right;')}</tr>`; }).join('');
             return `<div style="${F}">
                 <p>Merhaba,</p>
                 <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
@@ -6205,6 +6212,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 </table>
                 ${listRows ? `<p style="margin-top:14px;"><b>Listeler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Liste')}${h('Bekleyen', 'text-align:right;')}${h('Durum')}</tr>${listRows}</table>` : '<p>Bekleyen liste yoktur.</p>'}
                 ${blRows ? `<p style="margin-top:14px;"><b>Bloke müşteriler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Müşteri')}${h('Bloke')}${h('Bekleyen', 'text-align:right;')}</tr>${blRows}</table>` : ''}
+                ${ntRows ? `<p style="margin-top:14px;"><b>Müşteri notları</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Müşteri')}${h('Not')}${h('Bekleyen', 'text-align:right;')}</tr>${ntRows}</table>` : ''}
                 <p style="margin-top:14px;">İyi çalışmalar.</p></div>`;
         }
         async function m6Mail() {
