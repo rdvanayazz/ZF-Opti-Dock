@@ -1063,6 +1063,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
 
         /* ---------- Modül 04 canlı A4 önizleme: yazdırmayla birebir sayfa ---------- */
         .a4-plate-cap { font-size: 12px; font-weight: 600; color: #334155; margin: 4px auto -10px; width: fit-content; }
+        
         .a4-sheet-wrap { display: flex; justify-content: center; }
         .a4-sheet { width: 297mm; height: 210mm; box-sizing: border-box; padding: 10mm 12mm 11mm; background: #fff; box-shadow: 0 4px 16px rgba(15,23,42,.18); position: relative; overflow: hidden; color: #000; }
         .a4-sheet.is-cont { padding-top: 6mm; }
@@ -1090,7 +1091,24 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .m6-cnote b { color: #92400e; }
         .m6-block.is-planned { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
         .m6-block.is-note { background: #fffbeb !important; color: #92400e !important; border-color: #fde68a !important; }
-        /*#end css/app.css*/
+        /* ---------- İşlem geçmişi penceresi (ODFlow) ---------- */
+#odHistory{margin:auto;width:min(640px,94vw);max-height:85vh;border:1px solid #cbd5e1;border-radius:18px;padding:20px;color:#172c43;background:white;box-shadow:0 18px 60px #00173338}
+#odHistory::backdrop{background:#0f203877}
+#odHistory header,#odEntries section{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#odHistory header{justify-content:space-between;font-size:19px;font-weight:800}
+#odHistory label{display:block;margin:12px 0;font-size:14px;font-weight:600}
+#odHistory small,#odHistory p{font-size:12px;color:#52647a}
+#odHistory button{color:#135798;font-weight:700;font-size:13px;background:#eef5fc;border-radius:8px;padding:7px 11px}
+#odHistory button:hover{background:#dceafa}
+#odEntries{max-height:52vh;overflow:auto;margin-top:14px;font-size:13px}
+#odEntries section{padding:12px 0;border-top:1px solid #dee6ef}
+#odEntries section div{flex:1;min-width:180px;overflow-wrap:anywhere}
+#odHistoryButton{cursor:pointer}
+        
+/* 2.6.1: Canlı A4 önizlemede sütunlar, yazdırmadaki gibi colgroup oranlarıyla gelir; isim sütununu %99'a yayan kural burada uygulanmaz (kap görünür) */
+.a4-sheet .app3-print-table[data-dx] tr > :nth-child(6):not([colspan]) { width: auto; }
+.a4-sheet .app3-print-table[data-dx] th { text-overflow: clip; padding-left: 2px; padding-right: 2px; }
+/*#end css/app.css*/
     </style>
     <style id="dynamic-print-page-style"></style>
 <script type="text/plain" id="pdfjs-worker-src">/**
@@ -1191,6 +1209,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div class="cm-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> seç</span><span><kbd>Enter</kbd> aç</span><span><kbd>Esc</kbd> kapat</span></div>
         </div>
     </div>
+    <!-- İŞLEM GEÇMİŞİ (ODFlow) -->
+    <dialog id="odHistory" class="no-print" aria-label="İşlem geçmişi">
+    <header>İşlem geçmişi<button onclick="this.closest('dialog').close()">Kapat</button></header>
+    <label><input id="odOn" type="checkbox"> Modüle girince son dosyaları otomatik aç</label>
+    <p>Bu tarayıcıda son 30 Sevk Takip işlemi ve açık oturumdaki hücre düzeltmeleri gösterilir. Excel sürümüne dönmek, o işlemden sonraki Excel değişikliklerini de geri alır. Liste durumları ayrı tutulur.</p>
+    <div id="odEntries"></div></dialog>
     <!--#end html/ortak-kilit-bildirim.html-->
     <!--#begin html/m06-sevk-takip.html-->
     <!-- ========================================== -->
@@ -1956,6 +1980,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; farklı AN'ler gri-beyaz sırayla ve kalın çizgiyle ayrılır (yazdırmada araya küçük boşluk da girer); başlık koyu; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
       <div class="note"><b>Sol menü:</b> modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda durur; bugün çıktı alınan modülün yanında saati yazar. <b>Ara (Ctrl+K):</b> müşteri, plaka, delivery, modül numarası ("04") ya da komut ("bloke koy", "tatil takvimi") yazın, Enter ile gidin. <b>Uyarılar</b> (zil): Sevk Güncel'e bakar; çift sevk riski, aynı delivery iki listede, bloke müşteriye plaka, 3+ iş günü bekleyen müşteri ve işaretlenmemiş bayramları listeler. <b>Göster</b> Sevk Takip'te ilgili satırı açar, <b>Yoksay</b> o uyarıyı gizler.</div>
+      <div class="note"><b>Geçmiş</b> (sol menü): Sevk Takip'teki son 30 işlemden önceki Excel sürümünü indirebilir ya da o sürüme dönebilirsiniz; açık oturumdaki hücre düzeltmeleri de buradan geri alınır. "Modüle girince son dosyaları otomatik aç" işaretliyse ana klasördeki son dosyalar modüle girince kendiliğinden açılır. Sevk Güncel başka bir yerde değiştirildiyse üzerine yazılmaz, "Kopyayı indir" önerilir.</div>
       <div class="note"><b>Klasör:</b> ana klasörü (ör. Masaüstü › ZF Dosyaları) bir kez seçin; modül klasörlerini OptiDock oluşturur, "Son dosya" gereken dosyayı tüm alt klasörlerde arar.</div>
       <div class="note"><b>Ayarlar</b> (sol menü): Sütun ve satır (genişlik, satır yüksekliği, sayfa önizlemesi) · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Satır yüksekliği:</b> Modül 01, 02 (İl İl) ve 04 (A4 liste) için ayrı ayrı Sıkı / Normal / Ferah ya da ±0,5 mm; önizleme sayfa sayısını hemen gösterir. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 04 (A4 liste), Modül 05 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
     </div>
@@ -2557,7 +2582,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     <div>
                         <div class="text-[11px] font-extrabold uppercase tracking-wider text-violet-700 mb-1">Sadeleştirme</div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Sevk günü</label>
-                        <input type="date" id="sade-dateInput" onchange="applySadeFilter(); sadeFeedApp3Soon()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
+                        <input type="date" id="sade-dateInput" onchange="m3Pages.sade=0; applySadeFilter(); sadeFeedApp3Soon()" class="px-3 py-2 bg-white border border-slate-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500">
                     </div>
                     <div class="flex gap-2">
                         <div class="kpi"><div class="kpi-label">Listede</div><div id="sade-statTotal" class="kpi-value">0</div></div>
@@ -2958,10 +2983,20 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.5.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
-        const APP_BUILD_DATE = '2026-12-09';
+        const APP_VERSION = '2.6.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_BUILD_DATE = '2026-12-22';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.6.1', items: [
+                'Canlı A4 önizleme: kap sütunu artık görünüyor. Sütun genişlikleri kâğıttakiyle aynı (isim sütunu önizlemede gereğinden fazla genişleyip kap, şehir, kilo sütunlarını sıkıştırıyordu).'
+            ] },
+            { v: '2.6.0', items: [
+                'Modüle girince son dosyalar kendiliğinden açılır (ana klasör seçiliyse). Ayar: sol menü › Geçmiş › "Modüle girince son dosyaları otomatik aç".',
+                'İşlem geçmişi (sol menü › Geçmiş): Sevk Takip\'teki son 30 işlemden önceki Excel sürümü saklanır; "Önceki Excel" ile indirilir, "Öncesine dön" ile geri dönülür. Açık oturumdaki hücre düzeltmeleri de buradan tek tek geri alınır.',
+                'Koruma: Sevk Güncel başka bir yerden değiştiyse üzerine yazılmaz; "Dosya değişti" uyarısı ve "Kopyayı indir" çıkar. Kaydedilmemiş değişiklik varken başka Sevk Güncel açılırken sorulur.',
+                'Sevk Takip: liste durumu artık tarihten tahmin edilmez; her liste "Toplanıyor" başlar, "Hazır"ı siz işaretlersiniz.',
+                'Modül 03: büyük nakliye ve Sevk Güncel dosyaları arka planda okunur (ekran donmaz), tablolar 80\'er satırlık sayfalarla gösterilir, plaka eşleştirme hızlandı (sonuç aynı).'
+            ] },
             { v: '2.5.1', items: [
                 'Bloke penceresi: çok bloke/not eklenince pencere ekrana sığar, listeler kendi içinde kayar; "Kapat" hep görünür.',
                 'Akşam rapor mailine "Müşteri notları" tablosu eklendi (Hazır\'da yükü bekleyen ya da o gün sevk edilen müşterilerin notları).'
@@ -3157,6 +3192,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         });
         document.addEventListener('keydown', e => {
             if (e.key !== 'Escape' || e.defaultPrevented) return;
+            if (document.querySelector('dialog[open]')) return; // <dialog> Esc'yi kendisi kapatır
             const open = ESC_LAYERS
                 .map(l => ({ l, el: document.getElementById(l.id) }))
                 .filter(x => x.el && !x.el.classList.contains('hidden'));
@@ -3276,6 +3312,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (!el.classList.contains('dz')) el = el.closest('.dz');
             if (!el) return;
             el.classList.remove('is-loading', 'is-ok', 'is-error');
+if(state==='loading'&&el.id)window.odReady?.lock(el.id);
             if (state) el.classList.add('is-' + state);
             const st = el.querySelector('.dz-state');
             if (st && stateText !== undefined) st.textContent = stateText;
@@ -3379,9 +3416,11 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             if (slot && badge && badge.parentElement !== slot) slot.appendChild(badge);
             const fpill = document.getElementById('folderPill');
             if (slot && fpill && fpill.nextElementSibling !== badge) slot.insertBefore(fpill, badge);
+if(slot && document.getElementById('odHistoryButton'))slot.insertBefore(document.getElementById('odHistoryButton'),fpill);
             renderSteppers(); renderSide(screenId);
             if (screenId === 'homeScreen') renderHomeDone();
             if (screenId === 'statsScreen' && typeof stOpen === 'function') stOpen();
+window.odReady?.run(screenId);
             window.scrollTo(0, 0);
         }
 
@@ -3466,6 +3505,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             await fsDbSet('work', dir);
             await ensureModuleDirs();
             renderFolderUi();
+window.odReady?.run(currentScreenId());
             notify(`Ana klasör: ${dir.name}\nModül klasörleri içinde hazırlandı. Çıktılar ilgili modül klasörüne kaydedilir; "Son dosya" bu klasörün tüm alt klasörlerinde arar.`, 'success', 'Klasör ayarlandı');
             return true;
         }
@@ -3491,7 +3531,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
         async function onFolderPillClick() {
             if (!FS.dir) return pickWorkFolder();
-            if (!FS.granted) return fsEnsure(true);
+if(!FS.granted){if(await fsEnsure(true))window.odReady?.run(currentScreenId());return;}
             if (await appConfirm(`Çalışma klasörü: ${FS.dir.name}\nFarklı bir klasör seçmek ister misiniz?`, 'Değiştir')) pickWorkFolder();
         }
 
@@ -3597,14 +3637,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                     continue;
                 }
                 if (!extRe.test(name)) continue;
-                try { out.push({ f: await h.getFile(), path: path + name }); } catch (e) { logError('klasördeki dosya okunamadı', e); }
+                try { out.push({ f: ODFlow.remember(await h.getFile(),h), path: path + name }); } catch (e) { logError('klasördeki dosya okunamadı', e); }
             }
             return out;
         }
-        async function findRecentForSlot(slotId) {
+        async function findRecentForSlot(slotId,candidates) {
             const def = SLOT_DEFS[slotId];
             // Ana klasörün tamamı (alt klasörler dahil); seçim kuralı eskisi gibi: son kullanılan > tercih > en yeni
-            const all = await listFolderFilesDeep(FS.dir, /\.(xlsx|xls|csv)$/i);
+            const all = candidates || await listFolderFilesDeep(FS.dir, /\.(xlsx|xls|csv)$/i);
             const lastStem = fileStem(lastSlotFile(slotId));
             const scored = all.map(({ f }) => {
                 const n = normFileName(f.name), st = fileStem(f.name);
@@ -3627,7 +3667,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             try {
                 const f = await findRecentForSlot(slotId);
                 if (!f) { if (!quiet) notify(`${FS.dir.name} klasöründe "${def.label}" dosyası bulunamadı.\nDosyayı klasöre atın (adında ilgili kelime geçsin) veya kutuya sürükleyin.`, 'warning'); return false; }
-                await def.load(f);
+                ODFlow.lock(slotId);await def.load(f);
                 notify(`${f.name}\n(${fmtWhen(f.lastModified)})`, 'info', 'Klasörden yüklendi');
                 return true;
             } catch (e) {
@@ -3644,7 +3684,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // Modül 04: klasördeki (ve bir alt seviyedeki) son 7 günün irsaliye PDF'leri; PDF yoksa en yeni ZIP
-        async function getRecentPdfs() {
+        async function getRecentPdfs(auto=false) {
             if (!(await ensureWorkFolder())) return;
             try {
                 // Aranan yerler: 05\İrsaliye PDF (ve alt klasörleri), 05 klasörü, ana klasör
@@ -3664,10 +3704,10 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 const weekAgo = Date.now() - 7 * 86400000;
                 let recent = pdfs.filter(f => f.lastModified >= weekAgo);
                 if (!recent.length) recent = pdfs;
-                switchApp4Tab('pdfs');
-                if (recent.length) { processApp4PdfFiles(recent, `${FS.dir.name} klasörü`); return; }
-                if (zips.length) { zips.sort((a, b) => b.lastModified - a.lastModified); processFile4Zip(zips[0]); return; }
-                notify(`${FS.dir.name} klasöründe irsaliye PDF'i veya ZIP bulunamadı.`, 'warning');
+if(auto){if(currentScreenId()!=='app4Screen'||app4ZipPdfDocs.length||document.getElementById('app4-tabPanel-pdfs').classList.contains('hidden'))return;}else switchApp4Tab('pdfs');
+                if (recent.length) { await processApp4PdfFiles(recent, `${FS.dir.name} klasörü`); return; }
+                if (zips.length) { zips.sort((a, b) => b.lastModified - a.lastModified); await processFile4Zip(zips[0]); return; }
+if(!auto)                notify(`${FS.dir.name} klasöründe irsaliye PDF'i veya ZIP bulunamadı.`, 'warning');
             } catch (e) { notify('Klasör okunamadı: ' + (e.message || e), 'error'); }
         }
 
@@ -3693,6 +3733,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 if (FS.dir) await fsEnsure(false);
             }
             renderFolderUi();
+window.odReady?.run(currentScreenId());
         })();
         /*#end js/cekirdek/klasor.js*/
     </script>
@@ -4370,8 +4411,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return json;
         }
 
-        function parseRawArrayData(ws) {
-            let rawData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
+        function parseRawArrayData(ws, matrix) {
+            let rawData = matrix || XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
             let rowsMeta = ws['!rows'] || [];
             let delivCol = -1, plakaCol = -1, bayiCol = -1, sehirCol = -1, tasimaIrsCol = -1;
             
@@ -4695,29 +4736,31 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return best || [];
         }
         function readExcelVisibleRows(file, labelId, onDone) {
+return new Promise(resolve=>{let released=false;
             const label = document.getElementById(labelId);
             label.innerText = file.name;
             setDz(label, 'loading', 'Okunuyor…');
             showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
-            reader.onload = function(evt) {
+            reader.onload = async function(evt) {
                 try {
                     const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
                     const rows = app1BestSheetRows(wb);
                     label.innerText = file.name;
                     setDz(label, 'ok', `✓ ${rows.length} satır`);
-                    onDone(rows);
+                    hideBusy();released=true;await onDone(rows);
                 } catch (err) {
                     label.innerText = file.name;
                     setDz(label, 'error', 'Okunamadı');
                     notify('Excel dosyası okunamadı: ' + file.name + '\n' + (err.message || err), 'error');
-                } finally { hideBusy(); }
+                } finally { if(!released)hideBusy();resolve(); }
             };
-            reader.onerror = () => { label.innerText = file.name; setDz(label, 'error', 'Okunamadı'); hideBusy(); };
+            reader.onerror = () => { label.innerText = file.name; setDz(label, 'error', 'Okunamadı'); hideBusy();resolve(); };
             reader.readAsArrayBuffer(file);
+});
         }
-        function processFile1(file) { readExcelVisibleRows(file, 'file1Name', async rows => { rawList1 = await app1MaybeFilterShipment(rows); checkAndProcessApp1(); }); }
-        function processFile2(file) { readExcelVisibleRows(file, 'file2Name', async rows => { rawList2 = await app1MaybeFilterPlate(rows); checkAndProcessApp1(); }); }
+        function processFile1(file) { return readExcelVisibleRows(file, 'file1Name', async rows => { rawList1 = await app1MaybeFilterShipment(rows); checkAndProcessApp1(); }); }
+        function processFile2(file) { return readExcelVisibleRows(file, 'file2Name', async rows => { rawList2 = await app1MaybeFilterPlate(rows); checkAndProcessApp1(); }); }
 
         // ================= Modül 1: numarayla bulma, araç seçme, kontrol =================
         // Seçim penceresi: options = [{ main, sub }] → seçilen sıra no, vazgeçilirse -1
@@ -4837,6 +4880,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
             return true;
         }
         function app1LoadOption(o) {
+ODFlow.lock('dropZone1');ODFlow.lock('dropZone2');
             if (o.plate) document.getElementById('inputPlaka').value = o.plate;
             document.getElementById('inputTransport').value = o.transport && !o.transport.includes(',') ? o.transport : '';
             rawList1 = null; rawList2 = null;
@@ -4978,6 +5022,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function app1Edit(idx, field, value) {
             const item = matchedData[idx]; if (!item) return;
             value = String(value).trim();
+ODFlow.cell('app1Screen',item,field,value,()=>matchedData[idx]===item,v=>app1Edit(idx,field,v??''),item.delivery+' / '+field);
             item[field] = (field === 'packages' || field === 'grossWeight') ? ceNum(value) : value;
             ceMark(item, field);
             const matchedCount = matchedData.filter(i => i.an).length;
@@ -5102,6 +5147,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             return new Promise((resolve) => {
                 document.getElementById(`name-${idx}`).innerText = file.name; setDz(`drop-${idx}`, 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name); const reader = new FileReader();
                 reader.onloadend = () => hideBusy();
+reader.onerror=()=>{setDz('drop-'+idx,'error','Okunamadı');resolve()};
                 reader.onload = function(e) {
                     try {
                         const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' }); let sName = wb.SheetNames[0]; 
@@ -5160,7 +5206,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         });
         function updateKPIs() { let matched = finalResult.filter(r => r.AN).length; document.getElementById('kpiTotalRows').innerText = finalResult.length; document.getElementById('kpiMatchedRows').innerText = `${matched} / ${finalResult.length}`; document.getElementById('kpiTotalPackages').innerText = finalResult.reduce((sum, r) => sum + r['# packages'], 0); document.getElementById('kpiTotalWeight').innerText = finalResult.reduce((sum, r) => sum + r['Gross Weight'], 0).toLocaleString('tr-TR'); document.getElementById('kpiKapFark').innerText = finalResult.filter(r => r.KAP_FARK).length; }
         function updateManualAN(id, newAN) {
-            const item = finalResult.find(x => x.id === id); if (!item) return; newAN = newAN.trim(); item.AN = newAN;
+            const item = finalResult.find(x => x.id === id); if (!item) return; newAN = newAN.trim(); ODFlow.cell('app2Screen',item,'AN',newAN,()=>finalResult.includes(item),v=>updateManualAN(id,v??''),item.Delivery+' / AN');item.AN = newAN;
             if (!newAN) { item.LOK = ''; } else { let fLOK = ''; if (globalStokMap.has(newAN)) { fLOK = globalStokMap.get(newAN); } else { for (let [k,v] of globalStokMap.entries()) { if (k.includes(newAN) || newAN.includes(k)) { fLOK = v; break; } } } item.LOK = fLOK; }
             updateKPIs(); renderTable(getApp2SearchFiltered());
             app2SyncSg(item, ['AN', 'LOK'], item.Delivery);
@@ -5196,6 +5242,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const item = finalResult.find(x => x.id === id); if (!item) return;
             value = String(value).trim();
             const oldDeliv = item.Delivery;
+ODFlow.cell('app2Screen',item,field,value,()=>finalResult.includes(item),v=>app2Edit(id,field,v??''),item.Delivery+' / '+field);
             item[field] = (field === '# packages' || field === 'Gross Weight') ? ceNum(value) : value;
             ceMark(item, field);
             updateKPIs(); renderTable(getApp2SearchFiltered());
@@ -5439,9 +5486,11 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function m6Drop(e, el) { e.preventDefault(); el.classList.remove('drag-active'); if (e.dataTransfer.files.length) m6LoadFile(e.dataTransfer.files[0]); }
         async function m6LoadBuffer(buf) { const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf); M6.cfDropped = xlSanitize(wb); M6.wb = wb; }
         async function m6LoadFile(file) {
+if(M6.busy)return;if(M6.dirty&&!await appConfirm('Kaydedilmemiş Sevk Güncel değişiklikleri var. Yeni dosya açılsın mı?','Değişiklikleri bırak'))return;
             if (!/\.xlsx$/i.test(file.name)) { notify('Sevk Güncel .xlsx olmalıdır (Excel\'de "Farklı Kaydet > .xlsx").', 'error'); return; }
             document.getElementById('app6-fileName').innerText = file.name;
             setDz('app6-dropZone', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
+M6.busy=true;
             try {
                 await afterPaint();
                 const buf = await file.arrayBuffer();
@@ -5449,6 +5498,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 const { sevk } = m6Ws();
                 if (!sevk) notify('"SEVK EDİLEN" sayfası bulunamadı. Sevk etme çalışmaz; doğru dosya mı?', 'warning');
                 M6.lastBuf = buf; M6.undo = []; M6.srcName = file.name; M6.dirty = false; M6.savedAt = ''; M6.shippedNow = new Set(); M6.open = new Set();
+ODFlow.loaded(buf,file);
                 const n = m6ParseHazir().reduce((s, l) => s + l.rows.reduce((a, r) => a + r.kap, 0), 0);
                 if (M6.cfDropped) notify(`Dosyada Excel'in kaydettiği ${M6.cfDropped} biçim kuralı okunamadı; kaydederken bu kurallar çıkarılacak (veriler etkilenmez).`, 'info', 'Bilgi');
                 setDz('app6-dropZone', 'ok', `✓ ${n} kap bekliyor`);
@@ -5458,14 +5508,14 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             } catch (e) {
                 setDz('app6-dropZone', 'error', 'Okunamadı');
                 notify('Sevk Güncel okunamadı: ' + (e.message || e), 'error');
-            } finally { hideBusy(); }
+            } finally { M6.busy=false;hideBusy(); }
         }
         async function m6WriteToFolder(buf) {
             if (!FS.dir) return false;
             if (!(await fsEnsure(true))) return false;
             const dir = await moduleDir('app6Screen', true);
-            const fh = await dir.getFileHandle(M6_FILE, { create: true });
-            const w = await fh.createWritable(); await w.write(buf); await w.close();
+await ODFlow.write(dir,buf);
+
             return true;
         }
         async function m6Save(buf) {
@@ -5479,40 +5529,45 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 return false;
             } catch (e) {
                 M6.dirty = true;
+if(e.conflict){notify(e.message,'error','Dosya değişti',{label:'Kopyayı indir',fn:()=>ODFlow.download(buf)});return false}
                 notify(`Kaydedilemedi: ${e.message || e}\nDosya Excel'de açıksa kapatıp "Kaydet"e basın.`, 'error', 'Kayıt hatası', { label: 'Tekrar dene', fn: m6SaveNow });
                 return false;
             }
         }
         async function m6SaveNow() {
-            if (!M6.lastBuf) return;
+            if (!M6.lastBuf||M6.busy) return;
+M6.busy=true;
             showBusy('Kaydediliyor…');
             try {
                 if (FS.dir) { if (await m6Save(M6.lastBuf)) notify(`${FS.dir.name}\\${moduleDirName('app6Screen')}\\${M6_FILE}`, 'success', 'Kaydedildi'); }
                 else { saveAs(new Blob([M6.lastBuf]), M6_FILE); M6.dirty = false; }
-            } finally { hideBusy(); m6Render(); }
+            } finally { M6.busy=false;hideBusy(); m6Render(); }
         }
         // Her değişiklik buradan geçer: önceki hâli geri al yığınına koyar, uygular, kaydeder
         async function m6Mutate(label, fn) {
             if (!M6.wb || M6.busy) return;
             M6.busy = true; showBusy('Kaydediliyor…');
             const before = M6.lastBuf, undoLen = M6.undo.length;
+const shipped=new Set(M6.shippedNow);
             let ok = false;
             try {
                 await afterPaint();
                 const extra = fn() || '';
                 xlSanitize(M6.wb);
                 const buf = await M6.wb.xlsx.writeBuffer();
-                M6.undo.push({ buf: before, label }); if (M6.undo.length > 30) M6.undo.shift();
+await ODFlow.checkpoint(before,label);
+                M6.undo.push({ buf: before, label, shipped }); if (M6.undo.length > 30) M6.undo.shift();
                 M6.lastBuf = buf;
                 const saved = await m6Save(buf);
-                ok = true;
-                notify(label + (extra ? '\n' + extra : '') + (saved ? '' : (FS.dir ? '' : '\nÇalışma klasörü seçili değil: "Kaydet" ile indirin.')), 'success', saved ? 'Kaydedildi' : 'Yapıldı', { label: 'Geri al', fn: m6Undo });
+ok=saved||!FS.dir;
+if(ok)                notify(label + (extra ? '\n' + extra : '') + (saved ? '' : (FS.dir ? '' : '\nÇalışma klasörü seçili değil: "Kaydet" ile indirin.')), 'success', saved ? 'Kaydedildi' : 'Yapıldı', { label: 'Geri al', fn: m6Undo });
             } catch (e) {
                 logError('m06 işlem: ' + label, e);
                 notify('İşlem yapılamadı: ' + (e.message || e), 'error');
                 // Yarım kalan değişikliği geri sar: tablo, son kayıt ve geri al yığını önceki hâline döner
                 if (M6.undo.length > undoLen && M6.undo[M6.undo.length - 1].buf === before) M6.undo.pop();
                 M6.lastBuf = before;
+M6.shippedNow=shipped;
                 if (before) try { await m6LoadBuffer(before); }
                 catch (e2) {
                     logError('m06 geri sarma', e2);
@@ -5526,11 +5581,13 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const u = M6.undo.pop();
             M6.busy = true; showBusy('Geri alınıyor…');
             try {
+await ODFlow.checkpoint(M6.lastBuf,'Geri al · '+u.label);
                 await m6LoadBuffer(u.buf); M6.lastBuf = u.buf;
-                await m6Save(u.buf);
-                notify(u.label, 'info', 'Geri alındı');
+M6.shippedNow=u.shipped||new Set();
+const saved=await m6Save(u.buf);
+if(saved||!FS.dir)                notify(u.label, 'info', 'Geri alındı');
                 if (u.mailKeys && u.mailKeys.length) m6MqWarnReverted(u.mailKeys);
-            } catch (e) { notify('Geri alınamadı: ' + (e.message || e), 'error'); }
+            } catch (e) { M6.undo.push(u); notify('Geri alınamadı: ' + (e.message || e), 'error'); }
             finally { M6.busy = false; hideBusy(); m6Render(); }
         }
 
@@ -5892,7 +5949,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
 
         // ---------- Liste durumu: Toplanıyor / Hazır ----------
-        // Varsayılan: listenin tarihi bugünse "Toplanıyor", daha eskiyse "Hazır". Kullanıcı her an değiştirebilir;
+// Tarih hazır onayı yerine geçmez.
         // seçim bu bilgisayarda (localStorage) liste adına göre saklanır.
         const M6_STATUS_KEY = 'zfOptiDockListStatus';
         function m6ListDay(name) { const m = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(String(name)); return m ? `${m[1].padStart(2, '0')}.${m[2].padStart(2, '0')}.${m[3]}` : ''; }
@@ -5900,14 +5957,15 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function m6ListStatus(name) {
             const st = m6StatusMap()[name];
             if (st === 'toplaniyor' || st === 'hazir') return st;
-            return m6ListDay(name) === m6IsoToTr(m6TodayIso()) ? 'toplaniyor' : 'hazir';
+return 'toplaniyor';
         }
         function m6SetListStatus(i, st) {
             const l = (M6.view && M6.view.lists || [])[i]; if (!l) return;
+const old=m6ListStatus(l.name);if(old===st)return;
             const map = m6StatusMap(); map[l.name] = st;
             // Hazır'da artık olmayan listelerin kayıtlarını temizle
             const live = new Set(M6.view.lists.map(x => x.name)); Object.keys(map).forEach(k => { if (!live.has(k)) delete map[k]; });
-            try { localStorage.setItem(M6_STATUS_KEY, JSON.stringify(map)); } catch (e) { logError('sevk durumu kaydedilemedi', e); }
+            try { localStorage.setItem(M6_STATUS_KEY, JSON.stringify(map));ODFlow.status(l.name,old,st); } catch (e) { logError('sevk durumu kaydedilemedi', e); }
             m6Render();
         }
 
@@ -6785,8 +6843,77 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             return normalizeHeaderName(String(val ?? '')).includes('antrepo');
         }
 
-        async function processSadeFile(file) {
+        function readM3Book(buf, mode) {
+    const wb=XLSX.read(new Uint8Array(buf),{type:'array',...(mode==='nakliye'?{}:{sheets:0}),...(mode==='identify'?{sheetRows:1}:{})});
+    let foundSheet=wb.SheetNames[0], headerIdx=0;
+    for(const sn of wb.SheetNames){
+        const ws=wb.Sheets[sn];
+        if(!ws || !ws['!ref']) continue;
+        const range=XLSX.utils.decode_range(ws['!ref']);
+        // Ignore trailing formatting while keeping the original Excel row offsets.
+        if((range.e.r-range.s.r+1)*(range.e.c-range.s.c+1)>250000){
+            let r=range.s.r,c=range.s.c;
+            for(const k in ws){
+                if(k[0]==='!' || ws[k]?.v==null || ws[k].v==='')continue;
+                const pos=XLSX.utils.decode_cell(k);
+                r=Math.max(r,pos.r);c=Math.max(c,pos.c);
+            }
+            range.e={r,c};ws['!ref']=XLSX.utils.encode_range(range);
+        }
+        if(mode!=='nakliye')break;
+        const top=XLSX.utils.sheet_to_json(ws,{header:1,range:{s:range.s,e:{c:range.e.c,r:Math.min(range.e.r,range.s.r+14)}}});
+        const idx=top.findIndex(row=>row.some(v=>normalizeHeaderName(v)==='sevktarihi'));
+        if(idx>=0){foundSheet=sn;headerIdx=idx;break}
+    }
+    const ws=wb.Sheets[foundSheet];
+    if(!ws?.['!ref'])throw Error('Excel içinde veri bulunamadı');
+    const range=XLSX.utils.decode_range(ws['!ref']);
+    const opts={header:1,defval:'',blankrows:true};
+    const rawVals=XLSX.utils.sheet_to_json(ws,opts);
+    const dispVals=mode==='identify'?[]:XLSX.utils.sheet_to_json(ws,{...opts,raw:false});
+    return {foundSheet,headerIdx,range,rawVals,dispVals};
+}
+let m3Script;
+async function readM3(buf,mode){
+    let worker,url;
+    try{
+        if(!m3Script)m3Script=Array.from(document.scripts).find(el=>el.textContent.slice(0,120).includes('xlsx.full.min.js'))?.textContent;
+        if(!m3Script || !window.Worker)return readM3Book(buf,mode);
+        url=URL.createObjectURL(new Blob([m3Script,'\n;',normalizeHeaderName.toString(),'\n',readM3Book.toString(),
+        '\nself.onmessage=e=>{try{self.postMessage(readM3Book(...e.data))}catch(err){self.postMessage({error:err.message})}}'],{type:'text/javascript'}));
+        try{worker=new Worker(url)}catch{return readM3Book(buf,mode)}
+        return await new Promise((resolve,reject)=>{
+            worker.onmessage=e=>e.data.error?reject(Error(e.data.error)):resolve(e.data);
+            worker.onerror=worker.onmessageerror=()=>reject(Error('Excel arka planda okunamadı'));
+            worker.postMessage([buf,mode]);
+        });
+    }finally{worker?.terminate();if(url)URL.revokeObjectURL(url)}
+}
+const m3Pages={sade:0,app3:0};
+function m3Page(body,kind,rows,redraw){
+    const size=80, max=Math.max(0,Math.ceil(rows.length/size)-1);
+    const page=m3Pages[kind]=Math.min(max,m3Pages[kind]);
+    const start=page*size, scroller=body.closest('table').parentElement;
+    let nav=document.getElementById(kind+'-pages');
+    if(!nav){nav=document.createElement('div');nav.id=kind+'-pages';scroller.before(nav)}
+    nav.replaceChildren();
+    if(max){
+        for(const delta of [-1,1]){
+            const btn=document.createElement('button');
+            btn.type='button';btn.className='chip';btn.textContent=delta<0?'‹ Önceki':'Sonraki ›';
+            btn.disabled=delta<0?page===0:page===max;
+            btn.onclick=()=>{m3Pages[kind]=page+delta;redraw();scroller.scrollTop=0};
+            nav.append(btn);
+            if(delta<0)nav.append(' '+(start+1)+'–'+Math.min(start+size,rows.length)+' / '+rows.length+' ');
+        }
+    }
+    return {start,items:rows.slice(start,start+size)};
+}
+let m3SevkSeq=0,m3NakSeq=0;
+async function processSadeFile(file) {
+            const seq=++m3NakSeq;
             if (!file) return;
+            clearTimeout(window.__sadeFeedT);
             const nameEl = document.getElementById('sade-fileName');
             const infoEl = document.getElementById('sade-fileInfo');
             nameEl.innerText = file.name;
@@ -6796,25 +6923,9 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             try {
                 const buf = await readFileAsArrayBuffer(file);
                 await afterPaint();
-                const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-
-                // SEVK TARİHİ başlığı olan ilk sayfayı bul (yoksa ilk sayfa)
-                let foundSheet = null, headerIdx = 0;
-                for (const sn of wb.SheetNames) {
-                    const ws = wb.Sheets[sn];
-                    if (!ws || !ws['!ref']) continue;
-                    const top = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true, range: 0 }).slice(0, 15);
-                    const idx = top.findIndex(row => (row || []).some(c => normalizeHeaderName(String(c)) === 'sevktarihi'));
-                    if (idx !== -1) { foundSheet = sn; headerIdx = idx; break; }
-                }
-                if (!foundSheet) foundSheet = wb.SheetNames[0];
-                const ws = wb.Sheets[foundSheet];
-                if (!ws || !ws['!ref']) throw new Error('Excel içinde veri bulunamadı');
-
-                const range = XLSX.utils.decode_range(ws['!ref']);
-                const rawVals = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true, blankrows: true });
-                const dispVals = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: true });
-
+                const {foundSheet,headerIdx,range,rawVals,dispVals}=await readM3(buf,'nakliye');
+                if(seq!==m3NakSeq)return;
+                m3Pages.sade=0;
                 const headerRow = rawVals[headerIdx] || [];
                 const norms = headerRow.map(h => normalizeHeaderName(String(h)));
                 sadeDateCol = norms.findIndex(h => h === 'sevktarihi');
@@ -6833,7 +6944,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                     const antrepo = sadeYerCol !== -1 ? sadeIsAntrepo(row[sadeYerCol]) : row.some(c => sadeIsAntrepo(c));
                     sadeRows.push({
                         excelRow: r + range.s.r + 1,
-                        display: dispVals[r] || [],
+                        raw: row, display: dispVals[r] || [],
                         dateKey: sadeToDateKey(row[sadeDateCol]),
                         planda: /planda|beklemede/.test(normalizeHeaderName(String(row[sadeDateCol] ?? ''))),
                         antrepo
@@ -6875,18 +6986,20 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             document.getElementById('sade-statKept').innerText = sadeKeptRows.length;
             document.getElementById('sade-previewBadge').innerText = `${sadeKeyToTrSafe(dayKey)} — ${sadeKeptRows.length} satır`;
 
+            if(document.getElementById('sade-previewArea').classList.contains('hidden'))return;
             const cols = [];
             for (let c = 0; c <= sadeLastCol; c++) cols.push(c);
             document.getElementById('sade-previewHead').innerHTML =
                 `<tr><th class="text-center">#</th>${cols.map(c => `<th style="${c === sadeDateCol ? 'background:#cffafe;color:#155e75' : (c === sadeYerCol ? 'background:#ccfbf1;color:#115e59' : '')}">${escapeHtml(sadeHeaders[c] || '')}</th>`).join('')}</tr>`;
 
             const body = document.getElementById('sade-previewBody');
+            const page=m3Page(body,'sade',sadeKeptRows,applySadeFilter);
             if (sadeKeptRows.length === 0) {
                 body.innerHTML = `<tr><td colspan="${cols.length + 1}" class="p-6 text-center text-xs font-semibold text-slate-500">${sadeKeyToTrSafe(dayKey)} tarihinde ANTREPO satırı bulunamadı.</td></tr>`;
                 return;
             }
             // Tüm hücreler düzenlenebilir; elle değiştirilenler çıktıya bu değerle yazılır (r.edits[sütun])
-            body.innerHTML = sadeKeptRows.map((r, i) => `<tr><td class="text-center font-semibold text-slate-400">${i + 1}</td>${cols.map(c => {
+            body.innerHTML = page.items.map((r, i) => `<tr><td class="text-center font-semibold text-slate-400">${page.start+i + 1}</td>${cols.map(c => {
                 const edited = r.edits && (c in r.edits);
                 const v = edited ? r.edits[c] : ((c === sadeDateCol && r.dateKey) ? sadeKeyToTr(r.dateKey) : String(r.display[c] ?? ''));
                 return `<td class="whitespace-nowrap ${c === sadeYerCol ? 'font-bold text-teal-800' : ''}">${ceInput(v, `sadeEdit(${r.excelRow},${c},this.value)`, { edited })}</td>`;
@@ -6894,6 +7007,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
         function sadeEdit(excelRow, col, value) {
             const r = sadeRows.find(x => x.excelRow === excelRow); if (!r) return;
+const ed=r.edits||={};const had=col in ed;ODFlow.cell('app3Screen',ed,col,value,()=>sadeRows.includes(r),v=>{if(had)ed[col]=v;else delete ed[col];applySadeFilter();sadeFeedApp3Soon()},'Nakliye · satır '+excelRow+' / sütun '+(Number(col)+1));
             (r.edits || (r.edits = {}))[col] = String(value);
             applySadeFilter();
             sadeFeedApp3Soon();
@@ -7011,8 +7125,14 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             showBusy('Sadeleştiriliyor…');
             try {
                 await afterPaint();
-                const out = await buildSadeOutput();
-                processFile3_2(makeXlsxFile(out.buffer, out.fileName));
+                const matrix=[sadeHeaders,...sadeKeptRows.map(item=>{
+                    const row=item.raw.slice(0,sadeLastCol+1);
+                    for(const [c,v] of Object.entries(item.edits||{}))row[+c]=sadeEditValue(v);
+                    return row;
+                })];
+                rawList3_2=parseRawArrayData({},matrix).dataList;
+                setDz('sade-dropZone','ok',`✓ ${rawList3_2.length} satır kaldı`);
+                checkAndProcessApp3();
             } catch (err) {
                 logError('sadeFeedApp3', err);
                 notify('Sadeleştirme başarısız: ' + (err.message || err), 'error');
@@ -7021,6 +7141,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function sadeFeedApp3Soon() { clearTimeout(window.__sadeFeedT); window.__sadeFeedT = setTimeout(sadeFeedApp3, 400); }
         function sadeTogglePreview() {
             const a = document.getElementById('sade-previewArea'), open = a.classList.toggle('hidden') === false;
+            if(open)applySadeFilter();
             document.getElementById('sade-previewBtn').innerHTML = `<i data-lucide="list" class="w-4 h-4"></i> ${open ? 'Kalan satırları gizle' : 'Kalan satırları göster'}`;
             if (window.lucide) lucide.createIcons();
         }
@@ -7049,8 +7170,8 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         async function handleMultipleFilesApp3(files) {
             for (let f of files) {
                 const s = await identifyFileSlotApp3(f);
-                if (s === 1) processFile3_1(f);
-                if (s === 2) processSadeFile(f);
+                if (s === 1) await processFile3_1(f);
+                if (s === 2) await processSadeFile(f);
             }
         }
         
@@ -7060,15 +7181,11 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 if (n.includes('güncel') || n.includes('guncel')) return resolve(1);
                 if (n.includes('zf') || n.includes('takip') || n.includes('sipariş') || n.includes('siparis')) return resolve(2);
                 
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    try {
-                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-                        const h = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 })[0].map(x => String(x).toLowerCase().trim());
+                readFileAsArrayBuffer(file).then(buf=>readM3(buf,'identify')).then(({rawVals})=>{
+                        const h=(rawVals[0]||[]).map(x=>String(x).toLowerCase().trim());
                         if (h.includes('kap') || h.includes('shiptoname') || h.includes('ship to name')) resolve(1);
                         else resolve(2);
-                    } catch(err) { resolve(2); }
-                }; reader.readAsArrayBuffer(file);
+                     }).catch(()=>resolve(2));
             });
         }
 
@@ -7077,18 +7194,17 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function handleFileInput3_1(e) { if(e.target.files.length) processFile3_1(e.target.files[0]); }
         function handleFileInput3_2(e) { if(e.target.files.length) processFile3_2(e.target.files[0]); }
 
-        function processFile3_1(file) {
-            document.getElementById('app3-file1Name').innerText = file.name; setDz('app3-dropZone1', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
-            const reader = new FileReader();
-            reader.onloadend = () => hideBusy();
-            reader.onload = function(evt) {
-              try {
-                originalFile3_1_Buffer = evt.target.result; 
-                const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                const ws = wb.Sheets[wb.SheetNames[0]];
-                let res = parseRawArrayData(ws);
+        async function processFile3_1(file) {
+            const seq=++m3SevkSeq;
+            document.getElementById('app3-file1Name').innerText=file.name;
+            setDz('app3-dropZone1','loading','Okunuyor…');showBusy('Okunuyor: '+file.name);
+            try {
+                const buf=await readFileAsArrayBuffer(file);
+                const {rawVals,dispVals:rawData}=await readM3(buf,'sevk');
+                if(seq!==m3SevkSeq)return;
+                originalFile3_1_Buffer=buf;
+                let res=parseRawArrayData({},rawVals);
                 app3ColMap = { delivCol: res.delivCol, bayiCol: res.bayiCol, sehirCol: res.sehirCol };
-                let rawData = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: true });
                 app3RawSheetMatrix = rawData;
                 
                 app3HeaderRowIndex = 0;
@@ -7120,13 +7236,14 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 setDz('app3-dropZone1', 'error', 'Okunamadı');
                 notify('Sevk güncel dosyası okunamadı: ' + (err.message || err));
               }
-            }; reader.readAsArrayBuffer(file);
+            finally {hideBusy()}
         }
 
         function processFile3_2(file) {
+return new Promise(resolve=>{
             setDz('sade-dropZone', 'loading', 'Okunuyor…'); showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
-            reader.onloadend = () => hideBusy();
+reader.onloadend=()=>{hideBusy();resolve()};
             reader.onload = function(evt) {
               try {
                 const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
@@ -7139,6 +7256,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 notify('Sipariş takip dosyası okunamadı: ' + (err.message || err));
               }
             }; reader.readAsArrayBuffer(file);
+});
         }
 
         function checkAndProcessApp3() {
@@ -7159,6 +7277,29 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                     }
                 }
             });
+            const exact=new Map(),last=new Map(),root=new Map();
+            plakaList.forEach((x,i)=>{
+                x.order=i;
+                const k=x.irsStr;
+                if(!exact.has(x.irsNoZero))exact.set(x.irsNoZero,x);
+                if(k.length>=4&&!last.has(k.slice(-4)))last.set(k.slice(-4),x);
+                let node=root;
+                for(let j=k.length-1;j>=0;j--){
+                    if(!node.has(k[j]))node.set(k[j],new Map());
+                    node=node.get(k[j]);node.first??=x;
+                }
+                node.end??=x;
+            });
+            function suffixMatch(k){
+                let node=root,best;
+                for(let j=k.length-1;j>=0;j--){
+                    node=node.get(k[j]);if(!node)break;
+                    if(k.length-j<3)continue;
+                    const x=j===0?node.first:node.end;
+                    if(x&&(!best||x.order<best.order))best=x;
+                }
+                return best;
+            }
             matchedData3 = []; let matchedCount = 0;
             rawList3_1.forEach((item, idx) => {
                 let deliveryOriginal = item.delivery; let bayiAdi = item.bayi; let sehirAdi = item.sehir;
@@ -7173,13 +7314,8 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                         let delivNoZero = delivStr.replace(/^0+/, '');
                         let last4Deliv = delivStr.length >= 4 ? delivStr.slice(-4) : delivStr; 
                         if(!delivStr) continue;
-                        let bestMatch = plakaList.find(x => x.irsNoZero === delivNoZero && delivNoZero !== '');
-                        if (!bestMatch && delivNoZero !== '') {
-                            bestMatch = plakaList.find(x => x.irsStr !== '' && x.irsStr.length >= 3 && delivStr.length >= 3 && (delivStr.endsWith(x.irsStr) || x.irsStr.endsWith(delivStr)));
-                        }
-                        if (!bestMatch && last4Deliv.length >= 4) {
-                            bestMatch = plakaList.find(x => { let last4Irs = x.irsStr.length >= 4 ? x.irsStr.slice(-4) : x.irsStr; return last4Deliv === last4Irs; });
-                        }
+                        let bestMatch = delivNoZero ? exact.get(delivNoZero)||suffixMatch(delivStr) : null;
+                        if(!bestMatch && last4Deliv.length>=4) bestMatch=last.get(last4Deliv);
                         if (bestMatch) {
                             matchedPlaka = bestMatch.plk;
                             matchedTasimaIrs = bestMatch.tasimaIrs || '';
@@ -7236,12 +7372,14 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function updateApp3Field(id, field, value) { 
             const item = matchedData3.find(x => x.id === id); 
             if (item) { 
+ODFlow.cell('app3Screen',item,field,value.trim(),()=>matchedData3.includes(item),v=>{updateApp3Field(id,field,String(v??''));filterApp3Table()},item.delivery+' / '+field);
                 item[field] = value.trim(); 
-                if (field === 'plaka') { refreshApp3Status(item); filterApp3Table(); }
+                if (field === 'plaka') { refreshApp3Status(item); filterApp3Table(true); }
             } 
         }
         function sortApp3ByField(field) { if (app3SortConfig.field === field) { app3SortConfig.isAsc = !app3SortConfig.isAsc; } else { app3SortConfig.field = field; app3SortConfig.isAsc = true; } filterApp3Table(); }
-        function filterApp3Table() {
+        function filterApp3Table(keepPage=false) {
+            if(!keepPage)m3Pages.app3=0;
             let bFilter = document.getElementById('filterApp3Bayi').value.toLowerCase(); let sFilter = document.getElementById('filterApp3Sehir').value.toLowerCase();
             let dFilter = document.getElementById('filterApp3Deliv').value.toLowerCase(); let pFilter = document.getElementById('filterApp3Plaka').value.toLowerCase();
             let tFilter = document.getElementById('filterApp3TasimaIrs').value.toLowerCase();
@@ -7297,9 +7435,10 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         }
         function renderApp3TableWithData(data) {
             const tbody = document.getElementById('app3-previewBody');
-            tbody.innerHTML = data.map((item, idx) => `
+            const page=m3Page(tbody,'app3',data,()=>renderApp3TableWithData(data));
+            tbody.innerHTML = page.items.map((item, idx) => `
                 <tr class="${isApp3PlateChanged(item) ? 'row-warn' : (item.status.includes('Bulunamadı') ? 'row-bad' : '')}">
-                    <td class="p-3 border-r border-slate-200 text-center font-semibold text-slate-400">${idx + 1}</td>
+                    <td class="p-3 border-r border-slate-200 text-center font-semibold text-slate-400">${page.start+idx + 1}</td>
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition"><input type="text" value="${escapeHtmlApp3(item.bayi || '')}" onchange="updateApp3Field('${item.id}', 'bayi', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-xs font-semibold text-slate-700"></td>
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition"><input type="text" value="${escapeHtmlApp3(item.sehir || '')}" onchange="updateApp3Field('${item.id}', 'sehir', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-xs font-semibold text-slate-700"></td>
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition font-mono text-sm"><input type="text" value="${escapeHtmlApp3(item.delivery || '')}" onchange="updateApp3Field('${item.id}', 'delivery', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-slate-800"></td>
@@ -8142,11 +8281,12 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
 
         // ---------- EXCEL OKUMA ----------
         function processFile4(file) {
+return new Promise(resolve=>{
             document.getElementById('app4-fileName').innerText = file.name;
             setDz('app4-dropZone', 'loading', 'Okunuyor…');
             showBusy('Okunuyor: ' + file.name);
             const reader = new FileReader();
-            reader.onloadend = () => hideBusy();
+reader.onloadend=()=>{hideBusy();resolve()};
             reader.onerror = () => { setDz('app4-dropZone', 'error', 'Okunamadı'); };
             reader.onload = function(e) {
               try {
@@ -8244,6 +8384,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
               }
             };
             reader.readAsArrayBuffer(file);
+});
         }
 
         function refreshApp4PrintPlateOptions() {
@@ -8434,6 +8575,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         // A4 önizlemesinde hücre düzenleme: yazdırma bu değerlerle yapılır
         function app4RawEdit(rowIdx, col, value) {
             const row = app4RawSheetMatrix[rowIdx] || (app4RawSheetMatrix[rowIdx] = []);
+ODFlow.cell('app4Screen',row,col,String(value).trim(),()=>app4RawSheetMatrix[rowIdx]===row,v=>{row[col]=v;updateApp4A4Preview()},'A4 · satır '+(rowIdx+1)+' / sütun '+(Number(col)+1));
             row[col] = String(value).trim();
             const item = app4RowItems.find(x => x.originalRowIndex === rowIdx);
             if (item) (item._edc || (item._edc = new Set())).add(col);
@@ -8484,6 +8626,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
                 btn.classList.toggle('is-on', t === tabName);
             });
             if (tabName === 'pdfs') scheduleApp4PdfPreviewRefresh(true);
+if(tabName==='pdfs')ODFlow.pdf();
         }
 
         function updateApp4LabelLivePreview() {
@@ -8545,6 +8688,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
         function app4CustEdit(i, field, value) {
             const c = app4Customers[i]; if (!c) return;
             value = String(value).trim();
+ODFlow.cell('app4Screen',c,field,field==='kap'?Math.max(1,parseInt(value,10)||1):value,()=>app4Customers[i]===c,v=>app4CustEdit(i,field,String(v??'')),c.name+' / '+field);
             if (field === 'kap') { const n = parseInt(value, 10); c.kap = n > 0 ? n : 1; } else c[field] = value;
             ceMark(c, field);
             if (field === 'plaka' && value) uniquePlates.add(value);
@@ -8997,7 +9141,7 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             if (!has) {
                 setDz('stats-dropZone', '', 'Bekleniyor');
                 // Klasör izni zaten varsa en yeni Sevk Güncel'i sessizce getir
-                if (FS.dir && FS.granted && !ST.autoTried) { ST.autoTried = true; if (await getRecent('stats-dropZone', true)) return; }
+
                 return;
             }
             document.getElementById('stats-fileName').innerText = M6.srcName + (M6.dirty ? ' (kaydedilmemiş değişiklik var)' : '');
@@ -9412,7 +9556,168 @@ Dosya bozuk ya da Excel'de açık olabilir; diğerleriyle devam edildi.`, 'warni
             const buf = await wb.xlsx.writeBuffer();
             await saveOutput(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `${stFileBase(P)}.xlsx`);
         }
+
+        // ==========================================
+        // ODFlow: modüle girince son dosyaları otomatik açma, Sevk Güncel işlem geçmişi
+        // (IndexedDB'de son 30 sürüm), hücre düzeltmelerini geri alma, dışarıdan değişen
+        // Sevk Güncel'in üzerine yazmama koruması
+        // ==========================================
+const ODFlow=(()=>{
+ const $=id=>document.getElementById(id), esc=escapeHtml;
+ const slots={app1Screen:['dropZone2','dropZone1'],app2Screen:['drop-1','drop-2','drop-3'],app3Screen:['app3-dropZone1','sade-dropZone'],app4Screen:['app4-dropZone'],app6Screen:['app6-dropZone'],statsScreen:['stats-dropZone']};
+ let ticket=0,queue=Promise.resolve(),pdfLoading=false,source=null,sourceDir=null,sourceFile=null,enabled=true,db,liveHandle=null;
+ try{const v=localStorage.getItem('zfOptiDockOtoAc')??localStorage.getItem('odRecentOn');enabled=v!=='0'}catch(e){/* beklenen: depolama kapalı */}
+ const titles={app1Screen:'Araç girişi',app2Screen:'Sevkiyat listesi',app3Screen:'Plaka eşleştirme',app4Screen:'Evrak ve etiket',app6Screen:'Sevk Takip'};
+ function openDb(){
+ return db??=new Promise((resolve,reject)=>{
+ const r=indexedDB.open('OptiDockHistoryA4',1);r.onupgradeneeded=()=>r.result.createObjectStore('steps',{keyPath:'id',autoIncrement:true});
+ r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result)
+ })
+ }
+ async function transaction(mode,run){
+ const d=await openDb();return new Promise((resolve,reject)=>{
+ const tx=d.transaction('steps',mode),s=tx.objectStore('steps'),r=run(s);
+ tx.oncomplete=()=>resolve(r?.result);tx.onabort=()=>reject(tx.error);tx.onerror=()=>reject(tx.error)
+ })
+ }
+ let memory=[],warning=false;const paths=new WeakMap();function remember(f,h){paths.set(f,h);return f}
+ async function record(step){
+ const x={at:Date.now(),name:M6.srcName,folder:FS.dir?.name||'',dir:FS.dir||null,...step};
+ try{await transaction('readwrite',s=>{
+ const add=s.add(x);let i=0;const cur=s.openKeyCursor(null,'prev');
+ cur.onsuccess=()=>{const c=cur.result;if(c){if(++i>30)s.delete(c.key);c.continue()}};return add
+ })}catch(err){memory.unshift(x);memory.length=Math.min(memory.length,30);
+ if(!warning){warning=true;notify('Kalıcı geçmişe yazılamadı. Yeni işlemler yalnız bu oturumda tutulacak.','warning')}}
+ }
+ const equal=(a,b)=>{if(!a||!b||a.byteLength!==b.byteLength)return false;
+ const x=new Uint8Array(a),y=new Uint8Array(b);for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false;return true};
+ function loaded(buf,file){source=buf;sourceDir=FS.dir;sourceFile=file;liveHandle=paths.get(file)||null}
+ function conflict(){const e=Error('Sevk Güncel diskte değişmiş veya farklı bir dosya açık. Üzerine yazılmadı. Çalışmanızı kopya olarak indirin, ardından güncel dosyayı açın.');e.conflict=true;return e}
+ async function write(dir,buf){
+ const src=paths.get(sourceFile);
+ if(src){let data;try{data=await (await src.getFile()).arrayBuffer()}catch{throw conflict()}
+ if(!equal(source,data))throw conflict()}
+ if(sourceDir&&sourceDir!==FS.dir&&!(await sourceDir.isSameEntry(FS.dir)))throw conflict();
+ let fh,exists=true;
+ try{fh=await dir.getFileHandle(M6_FILE)}catch(e){
+ if(e.name!=='NotFoundError')throw e;
+ if(sourceFile?.name===M6_FILE&&sourceDir&&sourceFile._odTarget)throw conflict();
+ exists=false;fh=await dir.getFileHandle(M6_FILE,{create:true})
+ }
+ const prior=await fh.getFile(),bytes=await prior.arrayBuffer();
+ if((exists||bytes.byteLength)&&!equal(bytes,source)&&!equal(bytes,buf))throw conflict();
+ const writer=await fh.createWritable({mode:'exclusive'});
+ try{await writer.write(buf);
+ const now=await fh.getFile();
+ if(now.lastModified!==prior.lastModified||now.size!==prior.size||!equal(await now.arrayBuffer(),bytes))throw conflict();
+ await writer.close();source=buf;sourceDir=FS.dir;sourceFile={name:M6_FILE,_odTarget:true};liveHandle=fh
+ }catch(e){try{await writer.abort()}catch(e2){/* beklenen: yazıcı zaten kapanmış */}throw e}
+ }
+ function download(buf=M6.lastBuf){if(buf)saveAs(new Blob([buf]),'OptiDock-Kopya-'+Date.now()+'.xlsx')}
+ async function checkpoint(buf,label){await record({buf:new Blob([buf]),label,target:FS.dir?M6_FILE:M6.srcName,kind:'book'})}
+ async function restore(x){
+ if(!M6.wb||M6.busy)return notify('Önce ilgili Sevk Güncel dosyasını açın.','warning');
+ const current=M6.lastBuf;
+ if(!await appConfirm('“'+x.label+'” işleminden hemen önceki Excel sürümüne dönülecek. Sonraki Excel değişiklikleri de geri alınır. Mevcut hâl geçmişte saklanır. Gönderilmiş e-postalar ve baskılar geri alınamaz.','Bu sürüme dön'))return;
+ if(M6.busy||M6.lastBuf!==current)return;
+ M6.busy=true;showBusy('Sürüm açılıyor…');
+ try{
+ const buf=await x.buf.arrayBuffer(),wb=new ExcelJS.Workbook();await wb.xlsx.load(buf);const dropped=xlSanitize(wb);
+ await checkpoint(current,'Geçmişten dönüş · '+new Date(x.at).toLocaleString('tr-TR'));
+ M6.undo.push({buf:current,label:'Geçmişten dönüş',shipped:new Set(M6.shippedNow)});if(M6.undo.length>30)M6.undo.shift();
+ M6.wb=wb;M6.cfDropped=dropped;M6.lastBuf=buf;M6.shippedNow=new Set();M6.open=new Set();M6.savedAt='';M6.dirty=true;
+ const ok=await m6Save(buf);switchApp('app6Screen');
+ if(ok||!FS.dir)notify(ok?'Sürüm geri alındı ve kaydedildi.':'Sürüm açıldı. Kaydet ile indirin.','info')
+ }catch(e){notify('Sürüm açılamadı. '+e.message,'error')}finally{M6.busy=false;hideBusy();m6Render()}
+ }
+ let edits=[],replaying=false;
+ function cell(screen,obj,key,next,alive,undo,label){
+ const old=obj[key];if(replaying||String(old??'')===String(next??''))return;
+ const row={at:Date.now(),kind:'cell',screen,label:label+' · '+(old??'—')+' → '+next,alive:()=>alive()&&String(obj[key]??'')===String(next??''),undo:()=>undo(old)};
+ edits.unshift(row);edits.length=Math.min(edits.length,50)
+ }
+ function status(name,old,next){record({kind:'state',list:name,old,next,label:name+' · '+(next==='hazir'?'Hazır':'Toplanıyor')})}
+ function setStatus(name,st){
+ const map=m6StatusMap();const old=m6ListStatus(name);if(old===st)return;
+ map[name]=st;localStorage.setItem(M6_STATUS_KEY,JSON.stringify(map));status(name,old,st);m6Render()
+ }
+ async function history(){
+ if(M6.busy)return notify('Kayıt tamamlandıktan sonra tekrar açın.','info');
+ ++ticket;const dlg=$('odHistory'),body=$('odEntries');body.textContent='Geçmiş açılıyor…';dlg.dataset.wasOff=enabled?'no':'yes';dlg.showModal();
+ let entries=[];try{entries=await transaction('readonly',s=>s.getAll())}catch(e){logError('işlem geçmişi okunamadı',e)}
+ const rows=[...memory,...entries,...edits.filter(x=>x.alive())].sort((a,b)=>b.at-a.at||(b.id||0)-(a.id||0));
+ body.replaceChildren();
+ if(!rows.length)body.textContent='Henüz geri alınabilecek bir işlem yok.';
+ for(const x of rows){
+ const row=document.createElement('section'),info=document.createElement('div');
+ let same=!x.dir&&!FS.dir;
+ if(x.dir&&FS.dir)try{same=x.dir===FS.dir||await x.dir.isSameEntry(FS.dir)}catch(e){/* beklenen: eski klasör erişilemez */}
+ const here=x.kind==='cell'||(same&&M6.wb&&(x.name===M6.srcName||x.kind==='book'&&M6.srcName===M6_FILE&&x.target===M6_FILE));
+ info.innerHTML='<small>'+esc(new Date(x.at).toLocaleString('tr-TR'))+' · '+esc(x.kind==='cell'?titles[x.screen]:x.name)+'</small><br><b>'+esc(x.label)+'</b>';
+ row.append(info);body.append(row);
+ function btn(t,fn){const el=document.createElement('button');el.type='button';el.textContent=t;el.onclick=fn;row.append(el)}
+ if(x.kind==='book'){btn('Önceki Excel',()=>download(x.buf));if(here)btn('Öncesine dön',()=>{dlg.close();restore(x)})}
+ else if(x.kind==='state'){if(here&&m6ListStatus(x.list)===x.next&&m6ParseHazir().some(l=>l.name===x.list))btn('Geri al',()=>{dlg.close();setStatus(x.list,x.old)})}
+ else btn('Geri al',()=>{if(!x.alive()||M6.busy)return;dlg.close();replaying=true;try{switchApp(x.screen);x.undo();edits=edits.filter(r=>r!==x)}finally{replaying=false}})
+ }
+ }
+ const autoFiles=new Map(),manual=new Set();
+ let opening='';
+ function lock(id){if(id!==opening)manual.add(id)}
+ function active(id,token,dir){return enabled&&token===ticket&&FS.dir===dir&&currentScreenId()===id}
+ function run(id){
+ const token=++ticket,dir=FS.dir;if(!enabled||!slots[id]||!dir)return;
+ queue=queue.then(async()=>{
+ if(!active(id,token,dir)||!await fsEnsure(false))return;
+ const book=id==='app6Screen'||id==='statsScreen';
+ if(book&&(M6.busy||M6.dirty))return;
+ if(book&&M6.wb){
+ if(!liveHandle||sourceDir!==dir)return;
+ const handle=liveHandle,base=source,file=await handle.getFile();
+ if(sourceFile.lastModified===file.lastModified&&sourceFile.size===file.size)return;
+ const bytes=await file.arrayBuffer();
+ if(!active(id,token,dir)||source!==base||M6.dirty||M6.busy||busyCount||equal(bytes,base))return;
+ if(M6.undo.length||M6.pending){
+ notify('Sevk Güncel dışarıdan değişti. Açık çalışma korundu.','warning','Yeni sürüm bulundu',{label:'Günceli aç',fn:async()=>{if(liveHandle===handle&&source===base&&await appConfirm('Güncel sürüm açılsın mı? Kaydedilmiş işlem geçmişi korunur.','Aç'))await SLOT_DEFS[slots[id][0]].load(remember(await handle.getFile(),handle))}});return
+ }
+ await SLOT_DEFS[slots[id][0]].load(remember(file,handle));return
+ }
+ const all=await listFolderFilesDeep(dir,/\.(xlsx|xls|csv)$/i);
+ const valid=()=>active(id,token,dir)&&!busyCount&&!M6.busy;
+ if(!valid())return;
+ for(const slot of slots[id]){
+ if(!valid()||book&&M6.wb)return;
+ const dz=$(slot),prior=autoFiles.get(slot);
+ if(!dz||dz.classList.contains('is-loading')||manual.has(slot)&&dz.classList.contains('is-ok'))continue;
+ if(dz.classList.contains('is-ok')&&(!prior||edits.some(x=>x.screen===id&&x.alive())||id==='app1Screen'||id==='app2Screen'&&finalResult.length||id==='app3Screen'&&matchedData3.length))continue;
+ const f=await findRecentForSlot(slot,all);if(!f||!valid()||manual.has(slot)&&dz.classList.contains('is-ok'))continue;
+ const key=[f.name,f.lastModified,f.size].join('|');
+ if(prior===key&&dz.classList.contains('is-ok'))continue;
+ if(book&&!/\.xlsx$/i.test(f.name))continue;
+ autoFiles.set(slot,key);opening=slot;
+ let pending;try{pending=SLOT_DEFS[slot].load(f)}finally{opening=''}await pending
+ }
+ if(id==='app4Screen'&&valid()&&!$('app4-tabPanel-pdfs').classList.contains('hidden'))pdf()
+ }).catch(e=>{logError('Otomatik dosya açma',e);notify('Otomatik açma tamamlanamadı. Son dosya düğmesini kullanabilirsiniz.','warning')})
+ }
+ async function pdf(){
+ if(!enabled||!FS.dir||!FS.granted||pdfLoading||app4ZipPdfDocs.length||currentScreenId()!=='app4Screen')return;
+ pdfLoading=true;try{await getRecentPdfs(true)}finally{pdfLoading=false}
+ }
+ function init(){
+ const b=document.createElement('button');b.type='button';b.id='odHistoryButton';b.textContent='Geçmiş';b.className='folder-pill no-print';b.onclick=history;
+ $('folderPill').before(b);
+ $('odOn').checked=enabled;$('odOn').onchange=ev=>{enabled=ev.target.checked;try{localStorage.setItem('zfOptiDockOtoAc',enabled?'1':'0')}catch(e){logError('otomatik açma ayarı',e)}};
+ $('odHistory').onclose=()=>{if(enabled&&$('odHistory').dataset.wasOff==='yes')run(currentScreenId())};
+ document.addEventListener('drop',()=>{ticket++},true);
+ document.addEventListener('change',ev=>{if(ev.target.type==='file')ticket++},true)
+ }
+ return {run,init,history,pdf,lock,remember,write,loaded,download,checkpoint,cell,status}
+})();
+
+window.odReady=ODFlow;ODFlow.init();
         /*#end js/istatistik.js*/
     </script>
+
 </body>
 </html>
