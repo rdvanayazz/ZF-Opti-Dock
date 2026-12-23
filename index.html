@@ -2988,10 +2988,13 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.7.5';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.7.6';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-23';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.7.6', items: [
+                'Sevk Takip: müşteri / araç açılınca çıkan tabloda "Araç bilgisi" sütunu Kg\'nin önüne alındı (yalnızca ekranda; Excel sütunları aynı).'
+            ] },
             { v: '2.7.5', items: [
                 'Sevk Takip: açılan satır tablosunda Delivery, Liste, LOK ve AN sütunları genişledi; numaralar artık tam görünüyor.',
                 'Modül 03 plaka tablosuna "Kap" sütunu eklendi (Sevk Güncel\'deki kap, sıralanabilir). Kap farkına giren satırlar kırmızı ve ⚠ işaretli.'
@@ -6618,12 +6621,12 @@ const old=m6ListStatus(l.name);if(old===st)return;
                     ${noteHtml}
                     ${open ? `<div class="border-t border-slate-200 overflow-x-auto"><table class="data-table"><thead><tr>
                         <th><input type="checkbox" checked onchange="document.querySelectorAll('.m6-cb-${gi}').forEach(c=>c.checked=this.checked)"></th>
-                        <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Araç bilgisi</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
+                        <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Araç bilgisi</th><th>Kg</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
                         ${vis.map(r => `<tr class="${blockOf(r) ? 'm6-row-blocked' : ''}" title="${blockOf(r) ? escapeHtml(m6BlockLabel(blockOf(r))) : ''}">
                             <td><input type="checkbox" class="m6-cb-${gi}" value="${r.r}" checked></td>
                             <td class="text-xs">${m6Ce('hazir', r.r, 11, r.liste, 'Liste', 115)}</td><td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 165)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK', 85)}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery', 125)}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
-                            <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 240)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir', 95)}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg', 70)}</td>
-                            <td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
+                            <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 240)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir', 95)}</td><td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
+                            <td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg', 70)}</td>
                             <td><input class="w-40 px-2 py-1 border border-slate-300 rounded-lg text-xs" value="${escapeHtml(r.irs)}" onchange="m6EditCell('hazir',${r.r},14,this.value.trim(),'Taşıma irsaliye no')"></td>
                             <td><button type="button" class="text-slate-400 hover:text-red-600" title="Satırı Hazır'dan sil" onclick="m6DeleteRow(${r.r})"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
                         </tr>`).join('')}</tbody></table></div>` : ''}
