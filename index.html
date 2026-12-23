@@ -2650,6 +2650,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                                 <th class="cursor-pointer select-none" onclick="sortApp3ByField('bayi')"><div class="flex items-center justify-between gap-2"><span>Ship to Name (Bayi)</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
                                 <th class="cursor-pointer select-none" onclick="sortApp3ByField('sehir')"><div class="flex items-center justify-between gap-2"><span>Şehir</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
                                 <th class="cursor-pointer select-none" onclick="sortApp3ByField('delivery')"><div class="flex items-center justify-between gap-2"><span>Delivery</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
+                                <th class="cursor-pointer select-none w-20" onclick="sortApp3ByField('kap')" title="Sevk Güncel'deki kap"><div class="flex items-center justify-between gap-2"><span>Kap</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
                                 <th class="cursor-pointer select-none" style="background:#ede9fe;color:#5b21b6" onclick="sortApp3ByField('plaka')"><div class="flex items-center justify-between gap-2"><span>ARAÇ Bilgisi (I)</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
                                 <th class="cursor-pointer select-none" style="background:#fef3c7;color:#92400e" onclick="sortApp3ByField('tasimaIrs')"><div class="flex items-center justify-between gap-2"><span>Taşıma İrsaliye No (N)</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
                                 <th class="cursor-pointer select-none" onclick="sortApp3ByField('status')"><div class="flex items-center justify-between gap-2"><span>Durum</span><i data-lucide="arrow-up-down" class="w-3.5 h-3.5 opacity-50"></i></div></th>
@@ -2659,6 +2660,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3Bayi" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-md outline-none focus:border-violet-500 font-normal"></th>
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3Sehir" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-md outline-none focus:border-violet-500 font-normal"></th>
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3Deliv" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-md outline-none focus:border-violet-500 font-normal"></th>
+                                <th style="top:41px;background:#f8fafc"></th>
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3Plaka" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-violet-200 rounded-md outline-none focus:border-violet-500 font-normal"></th>
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3TasimaIrs" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-amber-200 rounded-md outline-none focus:border-amber-500 font-normal"></th>
                                 <th style="top:41px;background:#f8fafc"><input type="text" id="filterApp3Durum" placeholder="Ara…" oninput="filterApp3Table()" class="w-full px-2 py-1 text-xs border border-slate-300 rounded-md outline-none focus:border-violet-500 font-normal"></th>
@@ -2986,10 +2988,14 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.7.4';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.7.5';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-23';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.7.5', items: [
+                'Sevk Takip: açılan satır tablosunda Delivery, Liste, LOK ve AN sütunları genişledi; numaralar artık tam görünüyor.',
+                'Modül 03 plaka tablosuna "Kap" sütunu eklendi (Sevk Güncel\'deki kap, sıralanabilir). Kap farkına giren satırlar kırmızı ve ⚠ işaretli.'
+            ] },
             { v: '2.7.4', items: [
                 'Kap kontrolü: kısaltılmış delivery\'ler (ör. "166454975-0374-6159") plaka eşleştirmesindeki gibi son hanelerinden Sevk Güncel\'de aranıyor (0374 → 166460374). Özçete gibi farklı başlangıçlı delivery\'lerde çıkan yanlış "kap farkı" düzeldi.'
             ] },
@@ -6615,8 +6621,8 @@ const old=m6ListStatus(l.name);if(old===st)return;
                         <th>Liste</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Araç bilgisi</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
                         ${vis.map(r => `<tr class="${blockOf(r) ? 'm6-row-blocked' : ''}" title="${blockOf(r) ? escapeHtml(m6BlockLabel(blockOf(r))) : ''}">
                             <td><input type="checkbox" class="m6-cb-${gi}" value="${r.r}" checked></td>
-                            <td class="text-xs">${m6Ce('hazir', r.r, 11, r.liste, 'Liste')}</td><td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 150)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK')}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery')}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
-                            <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 200)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir')}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg')}</td>
+                            <td class="text-xs">${m6Ce('hazir', r.r, 11, r.liste, 'Liste', 115)}</td><td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 165)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK', 85)}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery', 125)}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
+                            <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 240)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir', 95)}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg', 70)}</td>
                             <td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
                             <td><input class="w-40 px-2 py-1 border border-slate-300 rounded-lg text-xs" value="${escapeHtml(r.irs)}" onchange="m6EditCell('hazir',${r.r},14,this.value.trim(),'Taşıma irsaliye no')"></td>
                             <td><button type="button" class="text-slate-400 hover:text-red-600" title="Satırı Hazır'dan sil" onclick="m6DeleteRow(${r.r})"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td>
@@ -6749,7 +6755,7 @@ const old=m6ListStatus(l.name);if(old===st)return;
                 <th>Araç bilgisi</th><th>AN</th><th>LOK</th><th>Delivery</th><th>Kap</th><th>Müşteri</th><th>Şehir</th><th>Kg</th><th>Taşıma irsaliye</th><th></th></tr></thead><tbody>
                 ${rows.map(r => { const b = blockOf && blockOf(r); return `<tr class="${b ? 'm6-row-blocked' : ''}" title="${b ? escapeHtml(m6BlockLabel(b)) : ''}">
                     <td><input class="w-36 px-2 py-1 border border-slate-300 rounded-lg text-xs font-bold uppercase" value="${escapeHtml(r.arac)}" placeholder="—" onchange="m6EditCell('hazir',${r.r},9,this.value.trim().toLocaleUpperCase('tr-TR'),'Araç bilgisi')"></td>
-                    <td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 160)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK', 80)}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery', 95)}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
+                    <td class="text-xs">${m6Ce('hazir', r.r, 1, r.an, 'AN', 160)}</td><td>${m6Ce('hazir', r.r, 2, r.lok, 'LOK', 80)}</td><td class="font-semibold">${m6Ce('hazir', r.r, 3, r.deliv, 'Delivery', 125)}</td><td>${m6Ce('hazir', r.r, 4, r.kap, 'Kap', 50)}</td>
                     <td>${m6Ce('hazir', r.r, 6, r.name, 'Müşteri', 240)}</td><td>${m6Ce('hazir', r.r, 7, r.city, 'Şehir', 95)}</td><td>${m6Ce('hazir', r.r, 8, r.kg, 'Kg', 70)}</td>
                     <td><input class="w-40 px-2 py-1 border border-slate-300 rounded-lg text-xs" value="${escapeHtml(r.irs)}" onchange="m6EditCell('hazir',${r.r},14,this.value.trim(),'Taşıma irsaliye no')"></td>
                     <td><button type="button" class="text-slate-400 hover:text-red-600" title="Satırı Hazır'dan sil" onclick="m6DeleteRow(${r.r})"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join('')}
@@ -7389,6 +7395,7 @@ reader.onloadend=()=>{hideBusy();resolve()};
                     bayi: bayiAdi,
                     sehir: sehirAdi,
                     delivery: deliveryOriginal,
+                    kap: item.kap,
                     plaka: finalPlaka,
                     tasimaIrs: finalTasimaIrs,
                     orig: { bayi: bayiAdi, sehir: sehirAdi, delivery: deliveryOriginal, plaka: existingPlaka },
@@ -7438,7 +7445,7 @@ reader.onloadend=()=>{hideBusy();resolve()};
         }
         function app3NameKey(n) { const w = String(n || '').split(/[\s.,\-\/]+/).map(normalizeHeaderName).filter(x => x.length >= 3); return w[0] || normalizeHeaderName(n); }
         function app3KapCheck() {
-            app3KapDiffs = [];
+            app3KapDiffs = []; app3KapRows = new Set();
             const nak = rawList3_2 || [], sg = rawList3_1 || [];
             app3KapNoCol = nak.length > 0 && !nak.some(r => r.kap != null);
             if (!app3KapNoCol) {
@@ -7474,7 +7481,7 @@ reader.onloadend=()=>{hideBusy();resolve()};
                         if (!found) return;
                         anyFound = true; g.name = g.name || name;
                         const ok = Math.abs(sum - r.kap) < 0.001; if (!ok) allOk = false;
-                        rowRes.push({ r, sum, ok, name });
+                        rowRes.push({ r, sum, ok, name, mine });
                     });
                     if (!anyFound) return;
                     app3KapCompared += rowRes.length;
@@ -7487,6 +7494,7 @@ reader.onloadend=()=>{hideBusy();resolve()};
                     const kaps = rowRes.map(x => x.r.kap), nakSum = kaps.reduce((a, b) => a + b, 0);
                     const nakRep = kaps.length > 1 && kaps.every(v => v === kaps[0]) ? kaps[0] : null;
                     if (Math.abs(sgTotal - nakSum) < 0.001 || (nakRep != null && Math.abs(sgTotal - nakRep) < 0.001)) return;
+                    sgRows.forEach(it => app3KapRows.add(it.originalRowIndex));
                     if (rowRes.length === 1 && sgRows.size === direct.size) {
                         const x = rowRes[0]; app3KapDiffs.push({ delivery: x.r.delivery, name: x.name || x.r.bayi || '', nak: x.r.kap, sg: x.sum });
                     } else {
@@ -7496,10 +7504,18 @@ reader.onloadend=()=>{hideBusy();resolve()};
                 });
             }
             app3KapRender();
+            if (matchedData3 && matchedData3.length && document.getElementById('app3-previewBody')) filterApp3Table(true);
             const sig = app3KapDiffs.map(d => d.delivery + ':' + d.nak + ':' + d.sg).join('|');
             if (sig && sig !== app3KapSig) notify(`${app3KapDiffs.length} yerde nakliye listesindeki kap, Sevk Güncel'deki kapla tutmuyor.`, 'warning', 'Kap farkı', { label: 'Göster', fn: () => { switchApp('app3Screen'); setTimeout(() => document.getElementById('app3-kapDiff')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } });
             app3KapSig = sig;
             if (typeof alertRefreshSoon === 'function') alertRefreshSoon();
+        }
+        // Plaka tablosundaki Kap hücresi: Sevk Güncel kapı; kap farkına giren satır kırmızı
+        let app3KapRows = new Set();
+        function app3KapCell(item) {
+            const bad = app3KapRows.has(item.originalRowIndex);
+            const v = item.kap == null ? '' : String(Math.round(item.kap * 100) / 100).replace('.', ',');
+            return `<td class="px-3 border-r border-slate-200 text-center font-bold ${bad ? 'bg-rose-50 text-rose-700' : 'text-slate-700'}" ${bad ? 'title="Kap farkı var: nakliye listesindeki kapla tutmuyor"' : ''}>${v}${bad ? ' <span class="text-[11px]">⚠</span>' : ''}</td>`;
         }
         function app3KapRender() {
             const el = document.getElementById('app3-kapDiff'); if (!el) return;
@@ -7564,7 +7580,8 @@ ODFlow.cell('app3Screen',item,field,value.trim(),()=>matchedData3.includes(item)
                     && (item.tasimaIrs || '').toLowerCase().includes(tFilter)
                     && (item.status || '').toLowerCase().includes(stFilter);
             });
-            if (app3SortConfig.field) { resultData.sort((a, b) => { let valA = String(a[app3SortConfig.field] || '').toUpperCase(); let valB = String(b[app3SortConfig.field] || '').toUpperCase(); if (valA === valB) return 0; if (app3SortConfig.isAsc) return valA.localeCompare(valB); return valB.localeCompare(valA); }); }
+            if (app3SortConfig.field === 'kap') resultData.sort((a, b) => ((a.kap ?? -1) - (b.kap ?? -1)) * (app3SortConfig.isAsc ? 1 : -1));
+            else if (app3SortConfig.field) { resultData.sort((a, b) => { let valA = String(a[app3SortConfig.field] || '').toUpperCase(); let valB = String(b[app3SortConfig.field] || '').toUpperCase(); if (valA === valB) return 0; if (app3SortConfig.isAsc) return valA.localeCompare(valB); return valB.localeCompare(valA); }); }
             renderApp3TableWithData(resultData);
             renderApp3StatusChips();
         }
@@ -7614,6 +7631,7 @@ ODFlow.cell('app3Screen',item,field,value.trim(),()=>matchedData3.includes(item)
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition"><input type="text" value="${escapeHtmlApp3(item.bayi || '')}" onchange="updateApp3Field('${item.id}', 'bayi', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-xs font-semibold text-slate-700"></td>
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition"><input type="text" value="${escapeHtmlApp3(item.sehir || '')}" onchange="updateApp3Field('${item.id}', 'sehir', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-xs font-semibold text-slate-700"></td>
                     <td class="p-0 border-r border-slate-200 bg-white group hover:bg-blue-50/30 transition font-mono text-sm"><input type="text" value="${escapeHtmlApp3(item.delivery || '')}" onchange="updateApp3Field('${item.id}', 'delivery', this.value)" class="w-full h-[48px] px-3 bg-transparent outline-none text-slate-800"></td>
+                    ${app3KapCell(item)}
                     <td class="p-1 border-r border-slate-200 bg-violet-50/30 group hover:bg-white transition"><input type="text" value="${escapeHtmlApp3(item.plaka)}" placeholder="Plaka girin" onchange="updateApp3Field('${item.id}', 'plaka', this.value)" class="w-full h-full px-3 py-2 bg-transparent border border-transparent hover:border-slate-300 focus:bg-white focus:border-violet-500 rounded outline-none transition-colors font-bold ${item.plaka ? 'text-violet-800' : 'text-red-400'}"></td>
                     <td class="p-1 border-r border-slate-200 bg-amber-50/30 group hover:bg-white transition"><input type="text" value="${escapeHtmlApp3(item.tasimaIrs || '')}" placeholder="İrsaliye No (N)" onchange="updateApp3Field('${item.id}', 'tasimaIrs', this.value)" class="w-full h-full px-3 py-2 bg-transparent border border-transparent hover:border-slate-300 focus:bg-white focus:border-amber-500 rounded outline-none transition-colors font-mono text-xs font-bold ${item.tasimaIrs ? 'text-amber-800' : 'text-slate-400'}"></td>
                     ${renderApp3StatusCell(item)}
