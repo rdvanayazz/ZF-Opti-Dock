@@ -1980,6 +1980,7 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
       <div class="out">Çıktı: <code>TRANSPORT-PLAKA HAZIR.xlsx</code></div>
       <div class="note">Yazdır ve Excel aynı başlığı kullanır: A4 yatay; solda plaka, sağda Transport · AN sayısı · Toplam kap; aynı AN'in satırları sayfalara bölünmez; farklı AN'ler gri-beyaz sırayla ve kalın çizgiyle ayrılır (yazdırmada araya küçük boşluk da girer); başlık koyu; altta sayfa numarası. Sütun sırası: Delivery, # packages, Gross Weight, AN, Lokasyon, Bill.Doc., Ship-To. <b>Yazdır</b> Lokasyon'a kadar basar; <b>Excel</b>'de tüm sütunlar vardır (Shipment, başlıktaki Transport no olduğu için ayrı sütun değildir).</div>
       <div class="note"><b>Sol menü:</b> modüller, İstatistikler, Uyarılar, Ayarlar, Kılavuz ve Hakkında her ekranda solda durur; bugün çıktı alınan modülün yanında saati yazar. <b>Ara (Ctrl+K):</b> müşteri, plaka, delivery, modül numarası ("04") ya da komut ("bloke koy", "tatil takvimi") yazın, Enter ile gidin. <b>Uyarılar</b> (zil): Sevk Güncel'e bakar; çift sevk riski, aynı delivery iki listede, bloke müşteriye plaka, 3+ iş günü bekleyen müşteri ve işaretlenmemiş bayramları listeler. <b>Göster</b> Sevk Takip'te ilgili satırı açar, <b>Yoksay</b> o uyarıyı gizler.</div>
+      <div class="note"><b>Kap farkı</b> (Modül 03): Nakliye listesinde bir delivery için yazan kap, Sevk Güncel'deki kapla aynı değilse plaka tablosunun üstünde kırmızı "Kap farkı" tablosu çıkar ve Uyarılar'a eklenir. Nakliye listesinde kap sütununun başlığı "KAP", "KAP ADEDİ", "KOLİ" veya "PAKET" olmalıdır.</div>
       <div class="note"><b>Geçmiş</b> (sol menü): Sevk Takip'teki son 30 işlemden önceki Excel sürümünü indirebilir ya da o sürüme dönebilirsiniz; açık oturumdaki hücre düzeltmeleri de buradan geri alınır. "Modüle girince son dosyaları otomatik aç" işaretliyse ana klasördeki son dosyalar modüle girince kendiliğinden açılır. Sevk Güncel başka bir yerde değiştirildiyse üzerine yazılmaz, "Kopyayı indir" önerilir.</div>
       <div class="note"><b>Klasör:</b> ana klasörü (ör. Masaüstü › ZF Dosyaları) bir kez seçin; modül klasörlerini OptiDock oluşturur, "Son dosya" gereken dosyayı tüm alt klasörlerde arar.</div>
       <div class="note"><b>Ayarlar</b> (sol menü): Sütun ve satır (genişlik, satır yüksekliği, sayfa önizlemesi) · Tatil takvimi · Yazdırma (arkalı önlü) · Mail alıcıları tek pencerede. <b>Satır yüksekliği:</b> Modül 01, 02 (İl İl) ve 04 (A4 liste) için ayrı ayrı Sıkı / Normal / Ferah ya da ±0,5 mm; önizleme sayfa sayısını hemen gösterir. <b>Sütun genişlikleri:</b> Yazdır / Excel İndir'in yanındaki sütun düğmesiyle (ya da Ayarlar'dan) açılır. Aynı ayar Modül 02 (Excel, İl İl Yazdır), Modül 04 (A4 liste), Modül 05 (kart Excel'leri) ve İstatistik Excel'inde de vardır. Sütunlar arasındaki çizgiyi sürükleyin ya da −/+ kullanın; çıktı ve Excel aynı genişlikleri kullanır, toplam hep A4 yatay sayfaya sığar. <b>Orijinal haline dön</b> ile varsayılana döner (Gross Weight dar, Lokasyon geniş).</div>
@@ -2634,6 +2635,8 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
                 </div>
             </div>
 
+            <div id="app3-kapDiff" class="hidden"></div>
+
             <div id="app3-previewArea" class="hidden panel overflow-hidden">
                 <div class="table-toolbar">
                     <div class="flex flex-wrap items-center gap-2" id="app3-statusChips"></div>
@@ -2983,10 +2986,30 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.6.1';          // her dağıtımda artırılır (bkz. SURUMLER.md)
-        const APP_BUILD_DATE = '2026-12-22';
+        const APP_VERSION = '2.7.4';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_BUILD_DATE = '2026-12-23';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.7.4', items: [
+                'Kap kontrolü: kısaltılmış delivery\'ler (ör. "166454975-0374-6159") plaka eşleştirmesindeki gibi son hanelerinden Sevk Güncel\'de aranıyor (0374 → 166460374). Özçete gibi farklı başlangıçlı delivery\'lerde çıkan yanlış "kap farkı" düzeldi.'
+            ] },
+            { v: '2.7.3', items: [
+                'Kap kontrolü: nakliye listesinde "166463798-3834-3896" gibi kısaltılmış delivery\'ler artık okunuyor; delivery\'lerin Sevk Güncel kapları toplanıp listedeki kapla karşılaştırılıyor.'
+            ] },
+            { v: '2.7.2', items: [
+                'Kap kontrolü müşteri toplamına da bakıyor: nakliye listesinde kap müşteri toplamı olarak yazılmışsa (tek satırda 6 ya da her satırda tekrar 6), aynı araçtaki o müşterinin Sevk Güncel kapları toplanır (3 + 2 + 1 = 6) ve tutuyorsa uyarı verilmez.',
+                'Toplam da tutmuyorsa tek satırda "müşteri toplamı" olarak gösterilir. Delivery\'ler "/" veya boşlukla ayrılmışsa da ayrı ayrı okunur.'
+            ] },
+            { v: '2.7.1', items: [
+                'Kap kontrolü: nakliye listesindeki kap sütunu daha geniş tanınıyor (içinde KAP, KOLİ, PAKET geçen ya da ADET, MİKTAR başlıkları).',
+                '"Palet/Koli/Kap" gibi birleşik sütunlarda hücredeki "2/5/7" değerinden kap sırasındaki sayı (7) alınır.',
+                'Kap sütunu bulunamazsa açılır listeden siz seçersiniz; seçim hatırlanır. Fark yoksa "Kap kontrolü: N delivery karşılaştırıldı, fark yok" yazar ve hangi sütunun kullanıldığı görünür.'
+            ] },
+            { v: '2.7.0', items: [
+                'Modül 03 kap kontrolü: nakliye (sadeleştirme) listesindeki kap, Sevk Güncel\'deki kapla tutmuyorsa uyarı çıkar. Plaka eşleştirmenin üstünde kırmızı "Kap farkı" tablosu (Delivery, Müşteri, iki listedeki kap, fark) görünür, Uyarılar\'a da düşer.',
+                'Bir hücrede birden çok delivery varsa kapları toplanarak karşılaştırılır. Sevk Güncel\'de bulunamayan delivery\'ler bu kontrole girmez.',
+                'Nakliye listesinde kap sütunu yoksa ("KAP", "KAP ADEDİ", "KOLİ", "PAKET") kontrolün yapılamadığı yazar. Hücreyi düzeltince uyarı kendiliğinden kalkar.'
+            ] },
             { v: '2.6.1', items: [
                 'Canlı A4 önizleme: kap sütunu artık görünüyor. Sütun genişlikleri kâğıttakiyle aynı (isim sütunu önizlemede gereğinden fazla genişleyip kap, şehir, kilo sütunlarını sıkıştırıyordu).'
             ] },
@@ -4411,10 +4434,37 @@ window.odReady?.run(currentScreenId());
             return json;
         }
 
-        function parseRawArrayData(ws, matrix) {
+        // Kap hücresi: 4, "4", "4,0", "4 kap" -> 4; boş/okunamayan -> null
+        // "Palet/Koli/Kap" gibi birleşik başlık: kap parçasının sırası (yoksa koli). Tek başlıksa null.
+        function parseKapHeaderPart(h) {
+            const parts = String(h ?? '').split(/[\/\\|]+/).map(normalizeHeaderName).filter(Boolean);
+            if (parts.length < 2) return null;
+            let i = parts.findIndex(x => /kap/.test(x) && !/kapi|kapali|kapasite/.test(x));
+            if (i < 0) i = parts.findIndex(x => /koli|paket|package/.test(x));
+            return i < 0 ? null : { i, n: parts.length };
+        }
+        // Birleşik değer "2/5/7": başlıktaki kap sırasındaki sayı alınır; parça sayısı tutmazsa son sayı; tek sayıysa o sayı
+        function parseKapValue(v, part) {
+            if (v == null || v === '') return null;
+            if (typeof v === 'number') return isFinite(v) ? v : null;
+            if (part && /[\/\\|]/.test(String(v))) {
+                const ps = String(v).split(/[\/\\|]+/).map(x => x.trim()).filter(x => x !== '');
+                return parseKapValue(ps.length === part.n ? ps[part.i] : ps[ps.length - 1]);
+            }
+            const m = String(v).replace(/\s/g, '').replace(',', '.').match(/^-?\d+(\.\d+)?/);
+            return m ? Number(m[0]) : null;
+        }
+        // Kap sütunu başlığı: içinde KAP / KOLİ / PAKET / PACKAGE geçen (KAPI, KAPALI, KAPASİTE, KAPSAM, KAPORA hariç) ya da ADET / MİKTAR
+        function parseKapHeader(val) {
+            if (!val) return false;
+            if (val === 'adet' || val === 'miktar' || val === 'kapadet') return true;
+            if (/koli|paket|package/.test(val)) return true;
+            return /kap/.test(val) && val.length <= 24 && !/kapi|kapali|kapasite|kapsam|kapora|kapat|kaplan|kapadokya/.test(val);
+        }
+        function parseRawArrayData(ws, matrix, kapPref) {
             let rawData = matrix || XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', blankrows: true });
             let rowsMeta = ws['!rows'] || [];
-            let delivCol = -1, plakaCol = -1, bayiCol = -1, sehirCol = -1, tasimaIrsCol = -1;
+            let delivCol = -1, plakaCol = -1, bayiCol = -1, sehirCol = -1, tasimaIrsCol = -1, kapCol = -1, kapPart = null;
             
             for (let r = 0; r < Math.min(10, rawData.length); r++) {
                 if (rowsMeta[r] && (rowsMeta[r].hidden === true || rowsMeta[r].hpx === 0 || rowsMeta[r].hpt === 0)) continue;
@@ -4428,6 +4478,7 @@ window.odReady?.run(currentScreenId());
                     }
                     if (delivCol === -1 && (val.includes('delivery') || val.includes('irsaliyereferans') || val.includes('teslimat') || val === 'referans' || (val.includes('irsaliye') && !val.includes('tasima')))) delivCol = c;
                     if (plakaCol === -1 && (val.includes('plaka') || val.includes('aracbilgisi'))) plakaCol = c;
+                    if ((kapPref && val === kapPref) || (kapCol === -1 && !kapPref && parseKapHeader(val))) { kapCol = c; kapPart = parseKapHeaderPart(row[c]); }
                     if (bayiCol === -1 && (val.includes('shiptoname') || val.includes('bayi') || val.includes('musteri') || val.includes('alici'))) bayiCol = c;
                     if (sehirCol === -1 && (val === 'sehir' || val === 'il' || val === 'city' || val.includes('teslimatili'))) sehirCol = c;
                 }
@@ -4462,10 +4513,11 @@ window.odReady?.run(currentScreenId());
                     plaka: plakaCol !== -1 ? String(row[plakaCol] || '').trim() : '',
                     tasimaIrs: tasimaIrsCol !== -1 ? String(row[tasimaIrsCol] || '').trim() : '',
                     bayi: bayiCol !== -1 ? String(row[bayiCol] || '').trim() : '',
-                    sehir: sehirCol !== -1 ? String(row[sehirCol] || '').trim() : ''
+                    sehir: sehirCol !== -1 ? String(row[sehirCol] || '').trim() : '',
+                    kap: kapCol !== -1 ? parseKapValue(row[kapCol], kapPart) : null
                 });
             }
-            return { dataList, delivCol, plakaCol, bayiCol, sehirCol, tasimaIrsCol };
+            return { dataList, delivCol, plakaCol, bayiCol, sehirCol, tasimaIrsCol, kapCol };
         }
 
         // ==========================================
@@ -4521,6 +4573,8 @@ window.odReady?.run(currentScreenId());
         const alertIsoOfTr = tr => { const m = /(\d{2})\.(\d{2})\.(\d{4})/.exec(tr || ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : ''; };
         function alertCompute() {
             const out = [];
+            // Modül 03 kap farkları (Sevk Güncel açık olmasa da gösterilir)
+            if (typeof app3KapDiffs !== 'undefined') app3KapDiffs.forEach(d => out.push({ lv: 'dikkat', key: 'kapf:' + d.delivery + ':' + d.nak + ':' + d.sg, t: `Kap farkı: ${d.delivery}`, d: `${d.name ? d.name + ' · ' : ''}nakliye listesinde ${d.nak} kap, Sevk Güncel'de ${d.sg} kap.`, goLabel: 'Göster', go: () => { switchApp('app3Screen'); setTimeout(() => document.getElementById('app3-kapDiff')?.scrollIntoView({ block: 'center' }), 80); } }));
             if (typeof M6 === 'undefined' || !M6.wb) {
                 out.push({ lv: 'bilgi', key: 'nosg', t: 'Sevk Güncel açık değil', d: 'Uyarılar Sevk Güncel dosyasına göre hesaplanır. Dosyayı açınca kontroller yapılır.', goLabel: 'Aç', go: async () => { alertClose(); if (await sgEnsure()) alertOpen(); } });
                 return out;
@@ -7130,7 +7184,8 @@ const ed=r.edits||={};const had=col in ed;ODFlow.cell('app3Screen',ed,col,value,
                     for(const [c,v] of Object.entries(item.edits||{}))row[+c]=sadeEditValue(v);
                     return row;
                 })];
-                rawList3_2=parseRawArrayData({},matrix).dataList;
+                const kp=app3NakKapPref(), pr=parseRawArrayData({},matrix,kp&&sadeHeaders.some(h=>normalizeHeaderName(h)===kp)?kp:undefined);
+                rawList3_2=pr.dataList; app3NakKapHeader=pr.kapCol>=0?String(sadeHeaders[pr.kapCol]||''):'';
                 setDz('sade-dropZone','ok',`✓ ${rawList3_2.length} satır kaldı`);
                 checkAndProcessApp3();
             } catch (err) {
@@ -7247,8 +7302,9 @@ reader.onloadend=()=>{hideBusy();resolve()};
             reader.onload = function(evt) {
               try {
                 const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
-                let res = parseRawArrayData(wb.Sheets[wb.SheetNames[0]]);
-                rawList3_2 = res.dataList;
+                let res = parseRawArrayData(wb.Sheets[wb.SheetNames[0]], undefined, app3NakKapPref() || undefined);
+                if (res.kapCol < 0 && app3NakKapPref()) res = parseRawArrayData(wb.Sheets[wb.SheetNames[0]]);
+                rawList3_2 = res.dataList; app3NakKapHeader = '';
                 setDz('sade-dropZone', 'ok', `✓ ${rawList3_2.length} satır kaldı`);
                 checkAndProcessApp3();
               } catch (err) {
@@ -7344,6 +7400,122 @@ reader.onloadend=()=>{hideBusy();resolve()};
             document.getElementById('app3-statTotal').innerText = matchedData3.length; document.getElementById('app3-statMatched').innerText = matchedCount;
             document.getElementById('app3-actionArea').classList.remove('hidden'); document.getElementById('app3-previewArea').classList.remove('hidden');
             filterApp3Table();
+            app3KapCheck();
+        }
+
+        // Kap kontrolü: nakliye (sadeleştirme) listesindeki kap ile Sevk Güncel'deki kap aynı mı?
+        // Delivery'ler tam numarayla (baştaki sıfırlar yok sayılarak) eşlenir; bir hücrede birden çok delivery varsa kapları toplanır.
+        // Sevk Güncel'de bulunamayan delivery'ler burada sayılmaz (onlar "Bulunamadı" durumunda görünür).
+        let app3KapDiffs = [], app3KapNoCol = false, app3KapSig = '', app3NakKapHeader = '', app3KapCompared = 0;
+        function app3NakKapPref() { try { return localStorage.getItem('zfOptiDockNakKapSutun') || ''; } catch (e) { logError('app3NakKapPref', e); return ''; } }
+        function app3SetNakKapCol(h) {
+            try { if (h) localStorage.setItem('zfOptiDockNakKapSutun', normalizeHeaderName(h)); else localStorage.removeItem('zfOptiDockNakKapSutun'); } catch (e) { logError('app3SetNakKapCol', e); }
+            sadeFeedApp3();
+        }
+        function app3KapColPicker() {
+            if (typeof sadeHeaders === 'undefined' || !sadeHeaders.length || !sadeFileBuffer) return '';
+            const opts = sadeHeaders.map(h => String(h || '').trim()).filter(Boolean);
+            return `<select onchange="app3SetNakKapCol(this.value)" class="ml-1 border border-slate-300 rounded-md px-2 py-1 text-[13px] bg-white"><option value="">${app3NakKapHeader ? 'Kendiliğinden bul' : 'Kap sütununu seçin…'}</option>${opts.map(h => `<option value="${escapeHtml(h)}" ${h === app3NakKapHeader ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}</select>`;
+        }
+        // "166463798-3834-3896" gibi kısaltmalar: kısa parça, önceki tam numaranın başıyla tamamlanır (3834 -> 166463834)
+        function app3DelivKeys(d) {
+            let base = '';
+            return String(d || '').split(/[-,\n;\t\/\s]+/).map(p => p.replace(/[^a-zA-Z0-9]/g, '')).filter(p => /\d/.test(p)).map(p => {
+                if (base && /^\d+$/.test(p) && p.length < base.length) p = base.slice(0, base.length - p.length) + p;
+                else if (/^\d+$/.test(p)) base = p;
+                return p.replace(/^0+/, '');
+            }).filter(Boolean);
+        }
+        // Müşteri anahtarı: adın ilk anlamlı kelimesi ("MOTOR AŞİN OTOMOTİV BAŞ." -> "motor")
+        // Nakliye hücresi: "166454975-0374-0376" -> tam numara + kısa parçalar (kısa parça = delivery'nin son haneleri, plaka eşleştirmesindeki gibi)
+        function app3DelivParts(d) {
+            let base = '';
+            return String(d || '').split(/[-,\n;\t\/\s]+/).map(p => p.replace(/[^a-zA-Z0-9]/g, '')).filter(p => /\d/.test(p)).map(p => {
+                if (base && /^\d+$/.test(p) && p.length < base.length) return { short: p, base };
+                if (/^\d+$/.test(p)) base = p;
+                return { k: p.replace(/^0+/, '') };
+            }).filter(x => x.short || x.k);
+        }
+        function app3NameKey(n) { const w = String(n || '').split(/[\s.,\-\/]+/).map(normalizeHeaderName).filter(x => x.length >= 3); return w[0] || normalizeHeaderName(n); }
+        function app3KapCheck() {
+            app3KapDiffs = [];
+            const nak = rawList3_2 || [], sg = rawList3_1 || [];
+            app3KapNoCol = nak.length > 0 && !nak.some(r => r.kap != null);
+            if (!app3KapNoCol) {
+                // Sevk Güncel: delivery -> satırlar; satıra eşleşen plaka (Modül 03 sonucundan)
+                const plateOf = new Map((matchedData3 || []).map(m => [m.originalRowIndex, normalizeApp3Plate(m.plaka)]));
+                const byKey = new Map();
+                sg.forEach(it => { if (it.kap == null) return; app3DelivKeys(it.delivery).forEach(k => { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push(it); }); });
+                // Nakliye satırları aynı araç + aynı müşteri olarak gruplanır
+                const groups = new Map();
+                nak.forEach(r => {
+                    if (r.kap == null) return;
+                    const pl = normalizeApp3Plate(r.plaka), nk = app3NameKey(r.bayi);
+                    const g = groups.get(pl + '|' + nk) || { pl, nk, rows: [], name: '' }; g.rows.push(r); groups.set(pl + '|' + nk, g);
+                });
+                const allKeys = [...byKey.keys()];
+                const resolve = part => {
+                    if (!part.short) return byKey.has(part.k) ? part.k : null;
+                    const pre = (part.base.slice(0, part.base.length - part.short.length) + part.short).replace(/^0+/, '');
+                    if (byKey.has(pre)) return pre;
+                    const c = allKeys.filter(k => k.length > part.short.length && k.endsWith(part.short));
+                    if (!c.length) return null;
+                    c.sort((a, b) => Math.abs(Number(a) - Number(part.base)) - Math.abs(Number(b) - Number(part.base)));
+                    return c[0];
+                };
+                app3KapCompared = 0;
+                groups.forEach(g => {
+                    // 1) Satır satır: her satırın kapı, yazdığı delivery'lerin Sevk Güncel kap toplamına eşit mi?
+                    const direct = new Set(); let allOk = true, anyFound = false; const rowRes = [];
+                    g.rows.forEach(r => {
+                        let sum = 0, found = 0, name = ''; const mine = new Set();
+                        app3DelivParts(r.delivery).forEach(pt => { const k = resolve(pt); if (k) (byKey.get(k) || []).forEach(it => mine.add(it)); });
+                        mine.forEach(it => { direct.add(it); sum += it.kap; found++; name = name || it.bayi; });
+                        if (!found) return;
+                        anyFound = true; g.name = g.name || name;
+                        const ok = Math.abs(sum - r.kap) < 0.001; if (!ok) allOk = false;
+                        rowRes.push({ r, sum, ok, name });
+                    });
+                    if (!anyFound) return;
+                    app3KapCompared += rowRes.length;
+                    if (allOk) return;
+                    // 2) Müşteri toplamı: nakliye kapı müşteri toplamı olarak yazılmış olabilir
+                    //    (tek satırda toplam ya da her satırda aynı toplam tekrar). Sevk Güncel tarafı: aynı araca eşleşen aynı müşterinin tüm satırları.
+                    const sgRows = new Set(direct);
+                    if (g.pl) sg.forEach(it => { if (it.kap != null && plateOf.get(it.originalRowIndex) === g.pl && app3NameKey(it.bayi) === g.nk) sgRows.add(it); });
+                    const sgTotal = [...sgRows].reduce((a, it) => a + it.kap, 0);
+                    const kaps = rowRes.map(x => x.r.kap), nakSum = kaps.reduce((a, b) => a + b, 0);
+                    const nakRep = kaps.length > 1 && kaps.every(v => v === kaps[0]) ? kaps[0] : null;
+                    if (Math.abs(sgTotal - nakSum) < 0.001 || (nakRep != null && Math.abs(sgTotal - nakRep) < 0.001)) return;
+                    if (rowRes.length === 1 && sgRows.size === direct.size) {
+                        const x = rowRes[0]; app3KapDiffs.push({ delivery: x.r.delivery, name: x.name || x.r.bayi || '', nak: x.r.kap, sg: x.sum });
+                    } else {
+                        const dl = [...new Set([...sgRows].map(it => it.delivery))];
+                        app3KapDiffs.push({ delivery: dl.join(', '), name: (g.name || g.rows[0].bayi || '') + ' (müşteri toplamı)', nak: nakRep != null ? nakRep : nakSum, sg: sgTotal });
+                    }
+                });
+            }
+            app3KapRender();
+            const sig = app3KapDiffs.map(d => d.delivery + ':' + d.nak + ':' + d.sg).join('|');
+            if (sig && sig !== app3KapSig) notify(`${app3KapDiffs.length} yerde nakliye listesindeki kap, Sevk Güncel'deki kapla tutmuyor.`, 'warning', 'Kap farkı', { label: 'Göster', fn: () => { switchApp('app3Screen'); setTimeout(() => document.getElementById('app3-kapDiff')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } });
+            app3KapSig = sig;
+            if (typeof alertRefreshSoon === 'function') alertRefreshSoon();
+        }
+        function app3KapRender() {
+            const el = document.getElementById('app3-kapDiff'); if (!el) return;
+            const nf0 = v => String(Math.round(v * 100) / 100).replace('.', ',');
+            if (app3KapDiffs.length) {
+                el.className = 'panel p-0 overflow-hidden border-2 border-rose-300';
+                el.innerHTML = `<div class="flex items-center gap-2 px-5 py-3 bg-rose-50 border-b border-rose-200"><i data-lucide="alert-triangle" class="w-5 h-5 text-rose-600"></i><span class="font-bold text-rose-800">Kap farkı: ${app3KapDiffs.length}</span><span class="text-[12px] text-rose-700">Nakliye listesinde yazan kap, Sevk Güncel'deki kapla aynı değil. Kontrol edin.</span>${app3NakKapHeader ? `<span class="ml-auto text-[12px] text-slate-500">Kap sütunu:</span>${app3KapColPicker()}` : ''}</div>
+                <div class="overflow-auto max-h-[260px] custom-scroll"><table class="data-table text-left"><thead><tr><th>Delivery</th><th>Müşteri</th><th class="text-right">Nakliye listesinde</th><th class="text-right">Sevk Güncel'de</th><th class="text-right">Fark</th></tr></thead><tbody>${app3KapDiffs.map(d => `<tr><td class="font-mono">${escapeHtml(d.delivery)}</td><td>${escapeHtml(d.name)}</td><td class="text-right font-bold">${nf0(d.nak)} kap</td><td class="text-right font-bold">${nf0(d.sg)} kap</td><td class="text-right font-bold ${d.nak > d.sg ? 'text-rose-700' : 'text-amber-700'}">${d.nak > d.sg ? '+' : ''}${nf0(d.nak - d.sg)}</td></tr>`).join('')}</tbody></table></div>`;
+            } else if (app3KapNoCol && rawList3_1) {
+                el.className = 'panel px-5 py-3 text-[13px] text-amber-800 bg-amber-50 border border-amber-200 flex flex-wrap items-center gap-2';
+                el.innerHTML = `<b>Kap kontrolü yapılamadı:</b> nakliye listesinde kap sütunu bulunamadı. Hangi sütunda kap yazıyorsa seçin: ${app3KapColPicker()}`;
+            } else if (rawList3_1 && rawList3_2 && app3KapCompared) {
+                el.className = 'panel px-5 py-2.5 text-[13px] text-emerald-800 flex flex-wrap items-center gap-2';
+                el.innerHTML = `✓ Kap kontrolü: ${app3KapCompared} satır karşılaştırıldı, fark yok.${app3NakKapHeader ? ` <span class="text-slate-500">Kap sütunu:</span> ${app3KapColPicker()}` : ''}`;
+            } else { el.className = 'hidden'; el.innerHTML = ''; }
+            if (window.lucide) lucide.createIcons();
         }
 
         const escapeHtmlApp3 = escapeHtml;
