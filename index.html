@@ -918,6 +918,12 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         /* Onay penceresi */
         #confirmModal { position: fixed; inset: 0; z-index: 125; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; }
         #confirmModal.is-on { display: flex; }
+        #mailPvModal { position: fixed; inset: 0; z-index: 124; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; }
+        #mailPvModal.is-on { display: flex; }
+        .mailpv-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; }
+        .mailpv-item:hover { background: #fff; border-color: #e2e8f0; }
+        .mailpv-item.is-cur { background: #fff; border-color: #93c5fd; box-shadow: 0 1px 3px rgba(37,99,235,.15); }
+        .mailpv-item.is-off .mailpv-t { color: #94a3b8; text-decoration: line-through; }
         #pickModal { position: fixed; inset: 0; z-index: 126; background: rgba(15,23,42,.55); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; }
         #pickModal.is-on { display: flex; }
         .pick-opt { width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 12px; background: #fff; transition: border-color .15s, background .15s; }
@@ -941,7 +947,7 @@ https://github.com/nodeca/pako/blob/main/LICENSE
         .dz .dz-recent { margin-left: auto; }
         .dz .dz-recent + .dz-state { margin-left: 8px; }
         .fs-off .dz-recent, .fs-off .fs-only { display: none !important; }
-        @media print { #toastStack, #busyBar, #confirmModal, #pickModal, .mod-header { display: none !important; } }
+        @media print { #toastStack, #busyBar, #mailPvModal, #confirmModal, #pickModal, .mod-header { display: none !important; } }
         /* Hakkında → hata günlüğü */
         .about-log-item { padding: .6rem .75rem; border-radius: .75rem; background: #fff1f2; border: 1px solid #ffe4e6; font-size: .8rem; }
 
@@ -1403,6 +1409,28 @@ https://github.com/nodeca/pako/blob/main/LICENSE
             <div class="mt-5 flex justify-end"><button type="button" id="pickCancel" class="btn-soft">Vazgeç</button></div>
         </div>
     </div>
+    <!-- Mail önizleme: gönderilecek mail(ler) burada görülür, "Gönder" ile kuyruğa / taslağa gider -->
+    <div id="mailPvModal" class="no-print" role="dialog" aria-modal="true" aria-labelledby="mailPvTitle">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl flex flex-col" style="max-height:94vh">
+            <div class="flex items-center gap-3 px-5 py-3 border-b border-slate-200">
+                <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0"><i data-lucide="mail" class="w-5 h-5"></i></div>
+                <div class="min-w-0 flex-1"><h3 id="mailPvTitle" class="text-base font-extrabold text-slate-900">Mail önizleme</h3><div id="mailPvSub" class="text-xs font-semibold text-slate-500"></div></div>
+                <button type="button" class="btn-soft" style="padding:7px 10px" onclick="mailPvDone(null)" title="Kapat (Esc)"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex min-h-0 flex-1">
+                <div id="mailPvList" class="hidden w-64 shrink-0 border-r border-slate-200 overflow-y-auto custom-scroll p-2 space-y-1 bg-slate-50"></div>
+                <div class="flex-1 min-w-0 flex flex-col">
+                    <div id="mailPvHead" class="px-5 py-3 text-[13px] space-y-1 border-b border-slate-100"></div>
+                    <iframe id="mailPvFrame" title="Mail içeriği" class="flex-1 w-full bg-white" style="min-height:52vh;border:0"></iframe>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 px-5 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl">
+                <span id="mailPvInfo" class="text-xs font-semibold text-slate-500 flex-1"></span>
+                <button type="button" class="btn-soft" onclick="mailPvDone(null)">Vazgeç</button>
+                <button type="button" id="mailPvOk" class="btn-mod" style="--mod:#2563eb" onclick="mailPvDone('ok')"><i data-lucide="send" class="w-4 h-4"></i> <span>Gönder</span></button>
+            </div>
+        </div>
+    </div>
     <div id="confirmModal" class="no-print" role="dialog" aria-modal="true">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
             <div class="flex items-start gap-3">
@@ -1580,6 +1608,11 @@ https://github.com/nodeca/pako/blob/main/LICENSE
                             <input type="checkbox" id="set-mqDaily" class="mt-1 w-4 h-4 accent-blue-600">
                             <span><span class="block text-sm font-extrabold text-slate-900">Akşam özet mailini de kuyruktan gönder</span>
                             <span class="block text-xs font-semibold text-slate-500">Modül 05 "Mail hazırla" taslak açmak yerine maili MAIL_KUYRUK'a bırakır; Outlook'tan doğrudan gider (Kime/CC yukarıdaki alıcılar; Cuma raporu da eklenir).</span></span>
+                        </label>
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" id="set-mqPreview" class="mt-1 w-4 h-4 accent-blue-600">
+                            <span><span class="block text-sm font-extrabold text-slate-900">Göndermeden önce önizleme göster</span>
+                            <span class="block text-xs font-semibold text-slate-500">Müşteri mailleri ve akşam maili önce önizleme ekranında açılır; "Gönder"e basınca kuyruğa gider. Bir araçta birden çok müşteri varsa hepsi solda listelenir, istemediğinizin işaretini kaldırırsınız.</span></span>
                         </label>
                         <label class="block"><span class="block text-xs font-bold text-slate-600 mb-1">İmza satırı (müşteri mailleri)</span><textarea id="set-mqSign" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-semibold" placeholder="İyi çalışmalar."></textarea></label>
                         <div class="flex justify-end"><button type="button" class="btn-mod" style="--mod:#2563eb" onclick="m6MqSaveSettings()"><i data-lucide="save" class="w-4 h-4"></i> Kaydet</button></div>
@@ -2988,10 +3021,26 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         // Yutulan ya da beklenmeyen her hata buraya yazılır (tarayıcıda, son 60 kayıt).
         // Hakkında penceresinden görülür, kopyalanır, .txt olarak indirilir.
         // ==========================================
-        const APP_VERSION = '2.7.6';          // her dağıtımda artırılır (bkz. SURUMLER.md)
+        const APP_VERSION = '2.9.0';          // her dağıtımda artırılır (bkz. SURUMLER.md)
         const APP_BUILD_DATE = '2026-12-23';
         // Sürüm notları: her güncellemede en üste yeni sürüm eklenir (Hakkında'da sürümün altında görünür)
         const APP_CHANGES = [
+            { v: '2.9.0', items: [
+                'Mail önizleme: müşteri mailleri ve akşam maili göndermeden önce önizleme ekranında açılır (Kime, CC, Konu, Ekler ve mailin kendisi). "Gönder"e basınca kuyruğa gider; "Vazgeç" ile gönderilmez (sevk yine kaydedilir).',
+                'Bir araçta birden çok müşteri varsa her müşterinin maili solda listelenir; tıklayınca içeriği görünür, işareti kaldırılan müşteriye gönderilmez.',
+                'Önizlemede konu ve mail metni değiştirilebilir (metne tıklayıp yazın); gönderilen mail düzeltilmiş hâliyle gider.',
+                'Ayarlar › Mail: "Göndermeden önce önizleme göster" (açık gelir) ile kapatılabilir.'
+            ] },
+            { v: '2.8.0', items: [
+                'Akşam maili yeni görünümde: üstte başlık şeridi, sevk edilen / hazır / toplanıyor için renkli kutular, renkli çizgili bölümler (Listeler, Randevu bekleyenler, Bloke, Notlar), renkli durum yazıları.',
+                'Bloke tablosunda yalnızca bekleyen yükü olan müşteriler var (çoktan aza); yükü olmayan blokeler mailde gösterilmez.',
+                'Bölüm başlıkları (Listeler, Randevu bekleyenler, Bloke, Notlar) boydan boya renkli şerit; Bloke şeridi daha açık kırmızı. Randevu ve Bloke başlıklarında müşteri ve kap sayısı yazar.',
+                'Hem randevu bekleyen hem bloke olan müşteri Randevu bekleyenler tablosunda gösterilir; adının altında kırmızıyla bloke tarihi yazar, Bloke tablosunda tekrar çıkmaz.',
+                'Randevu bekleyen her müşteri için ayrı Excel dosyası maile eklenir ("RANDEVU - Müşteri - tarih.xlsx"; satır satır, altta toplam, varsa not ve bloke). Kuyruktan giden akşam mailinde de eklenir.'
+            ] },
+            { v: '2.7.7', items: [
+                'Akşam maili: "Randevu bekleyenler" tablosu eklendi (Müşteri, Şehir, Bekleyen kap, Liste, Not). Birden çok listede bekleyen müşteride her listenin kapı parantez içinde yazar: 25.11.2026 (46 kap). Müşterinin notu varsa yanında yazar; aynı not "Müşteri notları" tablosunda ikinci kez çıkmaz.'
+            ] },
             { v: '2.7.6', items: [
                 'Sevk Takip: müşteri / araç açılınca çıkan tabloda "Araç bilgisi" sütunu Kg\'nin önüne alındı (yalnızca ekranda; Excel sütunları aynı).'
             ] },
@@ -3288,6 +3337,64 @@ table.faq td:first-child { font-weight: 700; width: 42%; }
         }
 
         // ---------- Onay penceresi (confirm yerine) ----------
+        // ---------- Mail önizleme ----------
+        // mails: [{ to:[], cc:[], subject, html, atts:[dosya adı], label }]  →  seçilen mail indeksleri (Vazgeç: null)
+        const MAIL_PV_KEY = 'zfOptiDockMailOnizleme';
+        function mailPvOn() { try { return localStorage.getItem(MAIL_PV_KEY) !== '0'; } catch (e) { return true; } }
+        let MAILPV = null;
+        function mailPreview(mails, opts = {}) {
+            return new Promise(resolve => {
+                MAILPV = { mails, sel: mails.map(() => true), cur: 0, resolve, okLabel: opts.okLabel || 'Gönder' };
+                const modal = document.getElementById('mailPvModal');
+                document.getElementById('mailPvTitle').textContent = opts.title || 'Mail önizleme';
+                document.getElementById('mailPvList').classList.toggle('hidden', mails.length < 2);
+                MAILPV.onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); mailPvDone(null); } };
+                document.addEventListener('keydown', MAILPV.onKey, true);
+                modal.onclick = e => { if (e.target === modal) mailPvDone(null); };
+                mailPvRender();
+                modal.classList.add('is-on');
+                setTimeout(() => document.getElementById('mailPvOk').focus(), 30);
+            });
+        }
+        function mailPvRender() {
+            const P = MAILPV; if (!P) return;
+            const m = P.mails[P.cur], n = P.sel.filter(Boolean).length;
+            const esc = escapeHtml, addr = a => (a || []).map(esc).join('; ') || '<span class="text-rose-600">—</span>';
+            document.getElementById('mailPvSub').textContent = (P.mails.length > 1 ? `${P.mails.length} mail · solda müşteriye tıklayın; işareti kaldırılan gönderilmez · ` : '') + 'Konuyu ve mail metnini tıklayıp değiştirebilirsiniz';
+            document.getElementById('mailPvList').innerHTML = P.mails.map((x, i) => `<div class="mailpv-item ${i === P.cur ? 'is-cur' : ''} ${P.sel[i] ? '' : 'is-off'}" onclick="mailPvGo(${i})">
+                <input type="checkbox" class="mt-0.5 w-4 h-4 accent-blue-600 shrink-0" ${P.sel[i] ? 'checked' : ''} onclick="event.stopPropagation(); mailPvToggle(${i}, this.checked)" title="Gönderilsin">
+                <div class="min-w-0"><div class="mailpv-t text-[13px] font-bold text-slate-800 leading-snug">${esc(x.label || x.subject)}</div><div class="text-[11px] text-slate-500 truncate">${esc((x.to || []).join('; '))}</div></div></div>`).join('');
+            document.getElementById('mailPvHead').innerHTML = `
+                <div><span class="inline-block w-14 text-slate-500 font-bold">Kime</span> <span class="font-semibold text-slate-800">${addr(m.to)}</span></div>
+                ${m.cc && m.cc.length ? `<div><span class="inline-block w-14 text-slate-500 font-bold">CC</span> <span class="font-semibold text-slate-800">${addr(m.cc)}</span></div>` : ''}
+                <div class="flex items-center gap-1"><span class="inline-block w-14 shrink-0 text-slate-500 font-bold">Konu</span><input id="mailPvSubj" value="${esc(m.subject)}" oninput="if(MAILPV) MAILPV.mails[MAILPV.cur].subject=this.value" class="flex-1 min-w-0 px-2 py-1 border border-slate-300 rounded-lg text-[13px] font-extrabold text-slate-900 focus:border-blue-500 outline-none" title="Konuyu değiştirebilirsiniz"></div>
+                ${m.atts && m.atts.length ? `<div class="flex flex-wrap items-center gap-1.5"><span class="inline-block w-14 text-slate-500 font-bold">Ekler</span>${m.atts.map(a => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-[12px] font-semibold text-slate-700">📎 ${esc(a)}</span>`).join('')}</div>` : ''}`;
+            const fr = document.getElementById('mailPvFrame');
+            fr.onload = () => { try { const d = fr.contentDocument; if (d && d.body) { d.body.contentEditable = 'true'; d.body.spellcheck = false; } } catch (e) { logError('mail önizleme düzenleme', e); } };
+            fr.srcdoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:16px 20px;background:#fff;outline:none}body:focus{box-shadow:inset 0 0 0 2px #bfdbfe}</style></head><body>${m.html}</body></html>`;
+            const ok = document.getElementById('mailPvOk');
+            ok.querySelector('span').textContent = P.mails.length > 1 ? `${P.okLabel} (${n})` : P.okLabel;
+            ok.disabled = !n; ok.style.opacity = n ? '' : '.5';
+            document.getElementById('mailPvInfo').textContent = P.mails.length > 1 ? `${n} / ${P.mails.length} mail gönderilecek` : '';
+        }
+        // Önizlemede yapılan metin değişikliklerini maile geri yazar
+        function mailPvKeep() {
+            if (!MAILPV) return;
+            try { const d = document.getElementById('mailPvFrame').contentDocument; if (d && d.body && d.body.isContentEditable) MAILPV.mails[MAILPV.cur].html = d.body.innerHTML; }
+            catch (e) { logError('mail önizleme kaydet', e); }
+        }
+        function mailPvGo(i) { if (!MAILPV) return; mailPvKeep(); MAILPV.cur = i; mailPvRender(); }
+        function mailPvToggle(i, on) { if (!MAILPV) return; mailPvKeep(); MAILPV.sel[i] = on; mailPvRender(); }
+        function mailPvDone(how) {
+            const P = MAILPV; if (!P) return;
+            if (how === 'ok') mailPvKeep();
+            MAILPV = null;
+            const modal = document.getElementById('mailPvModal');
+            modal.classList.remove('is-on'); modal.onclick = null;
+            document.removeEventListener('keydown', P.onKey, true);
+            document.getElementById('mailPvFrame').srcdoc = '';
+            P.resolve(how === 'ok' ? P.sel.map((v, i) => v ? i : -1).filter(i => i >= 0) : null);
+        }
         function appConfirm(message, okText = 'Devam Et') {
             return new Promise(resolve => {
                 const modal = document.getElementById('confirmModal');
@@ -4246,7 +4353,7 @@ window.odReady?.run(currentScreenId());
             if (tab === 'cols') { colwRender(); rowhRender(); requestAnimationFrame(pvRender); }
             if (tab === 'tatil') holRender();
             if (tab === 'print') dxSyncToggles();
-            if (tab === 'mail') { if (typeof m6MqOn === 'function') { document.getElementById('set-mqOn').checked = m6MqOn(); document.getElementById('set-mqDaily').checked = m6MqDailyOn(); document.getElementById('set-mqSign').value = m6MqSign(); } const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
+            if (tab === 'mail') { if (typeof m6MqOn === 'function') { document.getElementById('set-mqOn').checked = m6MqOn(); document.getElementById('set-mqDaily').checked = m6MqDailyOn(); document.getElementById('set-mqPreview').checked = mailPvOn(); document.getElementById('set-mqSign').value = m6MqSign(); } const st = (typeof m6MailSettings === 'function') ? m6MailSettings() : {}; document.getElementById('set-mailTo').value = (st.to || []).join('; '); document.getElementById('set-mailCc').value = (st.cc || []).join('; '); }
             if (window.lucide) lucide.createIcons();
         }
         function colwOpen(id) { if (id && COLW_DEFS[id]) COLW_CUR = id; setOpen(id ? 'cols' : null); }
@@ -6175,7 +6282,7 @@ const old=m6ListStatus(l.name);if(old===st)return;
             const groups = new Map();
             seRows.forEach(r => { const o = m6RowObj(sevk.getRow(r), r), k = m6MqShipKey(o.shipTo) || ('?' + m6Norm(o.name)); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(o); });
             // Sadece MÜŞTERİ İLETİŞİM listesindeki müşterilere mail hazırlanır; listede olmayanlar sessizce geçilir
-            const done = [], skipped = [], bad = [];
+            const done = [], skipped = [], bad = [], pend = [];
             for (const [key, rows] of groups) {
                 const name = rows[0].name || rows[0].shipTo, ct = key.startsWith('?') ? null : contacts.get(key);
                 if (!ct) continue;
@@ -6184,21 +6291,34 @@ const old=m6ListStatus(l.name);if(old===st)return;
                 if (!to.length || to.length !== ct.to.length) { bad.push(name); if (!to.length) continue; }
                 const shipTo = String(rows[0].shipTo).trim(), jobId = `${m6MqStamp(now)}_${m6MqSafeName(shipTo).replace(/\s+/g, '')}_${plateKey}`;
                 const attach = m6MqSafeName(`SEVK BİLGİSİ ${name} ${dayTr}`) + '.xlsx';
-                const xbuf = await m6MqXlsx(rows.map(o => o.r));
-                await m6MqWrite(dir, jobId + '.xlsx', xbuf, false);
-                const job = {
+                pend.push({ name, rows, attach, job: {
                     jobId, createdAt: now.toISOString(), shipDate: dayTr, plate, shipTo, customerName: name, to, cc,
                     subject: `${name} Sevk Bilgilendirmesi – ${dayTr} – ${plate}`, bodyHtml: m6MqBody(dayTr, plate, rows),
                     attachmentFileName: attach, attachmentFile: jobId + '.xlsx',
                     rowKeys: rows.map(o => `${o.deliv}|${o.liste}`), rowCount: rows.length, totalPackages: rows.reduce((a, o) => a + (o.kap || 0), 0)
-                };
-                await m6MqWrite(dir, jobId + '.json', JSON.stringify(job, null, 2), true);
+                } });
+            }
+            // Önizleme (ayarlardan kapatılabilir): bir araçta birden çok müşteri varsa her biri ayrı mail, solda listelenir
+            let pick = pend.map((_, i) => i);
+            if (pend.length && mailPvOn()) {
+                const pv = pend.map(x => ({ to: x.job.to, cc: x.job.cc, subject: x.job.subject, html: x.job.bodyHtml, atts: [x.attach], label: `${x.name} · ${x.job.totalPackages} kap` }));
+                const sel = await mailPreview(pv, { title: `Müşteri mailleri · ${plate}`, okLabel: 'Gönder' });
+                if (!sel) { notify(`Sevk kaydedildi. Müşteri mailleri gönderilmedi (${pend.length} mail).`, 'warning', 'Mail kuyruğu'); return; }
+                pv.forEach((m, i) => { pend[i].job.subject = String(m.subject || '').trim() || pend[i].job.subject; pend[i].job.bodyHtml = m.html; });
+                pick = sel;
+            }
+            for (const i of pick) {
+                const { name, rows, job } = pend[i];
+                const xbuf = await m6MqXlsx(rows.map(o => o.r));
+                await m6MqWrite(dir, job.jobId + '.xlsx', xbuf, false);
+                await m6MqWrite(dir, job.jobId + '.json', JSON.stringify(job, null, 2), true);
                 m6MqRemember(job.rowKeys);
                 done.push(name);
                 const u = M6.undo[M6.undo.length - 1]; if (u) (u.mailKeys = u.mailKeys || []).push(...job.rowKeys);
             }
-            if (!done.length && !skipped.length && !bad.length) return; // bu araçta listedeki müşteri yok
-            const msg = `${done.length} müşteri için mail kuyruğa alındı` + (skipped.length ? `\nListede ama e-postası boş: ${skipped.join(', ')}` : '') + (bad.length ? `\nGeçersiz adres atlandı: ${bad.join(', ')}` : '');
+            const notPicked = pend.length - pick.length;
+            if (!done.length && !skipped.length && !bad.length) { if (notPicked) notify(`Sevk kaydedildi. Müşteri maili gönderilmedi.`, 'info', 'Mail kuyruğu'); return; } // bu araçta listedeki müşteri yok
+            const msg = `${done.length} müşteri için mail kuyruğa alındı` + (notPicked ? `\nÖnizlemede gönderilmeyen: ${notPicked}` : '') + (skipped.length ? `\nListede ama e-postası boş: ${skipped.join(', ')}` : '') + (bad.length ? `\nGeçersiz adres atlandı: ${bad.join(', ')}` : '');
             notify(msg, done.length && !skipped.length && !bad.length ? 'success' : 'warning', 'Mail kuyruğu');
         }
         // Akşam özet maili: kuyruk işi (birden çok ek: attachments[])
@@ -6228,6 +6348,7 @@ const old=m6ListStatus(l.name);if(old===st)return;
         }
         function m6MqSaveSettings() {
             const on = document.getElementById('set-mqOn').checked, sign = document.getElementById('set-mqSign').value, daily = document.getElementById('set-mqDaily').checked;
+            try { localStorage.setItem(MAIL_PV_KEY, document.getElementById('set-mqPreview').checked ? '1' : '0'); } catch (e) { logError('önizleme ayarı', e); }
             try { localStorage.setItem(M6_MQ_KEY, on ? '1' : '0'); localStorage.setItem(M6_MQ_SIGN_KEY, sign); localStorage.setItem(M6_MQ_DAILY_KEY, daily ? '1' : '0'); } catch (e) { logError('mail kuyruğu ayarı', e); }
             // Açılınca, Sevk Güncel açıksa iletişim sayfası hemen eklenir ki doldurulabilsin
             if (on && typeof M6 !== 'undefined' && M6.wb && !m6Ws().ilet) m6Mutate(`"${M6_MQ_SHEET}" sayfası eklendi`, () => { m6MqEnsureSheet(); return 'Ship-To, ad ve e-posta yazın; birden çok adresi ; ile ayırın.'; });
@@ -6321,20 +6442,97 @@ const old=m6ListStatus(l.name);if(old===st)return;
             const bl = [...m6ActiveBlockMap().values()];
             const blRows = bl.map(b => { const k = rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0); return `<tr>${c(escapeHtml(b.name))}${c(escapeHtml(m6BlockLabel(b)) + (b.note ? ' — ' + escapeHtml(b.note) : ''))}${c(k ? k + ' kap' : '–', 'text-align:right;')}</tr>`; }).join('');
             // Müşteri notları: sadece Hazır'da bekleyen yükü olan ya da bugün sevk edilen müşteriler (alakasız notlar maili kalabalıklaştırmasın)
+            // Randevu bekleyenler: Hazır'da araç bilgisi RANDEVU olan müşteriler (not varsa yanında)
+            const noteMap = m6NoteMap(), rvMap = new Map();
+            rows.filter(r => m6Norm(m6PlateKey(r.arac)) === 'randevu').forEach(r => {
+                const k = m6Norm(r.name), o = rvMap.get(k) || { name: r.name, city: r.city, kap: 0, lists: new Map() };
+                o.kap += r.kap || 0; const ln = String(r.liste || '').trim(); if (ln) o.lists.set(ln, (o.lists.get(ln) || 0) + (r.kap || 0)); rvMap.set(k, o);
+            });
+            const rv = [...rvMap.entries()].sort((a, b) => b[1].kap - a[1].kap);
+            const rvRows = rv.map(([k, o]) => { const n = noteMap.get(k); return `<tr>${c(escapeHtml(o.name))}${c(escapeHtml(o.city || ''))}${c(o.kap + ' kap', 'text-align:right;')}${c(o.lists.size > 1 ? [...o.lists].map(([ln, kp]) => `${escapeHtml(ln)} (${kp} kap)`).join(', ') : escapeHtml([...o.lists.keys()].join('')))}${c(n ? escapeHtml(n.note) : '–')}</tr>`; }).join('');
             const ntRel = new Set(rows.concat(shipped).map(r => m6Norm(r.name)));
+            rvMap.forEach((o, k) => { if (noteMap.has(k)) ntRel.delete(k); }); // notu randevu tablosunda yazanlar ikinci kez çıkmasın
             const ntRows = m6Notes().filter(n => ntRel.has(n.key)).map(n => { const k = rows.filter(r => m6Norm(r.name) === n.key).reduce((x, r) => x + r.kap, 0); return `<tr>${c(escapeHtml(n.name))}${c(escapeHtml(n.note))}${c(k ? k + ' kap' : '–', 'text-align:right;')}</tr>`; }).join('');
+            // ---- Görünüm (Outlook uyumlu: tablo + satır içi stil) ----
+            const B = '#0f3d6e', G = '#64748b', LINE = '#e2e8f0';
+            const th = (v, x = '') => `<th align="left" style="padding:7px 10px;background:#f1f5f9;border-bottom:1px solid #cbd5e1;${F}font-size:10pt;font-weight:bold;color:#334155;${x}" bgcolor="#f1f5f9">${v}</th>`;
+            const td = (v, x = '') => `<td style="padding:7px 10px;border-bottom:1px solid ${LINE};${F}font-size:10.5pt;vertical-align:top;${x}">${v}</td>`;
+            const tbl = (head, body) => `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;${F}"><tr>${head}</tr>${body}</table>`;
+            const sec = (title, color, inner, note = '') => `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin-top:18px;"><tr><td style="background:${color};padding:7px 12px;${F}color:#ffffff;font-size:12pt;font-weight:bold;" bgcolor="${color}">${title}${note ? `<span style="font-weight:normal;font-size:9.5pt;color:#ffffff;"> &nbsp;·&nbsp; ${note}</span>` : ''}</td></tr><tr><td>${inner}</td></tr></table>`;
+            const kpi = (label, val, sub, bg, col) => `<td width="33%" valign="top" style="padding:10px 12px;background:${bg};border-top:3px solid ${col};${F}" bgcolor="${bg}"><div style="font-size:9pt;color:${G};font-weight:bold;text-transform:uppercase;letter-spacing:.3px;">${label}</div><div style="font-size:20pt;font-weight:bold;color:${col};line-height:1.2;">${val}</div><div style="font-size:9pt;color:${G};">${sub}</div></td>`;
+            const stTxt = n => isT(n) ? '<b style="color:#b45309;">Toplanıyor</b>' : '<b style="color:#15803d;">Hazır</b>';
+            const items2 = lists.filter(l => l.rows.length).map(l => ({ n: l.name, html: `<tr>${td(escapeHtml(l.name))}${td(sum(l.rows) + ' kap', 'text-align:right;white-space:nowrap;')}${td(stTxt(l.name))}</tr>` }))
+                .concat(doneLists.map(n => ({ n, html: `<tr>${td(escapeHtml(n))}${td('–', 'text-align:right;color:#94a3b8;')}${td('<b style="color:#15803d;">✔ Tamamlandı</b>')}</tr>` })));
+            const listRows2 = items2.sort((x, y) => lkey(x.n) < lkey(y.n) ? -1 : lkey(x.n) > lkey(y.n) ? 1 : 0).map(x => x.html).join('');
+            // Hem randevu bekleyen hem bloke olan müşteri Randevu tablosunda, adının altında kırmızı bloke bilgisiyle gösterilir (Bloke tablosunda tekrar çıkmaz)
+            const blByKey = new Map(bl.map(b => [b.key, b]));
+            const rvOnly = rv;
+            const rvRows2 = rvOnly.map(([k, o]) => { const n = noteMap.get(k), bb = blByKey.get(k); return `<tr>${td('<b>' + escapeHtml(o.name) + '</b>' + (bb ? `<br><span style="color:#b91c1c;font-weight:bold;font-size:9.5pt;">Bloke: ${escapeHtml(m6BlockLabel(bb))}</span>${bb.note ? `<br><span style="color:${G};font-size:9.5pt;">${escapeHtml(bb.note)}</span>` : ''}` : ''))}${td(escapeHtml(o.city || ''))}${td(o.kap + ' kap', 'text-align:right;white-space:nowrap;')}${td(o.lists.size > 1 ? [...o.lists].map(([ln, kp]) => `<span style="white-space:nowrap;">${escapeHtml(ln)} (${kp} kap)</span>`).join('<br>') : escapeHtml([...o.lists.keys()].join('')))}${td(n ? escapeHtml(n.note) : '<span style="color:#94a3b8;">–</span>')}</tr>`; }).join('');
+            // Yalnızca bekleyen yükü olan blokeler (çoktan aza); yükü olmayanlar mailde gösterilmez
+            const blKap = b => rows.filter(r => m6Norm(r.name) === b.key).reduce((x, r) => x + r.kap, 0);
+            const blIdle = bl.filter(b => !blKap(b) || rvMap.has(b.key)); // yükü olmayan ve randevu tablosunda gösterilenler hariç
+            const blRows2 = bl.filter(b => !blIdle.includes(b)).sort((a, b2) => blKap(b2) - blKap(a)).map(b => { const k = blKap(b); const ro = rvMap.get(b.key), cn = ro && noteMap.get(b.key);
+                const rvTxt = ro ? `<br><span style="color:#b45309;font-weight:bold;">Randevu bekliyor</span><span style="color:${G};"> · ${ro.kap} kap${ro.lists.size ? ' · ' + [...ro.lists].map(([ln, kp]) => `<span style="white-space:nowrap;">${escapeHtml(ln)}${ro.lists.size > 1 ? ` (${kp} kap)` : ''}</span>`).join(', ') : ''}</span>${cn ? `<br><span style="color:${G};">Not: ${escapeHtml(cn.note)}</span>` : ''}` : '';
+                return `<tr>${td('<b>' + escapeHtml(b.name) + '</b>')}${td('<span style="color:#b91c1c;font-weight:bold;">' + escapeHtml(m6BlockLabel(b)) + '</span>' + (b.note ? `<br><span style="color:${G};">${escapeHtml(b.note)}</span>` : '') + rvTxt)}${td(k ? k + ' kap' : '–', 'text-align:right;white-space:nowrap;')}</tr>`; }).join('')
+;
+            const ntRows2 = m6Notes().filter(n => ntRel.has(n.key)).map(n => { const k = rows.filter(r => m6Norm(r.name) === n.key).reduce((x, r) => x + r.kap, 0); return `<tr>${td('<b>' + escapeHtml(n.name) + '</b>')}${td(escapeHtml(n.note))}${td(k ? k + ' kap' : '–', 'text-align:right;white-space:nowrap;')}</tr>`; }).join('');
             return `<div style="${F}">
-                <p>Merhaba,</p>
-                <p>${dayTr} tarihli güncel sevk durumu ektedir.</p>
-                <table cellpadding="0" cellspacing="0" style="${T}">
-                    <tr>${h('Sevk edilen')}${c(`<b>${sum(shipped)} kap</b> · ${cars} araç`)}</tr>
-                    <tr>${h('Hazır, sevk bekleyen')}${c(`<b>${oldKap} kap</b>`)}</tr>
-                    ${newKap ? `<tr>${h('Toplanıyor')}${c(`<b>${newKap} kap</b>`)}</tr>` : ''}
+                <p style="margin:0 0 10px 0;">Merhaba,</p>
+                <p style="margin:0 0 14px 0;">${dayTr} tarihli güncel sevk durumu aşağıdadır, Sevk Güncel dosyası ektedir.</p>
+                <table width="680" cellpadding="0" cellspacing="0" style="border-collapse:collapse;max-width:680px;width:100%;${F}">
+                    <tr><td style="background:${B};padding:12px 16px;${F}color:#ffffff;font-size:14pt;font-weight:bold;" bgcolor="${B}">Günlük Sevk Durumu <span style="font-weight:normal;font-size:11pt;color:#cbd5e1;">· ${dayTr}</span></td></tr>
+                    <tr><td style="padding:12px 0 0 0;"><table width="100%" cellpadding="0" cellspacing="6" style="border-collapse:separate;"><tr>
+                        ${kpi('Sevk edilen', sum(shipped) + ' kap', cars + ' araç', '#eff6ff', '#1d4ed8')}
+                        ${kpi('Hazır, bekleyen', oldKap + ' kap', 'sevke hazır', '#f0fdf4', '#15803d')}
+                        ${kpi('Toplanıyor', newKap + ' kap', 'hazırlanıyor', '#fffbeb', '#b45309')}
+                    </tr></table></td></tr>
+                    <tr><td>
+                        ${listRows2 ? sec('Listeler', '#1d4ed8', tbl(th('Liste') + th('Bekleyen', 'text-align:right;') + th('Durum'), listRows2)) : sec('Listeler', '#1d4ed8', `<span style="color:${G};">Bekleyen liste yoktur.</span>`)}
+                        ${rvRows2 ? sec('Randevu bekleyenler', '#d97706', tbl(th('Müşteri') + th('Şehir') + th('Bekleyen', 'text-align:right;') + th('Liste') + th('Not'), rvRows2), `${rvOnly.length} müşteri · ${rvOnly.reduce((a, x) => a + x[1].kap, 0)} kap`) : ''}
+                        ${blRows2 ? sec('Bloke müşteriler', '#e35d5d', tbl(th('Müşteri') + th('Bloke') + th('Bekleyen', 'text-align:right;'), blRows2), (() => { const sh = bl.filter(b => !blIdle.includes(b)); return `${sh.length} müşteri · ${sh.reduce((a, b) => a + blKap(b), 0)} kap`; })()) : ''}
+                        ${ntRows2 ? sec('Müşteri notları', '#64748b', tbl(th('Müşteri') + th('Not') + th('Bekleyen', 'text-align:right;'), ntRows2)) : ''}
+                    </td></tr>
                 </table>
-                ${listRows ? `<p style="margin-top:14px;"><b>Listeler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Liste')}${h('Bekleyen', 'text-align:right;')}${h('Durum')}</tr>${listRows}</table>` : '<p>Bekleyen liste yoktur.</p>'}
-                ${blRows ? `<p style="margin-top:14px;"><b>Bloke müşteriler</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Müşteri')}${h('Bloke')}${h('Bekleyen', 'text-align:right;')}</tr>${blRows}</table>` : ''}
-                ${ntRows ? `<p style="margin-top:14px;"><b>Müşteri notları</b></p><table cellpadding="0" cellspacing="0" style="${T}"><tr>${h('Müşteri')}${h('Not')}${h('Bekleyen', 'text-align:right;')}</tr>${ntRows}</table>` : ''}
-                <p style="margin-top:14px;">İyi çalışmalar.</p></div>`;
+                <p style="margin-top:18px;">İyi çalışmalar.</p></div>`;
+        }
+        // Akşam mailine eklenen "Randevu bekleyenler" Excel'leri: her müşteri için ayrı dosya (satır satır, altta toplam)
+        async function m6RandevuXlsx(rows, dayTr) {
+            const rv = rows.filter(r => m6Norm(m6PlateKey(r.arac)) === 'randevu');
+            if (!rv.length) return [];
+            const noteMap = m6NoteMap(), blocks = m6ActiveBlockMap();
+            const byCust = new Map(); rv.forEach(r => { const k = m6Norm(r.name); if (!byCust.has(k)) byCust.set(k, []); byCust.get(k).push(r); });
+            const custs = [...byCust.entries()].sort((a, b) => b[1].reduce((x, r) => x + r.kap, 0) - a[1].reduce((x, r) => x + r.kap, 0));
+            const thin = { style: 'thin', color: { argb: 'FFBFBFBF' } }, border = { top: thin, left: thin, bottom: thin, right: thin };
+            const cols = [['Liste', 16], ['AN', 22], ['LOK', 11], ['Delivery', 13], ['Kap', 8], ['Kg', 11], ['Ship-To', 13], ['Ship to Name', 36], ['Şehir', 13], ['IM Tarihi', 12], ['Taşıma İrsaliye', 20]];
+            const used = new Set(), out = [];
+            for (const [k, rs] of custs) {
+                const n = noteMap.get(k), b = blocks.get(k);
+                const kap = rs.reduce((a, r) => a + r.kap, 0), kg = rs.reduce((a, r) => a + r.kg, 0);
+                const wb = new ExcelJS.Workbook();
+                const ws = wb.addWorksheet('Randevu', { views: [{ state: 'frozen', ySplit: 2 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.25, right: 0.25, top: 0.4, bottom: 0.4, header: 0.2, footer: 0.2 } } });
+                ws.pageSetup.printTitlesRow = '1:2';
+                cols.forEach((c, i) => { ws.getColumn(i + 1).width = c[1]; });
+                const t = ws.addRow([`${rs[0].name}   ·   Randevu bekliyor   ·   ${kap} kap   ·   ${kg.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} kg`]);
+                ws.mergeCells(1, 1, 1, cols.length); t.height = 28; t.getCell(1).font = { name: 'Calibri', size: 15, bold: true }; t.getCell(1).alignment = { vertical: 'middle' };
+                const h = ws.addRow(cols.map(c => c[0])); h.height = 20;
+                h.eachCell(c => { c.font = { name: 'Calibri', size: 11, bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFDE68A' } }; c.border = border; c.alignment = { vertical: 'middle' }; });
+                rs.slice().sort((a, b2) => String(a.liste).localeCompare(String(b2.liste), 'tr-TR')).forEach(r => {
+                    const delivNum = /^\d+$/.test(r.deliv) && r.deliv.length < 16 ? Number(r.deliv) : r.deliv;
+                    const row = ws.addRow([r.liste, r.an, r.lok, delivNum, r.kap, r.kg, r.shipTo, r.name, r.city, r.imT, r.irs]);
+                    row.eachCell({ includeEmpty: true }, (c, ci) => { if (ci > cols.length) return; c.font = { name: 'Calibri', size: 11 }; c.border = border; c.alignment = { vertical: 'middle' }; });
+                    row.getCell(6).numFmt = '#,##0.0';
+                });
+                const st = ws.addRow(['Toplam', '', '', '', kap, kg]);
+                st.eachCell({ includeEmpty: true }, (c, ci) => { if (ci > cols.length) return; c.font = { name: 'Calibri', size: 11, bold: true }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFEF3C7' } }; c.border = border; });
+                st.getCell(6).numFmt = '#,##0.0';
+                if (n || b) ws.addRow([]);
+                if (n) { const r2 = ws.addRow(['Not: ' + n.note]); ws.mergeCells(r2.number, 1, r2.number, cols.length); r2.getCell(1).font = { name: 'Calibri', size: 11, italic: true }; }
+                if (b) { const r3 = ws.addRow(['Bloke: ' + m6BlockLabel(b) + (b.note ? ' — ' + b.note : '')]); ws.mergeCells(r3.number, 1, r3.number, cols.length); r3.getCell(1).font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFB91C1C' } }; }
+                let base = `RANDEVU - ${String(rs[0].name).replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60)} - ${dayTr}`, nm = base, i = 2;
+                while (used.has(nm)) nm = `${base} (${i++})`; used.add(nm);
+                out.push({ name: nm + '.xlsx', bytes: new Uint8Array(await wb.xlsx.writeBuffer()) });
+            }
+            return out;
         }
         async function m6Mail() {
             if (!M6.wb || !M6.lastBuf) { notify('Önce Sevk Güncel\'i açın.', 'warning'); return; }
@@ -6367,13 +6565,23 @@ const old=m6ListStatus(l.name);if(old===st)return;
             }
             const repTxt = reports.map(r => `<b>${r.L.kind === 'week' ? r.L.t : r.L.kind === 'month' ? r.L.t + ' ayı' : r.L.y + ' yılı'}</b> (${stTr(r.P.from)} – ${stTr(r.P.to)})`);
             const htmlFinal = reports.length ? html.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">${repTxt.join(', ')} sevk istatistik ${reports.length > 1 ? 'raporları' : 'raporu'} da PDF olarak ektedir.</p>` + m) : html;
+            let rvX = [];
+            try { showBusy('Randevu Excel\'leri hazırlanıyor…'); rvX = await m6RandevuXlsx(rows, dayTr); } catch (e) { logError('randevu excel', e); notify('Randevu bekleyenler Excel\'i eklenemedi: ' + (e.message || e), 'warning'); } finally { hideBusy(); }
+            let htmlMail = rvX.length ? htmlFinal.replace(/<p[^>]*>İyi çalışmalar\.<\/p>/, m => `<p style="margin-top:14px;">Randevu bekleyen ${rvX.length > 1 ? 'her müşterinin listesi ayrı Excel dosyası olarak' : 'müşterinin listesi Excel olarak'} ektedir (${rvX.length} dosya).</p>` + m) : htmlFinal;
             const attName = `SEVK GÜNCEL ${dayTr}.xlsx`;
-            const subject = `Sevk Güncel - ${dayTr}${reports.length ? ` + ${reports.map(r => r.L.kind === 'year' ? `${r.L.y} Yıllık` : r.L.t).join(', ')} İstatistik Raporu` : ''}`;
+            let subject = `Sevk Güncel - ${dayTr}${reports.length ? ` + ${reports.map(r => r.L.kind === 'year' ? `${r.L.y} Yıllık` : r.L.t).join(', ')} İstatistik Raporu` : ''}`;
+            // Önizleme: "Gönder" ile kuyruğa (ya da Outlook taslağına) gider
+            if (mailPvOn()) {
+                const pv = [{ to: st.to, cc: st.cc || [], subject, html: htmlMail, atts: [attName, ...rvX.map(x => x.name), ...reports.map(r => r.name)] }];
+                const sel = await mailPreview(pv, { title: 'Akşam sevk maili', okLabel: m6MqDailyOn() ? 'Gönder' : 'Outlook taslağını aç' });
+                if (!sel || !sel.length) { notify('Mail gönderilmedi.', 'info'); return; }
+                subject = String(pv[0].subject || '').trim() || subject; htmlMail = pv[0].html;
+            }
             // Ayarlarda açıksa taslak yerine MAIL_KUYRUK'a bırakılır; mail_gonderici.py Outlook'tan doğrudan gönderir
             if (m6MqDailyOn()) {
                 try {
-                    const atts = [{ name: attName, data: M6.lastBuf }].concat(reports.map(r => ({ name: r.name, data: r.bytes })));
-                    if (await m6MqDaily(st, subject, htmlFinal, atts, dayTr)) { m6ReportMarkSent(); return; }
+                    const atts = [{ name: attName, data: M6.lastBuf }].concat(rvX.map(x => ({ name: x.name, data: x.bytes })), reports.map(r => ({ name: r.name, data: r.bytes })));
+                    if (await m6MqDaily(st, subject, htmlMail, atts, dayTr)) { m6ReportMarkSent(); return; }
                 } catch (e) { logError('günlük mail kuyruğu', e); notify('Kuyruğa yazılamadı, taslak olarak hazırlanıyor: ' + (e.message || e), 'warning', 'Mail kuyruğu'); }
             }
             const B = '----=_OptiDock_' + Math.random().toString(36).slice(2);
@@ -6389,13 +6597,18 @@ const old=m6ListStatus(l.name);if(old===st)return;
                 'Content-Type: text/html; charset="utf-8"',
                 'Content-Transfer-Encoding: base64',
                 '',
-                m6Wrap76(m6B64Utf8(htmlFinal)),
+                m6Wrap76(m6B64Utf8(htmlMail)),
                 '--' + B,
                 `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${m6EncWord(attName)}"`,
                 'Content-Transfer-Encoding: base64',
                 `Content-Disposition: attachment; filename="${m6EncWord(attName)}"`,
                 '',
                 m6Wrap76(m6B64(new Uint8Array(M6.lastBuf))),
+                ...rvX.flatMap(x => ['--' + B,
+                    `Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet; name="${m6EncWord(x.name)}"`,
+                    'Content-Transfer-Encoding: base64',
+                    `Content-Disposition: attachment; filename="${m6EncWord(x.name)}"`,
+                    '', m6Wrap76(m6B64(x.bytes))]),
                 ...reports.flatMap(r => ['--' + B,
                     `Content-Type: application/pdf; name="${m6EncWord(r.name)}"`,
                     'Content-Transfer-Encoding: base64',
